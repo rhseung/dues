@@ -1,0 +1,63 @@
+included: [Sources, Tests, App/Dues]
+excluded: [.build, build]
+
+# 모양은 swift-format이 맡는다. 두 도구가 서로 다른 모양을 요구하지 않게 여기서는 모두 끈다.
+disabled_rules:
+  - closing_brace
+  - closure_parameter_position
+  - colon
+  - comma
+  - comment_spacing
+  - control_statement
+  - leading_whitespace
+  - line_length
+  - mark
+  - opening_brace
+  - return_arrow_whitespace
+  - statement_position
+  - switch_case_alignment
+  - trailing_comma
+  - trailing_newline
+  - trailing_semicolon
+  - trailing_whitespace
+  - vertical_parameter_alignment
+  - vertical_whitespace
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+
+identifier_name: { min_length: 1 }
+type_name: { max_length: 50 }
+function_body_length: { warning: 60, error: 60 }
+file_length: { warning: 400, error: 400 }
+type_body_length: { warning: 300, error: 300 }
+cyclomatic_complexity: { warning: 12, error: 12 }
+large_tuple: { warning: 4, error: 4 }
+
+custom_rules:
+  no_floating_point_money:
+    name: 금액에 Double 금지
+    included: Sources/.*\.swift
+    regex: '\b(Double|Float|CGFloat)\b'
+    match_kinds: [typeidentifier, identifier]
+    message: 금액과 환율은 Money와 Decimal로 다룬다.
+    severity: error
+  no_ambient_time:
+    name: DuesCore에서 현재 시각과 달력 금지
+    included: Sources/DuesCore/.*\.swift
+    regex: '\bDate\(\)|\bDate\.now|(Calendar|TimeZone|Locale)\.(current|autoupdatingCurrent)'
+    message: 현재 시각, 달력, 지역은 인자로 받는다.
+    severity: error
+  core_imports_foundation_only:
+    name: DuesCore는 Foundation만 import
+    included: Sources/DuesCore/.*\.swift
+    regex: '^\s*(@\w+\s+)?import\s+(?!Foundation\b)'
+    message: DuesCore는 Foundation 외의 모듈에 기대지 않는다.
+    severity: error
+  swiftdata_stays_in_dues_data:
+    name: SwiftData는 DuesData 안에서만
+    included: (Sources/DuesCore|Sources/DuesCLI|App/Dues)/.*\.swift
+    regex: 'import\s+(SwiftData|CoreData)\b'
+    message: 저장소 객체를 DuesData 밖으로 내보내지 않는다.
+    severity: error
