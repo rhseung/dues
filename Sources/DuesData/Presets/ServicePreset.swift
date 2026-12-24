@@ -31,6 +31,16 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
         return (try? JSONDecoder().decode([ServicePreset].self, from: data)) ?? []
     }()
 
+    /// 서비스가 있는 카테고리. 기본 카테고리와 순서가 같다.
+    public static let categoryNames = Defaults.categories.map(\.name).filter { name in
+        all.contains { $0.categoryName == name }
+    }
+
+    public static func inCategory(_ name: String?) -> [ServicePreset] {
+        guard let name else { return all }
+        return all.filter { $0.categoryName == name }
+    }
+
     public static func search(_ text: String) -> [ServicePreset] {
         let query = normalize(text)
         guard !query.isEmpty else { return all }

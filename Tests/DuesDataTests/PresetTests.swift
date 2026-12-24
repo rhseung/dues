@@ -26,6 +26,14 @@ import Testing
         #expect(ServicePreset.search("없는 서비스").isEmpty)
     }
 
+    @Test func categoriesCoverEveryServiceOnce() {
+        let grouped = ServicePreset.categoryNames.flatMap(ServicePreset.inCategory)
+        #expect(grouped.count == ServicePreset.all.count)
+        #expect(Set(grouped) == Set(ServicePreset.all))
+        #expect(ServicePreset.inCategory(nil) == ServicePreset.all)
+        #expect(ServicePreset.inCategory("음악").map(\.name).contains("Spotify"))
+    }
+
     @Test func appleDeveloperIsYearlyAndDistinctFromAppleOne() {
         #expect(ServicePreset.search("애플 개발자").map(\.name) == ["Apple Developer"])
         #expect(ServicePreset.matching("Apple Developer Program")?.billsYearly == true)

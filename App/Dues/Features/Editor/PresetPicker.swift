@@ -6,17 +6,20 @@ struct PresetPicker: View {
     @Environment(AppModel.self) private var model
     @Binding var sheet: Sheet?
     @State private var query = ""
+    @State private var category: String?
     @FocusState private var isSearching: Bool
 
     var body: some View {
-        let results = ServicePreset.search(query)
+        let results =
+            query.isEmpty ? ServicePreset.inCategory(category) : ServicePreset.search(query)
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
                     if query.isEmpty { importRow }
-                    Text(query.isEmpty ? "인기 서비스" : "검색 결과")
+                    Text(query.isEmpty ? "서비스" : "검색 결과")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
+                    if query.isEmpty { categoryRow }
                     LazyVGrid(columns: [GridItem(spacing: 7), GridItem()], spacing: 7) {
                         ForEach(results) { preset in
                             tile(preset.name, preset.icon) {
@@ -91,6 +94,33 @@ struct PresetPicker: View {
             }
         }
         .padding(.bottom, 6)
+    }
+
+    private var categoryRow: some View {
+        HStack(spacing: 4) {
+            categoryChip("전체", nil)
+            ForEach(ServicePreset.categoryNames, id: \.self) { categoryChip($0, $0) }
+        }
+        .padding(.bottom, 2)
+    }
+
+    private func categoryChip(_ title: String, _ value: String?) -> some View {
+        let isSelected = category == value
+        return Button {
+            category = value
+        } label: {
+            Text(title)
+                .font(.system(size: 11.5, weight: .semibold))
+                .fixedSize()
+                .foregroundStyle(isSelected ? Color.white : .secondary)
+                .padding(.horizontal, 7)
+                .frame(minWidth: 30)
+                .frame(height: 26)
+                .background(isSelected ? Color.accentPurple : Color.group, in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var typedName: String { query.trimmingCharacters(in: .whitespaces) }
