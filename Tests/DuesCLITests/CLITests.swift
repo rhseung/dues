@@ -57,6 +57,21 @@ import Testing
         #expect(try sandbox.run("--version").stdout == "0.1.0\n")
     }
 
+    @Test func importSkipsWhatIsAlreadyThere() throws {
+        let (sandbox, _) = try sample()
+        let file = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).csv")
+        try Data("이름,금액,시작일\nNetflix,17000,2026-01-09\nSpotify,11990,2026-02-02\n".utf8)
+            .write(to: file)
+        let path = file.path(percentEncoded: false)
+        let preview = try sandbox.run("import", path, "--dry-run", "--json")
+        try expectMatches(preview.stdout, "import.json")
+        #expect(try !sandbox.run("list").stdout.contains("Spotify"))
+        #expect(try sandbox.run("import", path).status == 0)
+        #expect(try sandbox.run("list").stdout.contains("Spotify"))
+        #expect(try sandbox.run("import", path).stdout.contains("추가함") == false)
+        #expect(try sandbox.run("import", "/nope.csv").status == 64)
+    }
+
     @Test func deleteNeedsConfirmation() throws {
         let (sandbox, netflix) = try sample()
         #expect(try sandbox.run("delete", netflix).status == 64)

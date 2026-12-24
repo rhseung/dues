@@ -1,0 +1,18 @@
+{
+  "added" : [
+    {
+      "amount" : "11990",
+      "category" : "음악",
+      "currency" : "KRW",
+      "cycle" : "1month",
+      "name" : "Spotify",
+      "start_date" : "2026-02-02"
+    }
+  ],
+  "saved" : false,
+  "skipped" : [
+    {
+      "reason" : "Netflix: 이미 있는 구독이에요"
+    }
+  ]
+}
