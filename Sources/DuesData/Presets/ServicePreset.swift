@@ -9,7 +9,7 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let glyph: String?
     public let glyphColorHex: String?
     public let website: URL?
-    /// 연간 결제만 있는 서비스.
+    /// 연간 결제가 기본인 서비스. 나머지는 월간으로 시작한다.
     public let billsYearly: Bool?
 
     public var id: String { name }

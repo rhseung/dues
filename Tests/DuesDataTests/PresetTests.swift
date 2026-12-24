@@ -18,6 +18,8 @@ import Testing
         #expect(ServicePreset.search("넷플").first?.name == "Netflix")
         #expect(ServicePreset.search("spot").first?.name == "Spotify")
         #expect(ServicePreset.search("카카오톡").map(\.name) == ["톡클라우드", "이모티콘 플러스"])
+        #expect(ServicePreset.search("애드가드").map(\.name) == ["AdGuard"])
+        #expect(ServicePreset.search("노타빌리티").map(\.name) == ["Notability"])
         #expect(ServicePreset.search("없는 서비스").isEmpty)
     }
 
