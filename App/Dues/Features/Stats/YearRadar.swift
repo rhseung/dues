@@ -12,13 +12,15 @@ struct YearRadar: View {
     var body: some View {
         ZStack {
             grid.stroke(.primary.opacity(0.1), lineWidth: 1)
-            area.fill(.primary.opacity(0.13))
-            area.stroke(
-                .primary.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            if !isEmpty {
+                area.fill(.primary.opacity(0.13))
+                area.stroke(
+                    .primary.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            }
             ForEach(0..<12, id: \.self) { index in
                 marker(index)
             }
-            if let hovered { tooltip(hovered) }
+            if isEmpty { NoPaymentsPill() } else if let hovered { tooltip(hovered) }
         }
         .frame(width: size.width, height: size.height)
         .contentShape(.rect)
@@ -28,6 +30,8 @@ struct YearRadar: View {
         }
         .frame(maxHeight: .infinity)
     }
+
+    private var isEmpty: Bool { spending.total.money.minorUnits == 0 }
 
     private var peak: Int64 { max(1, spending.months.map(\.total.money.minorUnits).max() ?? 1) }
 
@@ -75,10 +79,12 @@ struct YearRadar: View {
         let isCurrent = spending.months[index].month == model.today.yearMonth
         let isActive = hovered == index
         return ZStack {
-            Circle()
-                .fill(isActive ? Color.primary : isCurrent ? Color.accentPurple : .secondary)
-                .frame(width: isActive ? 10 : isCurrent ? 8 : 5)
-                .position(point(index, radius * ratio(index)))
+            if !isEmpty {
+                Circle()
+                    .fill(isActive ? Color.primary : isCurrent ? Color.accentPurple : .secondary)
+                    .frame(width: isActive ? 10 : isCurrent ? 8 : 5)
+                    .position(point(index, radius * ratio(index)))
+            }
             Text("\(index + 1)월")
                 .font(.system(size: 10.5, weight: isCurrent || isActive ? .bold : .medium))
                 .foregroundStyle(isActive ? .primary : .secondary)

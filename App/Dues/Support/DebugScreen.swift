@@ -13,6 +13,9 @@
                 return AnyView(
                     SettingsView(tab: parts.last.flatMap(SettingsView.Tab.init) ?? .general))
             case "menubar": return AnyView(MenuBarView())
+            case "palette":
+                return AnyView(
+                    IconEditor(icon: .constant(ServicePreset.all[0].icon)))
             case "onboarding": return AnyView(OnboardingView())
             default: return nil
             }
@@ -22,6 +25,9 @@
             switch ProcessInfo.processInfo.environment["DUES_SCREEN"] {
             case "table": model.navigation.mode = .table
             case "stats": model.navigation.mode = .stats
+            case "donut":
+                model.navigation.mode = .stats
+                model.navigation.chart = .category
             case let path? where path.hasPrefix("import:"):
                 let url = URL(filePath: String(path.dropFirst(7)))
                 Task { await model.readImport(url, title: "App Store") }

@@ -19,14 +19,7 @@ struct CategorySettings: View {
             save: { item in model.perform { try $0.save(item) } },
             remove: { id in model.perform { try $0.removeCategory(id) } },
             extra: { item in
-                ColorPicker(
-                    "색",
-                    selection: Binding(
-                        get: { Color(hex: item.wrappedValue.colorHex) },
-                        set: { item.wrappedValue.colorHex = NSColor($0).hex }),
-                    supportsOpacity: false
-                )
-                .labelsHidden()
+                ColorSwatch(label: "색 바꾸기", hex: item.colorHex)
             })
     }
 }

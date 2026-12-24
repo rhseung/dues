@@ -11,6 +11,9 @@ final class Navigation {
     var sheet: Sheet?
     var query = ""
     var isSearching = false
+    var chart = Chart.year
+
+    enum Chart { case year, category }
 
     init(month: YearMonth) { self.month = month }
 }

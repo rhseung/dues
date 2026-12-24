@@ -8,8 +8,29 @@ struct CategoryDonut: View {
     @State private var angle: Double?
 
     var body: some View {
+        ZStack {
+            Circle().strokeBorder(.primary.opacity(0.08)).frame(width: 236, height: 236)
+            if spending.categories.isEmpty { placeholder } else { chart }
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Circle()
+                .inset(by: 7)
+                .trim(from: 0.03, to: 0.97)
+                .stroke(style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .rotation(.degrees(-90))
+                .fill(.primary.opacity(0.07))
+            NoPaymentsPill()
+        }
+        .frame(width: 210, height: 210)
+    }
+
+    private var chart: some View {
         let selected = selection
-        Chart(spending.categories, id: \.self) { share in
+        return Chart(spending.categories, id: \.self) { share in
             SectorMark(
                 angle: .value("지출", Double(share.total.money.minorUnits)),
                 innerRadius: .ratio(share == selected ? 0.8 : 0.84),
@@ -34,7 +55,6 @@ struct CategoryDonut: View {
             }
         }
         .frame(width: 210, height: 210)
-        .frame(maxHeight: .infinity)
     }
 
     private var selection: CategorySpending? {
