@@ -1,0 +1,80 @@
+import DuesData
+import SwiftUI
+
+struct PresetPicker: View {
+    let startDay: CalendarDay
+    @Binding var sheet: Sheet?
+    @State private var query = ""
+    @FocusState private var isSearching: Bool
+
+    var body: some View {
+        let results = ServicePreset.search(query)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(query.isEmpty ? "인기 서비스" : "검색 결과")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    LazyVGrid(columns: [GridItem(spacing: 7), GridItem()], spacing: 7) {
+                        ForEach(results) { preset in
+                            tile(preset.name, preset.icon) {
+                                sheet = .add(EditorSeed(preset: preset, startDay: startDay))
+                            }
+                        }
+                        tile(
+                            typedName.isEmpty ? "직접 입력" : "“\(typedName)” 추가",
+                            ServiceIcon(symbol: "plus.circle", colorHex: nil), addTyped)
+                    }
+                }
+                .padding(14)
+            }
+            Divider()
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField("서비스 검색", text: $query)
+                        .textFieldStyle(.plain)
+                        .focused($isSearching)
+                        .onSubmit {
+                            guard let first = results.first, !query.isEmpty else {
+                                return addTyped()
+                            }
+                            sheet = .add(EditorSeed(preset: first, startDay: startDay))
+                        }
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(Color.group, in: .capsule)
+                Button("취소") { sheet = nil }.keyboardShortcut(.cancelAction)
+            }
+            .padding(12)
+        }
+        .frame(width: 428, height: 456)
+        .onAppear { isSearching = true }
+    }
+
+    private var typedName: String { query.trimmingCharacters(in: .whitespaces) }
+
+    private func addTyped() {
+        sheet = .add(EditorSeed(name: typedName, startDay: startDay))
+    }
+
+    private func tile(
+        _ name: String, _ icon: ServiceIcon, _ action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                ServiceIconView(icon: icon, name: name, size: 34)
+                Text(name).font(.system(size: 13, weight: .bold)).lineLimit(1)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: 83)
+            .background(Color.group, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline) }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
