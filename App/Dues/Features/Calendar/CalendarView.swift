@@ -18,14 +18,14 @@ struct CalendarView: View {
                 largest: calculator.largest(of: charges))
             Spacer(minLength: 8)
             weekdays
-            grid(byDay)
-            Spacer(minLength: 8)
+            grid(byDay).padding(.bottom, 14)
             Button("구독 추가", systemImage: "plus") { sheet = .presets(startDay: nil) }
                 .buttonStyle(.glass)
                 .controlSize(.large)
                 .padding(.bottom, 14)
         }
-        .padding(.horizontal, 40)
+        .padding(.top, 4)
+        .padding(.horizontal, 30)
         .focusable()
         .focusEffectDisabled()
         .focused($isFocused)
@@ -39,7 +39,7 @@ struct CalendarView: View {
     }
 
     private var weekdays: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             ForEach(CalendarDay.weekdays, id: \.self) { name in
                 Text(name).frame(maxWidth: .infinity)
             }
@@ -54,14 +54,14 @@ struct CalendarView: View {
         let leading = month.firstDay.weekdayFromMonday
         let weeks = (leading + month.dayCount + 6) / 7
         let first = month.firstDay.adding(days: -leading)
-        return Grid(horizontalSpacing: 8, verticalSpacing: weeks > 5 ? 6 : 8) {
+        return Grid(horizontalSpacing: 4, verticalSpacing: 4) {
             ForEach(0..<weeks, id: \.self) { week in
                 GridRow {
                     ForEach(0..<7, id: \.self) { column in
                         cell(first.adding(days: week * 7 + column), charges)
                     }
                 }
-                .frame(height: weeks > 5 ? 31 : 37)
+                .frame(height: weeks > 5 ? 34 : 42)
             }
         }
     }
@@ -79,7 +79,7 @@ struct CalendarView: View {
                     }
                 }
         } else {
-            RoundedRectangle(cornerRadius: 10).fill(Color.cell.opacity(0.45))
+            RoundedRectangle(cornerRadius: DayCell.radius).fill(Color.cell.opacity(0.45))
                 .accessibilityHidden(true)
         }
     }
