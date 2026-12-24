@@ -5,8 +5,10 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let aliases: [String]
     public let colorHex: String
     public let categoryName: String
-    /// 앱에 담은 로고의 이름. 없으면 `website`에서 받는다.
+    /// 앱에 담은 로고의 이름. 없으면 `systemGlyph`를 그리거나 `website`에서 받는다.
     public let glyph: String?
+    /// 사이트에 작은 로고밖에 없을 때 대신 그리는, 모양이 같은 SF Symbol.
+    public let systemGlyph: String?
     public let glyphColorHex: String?
     public let website: URL?
     /// 연간 결제가 기본인 서비스. 나머지는 월간으로 시작한다.

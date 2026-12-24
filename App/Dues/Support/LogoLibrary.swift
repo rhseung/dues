@@ -18,10 +18,19 @@ final class LogoLibrary {
     private init() {
         logos = [:]
         for preset in ServicePreset.all {
-            guard let url = preset.glyphURL, let image = NSImage(contentsOf: url) else { continue }
+            guard let image = Self.glyph(for: preset) else { continue }
             image.isTemplate = true
             logos[preset.id] = Logo(image: image, fillsFrame: false)
         }
+    }
+
+    private static func glyph(for preset: ServicePreset) -> NSImage? {
+        if let name = preset.systemGlyph {
+            // 화면에서 늘려 그리므로 크기는 상관없고 선 굵기만 로고에 맞춘다.
+            return NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 48, weight: .bold))
+        }
+        return preset.glyphURL.flatMap(NSImage.init(contentsOf:))
     }
 
     func logo(for preset: ServicePreset) -> Logo? { logos[preset.id] }
