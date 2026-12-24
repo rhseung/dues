@@ -75,7 +75,10 @@ public struct DuesStore: Sendable {
             ]))
         var seen: Set<UUID> = []
         return records.filter { seen.insert($0.id).inserted }
-            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+            .sorted {
+                ($0.createdAt, $0.name, $0.id.uuidString)
+                    < ($1.createdAt, $1.name, $1.id.uuidString)
+            }
             .compactMap { $0.subscription(changes: changes[$0.id] ?? []) }
     }
 
