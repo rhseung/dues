@@ -1,0 +1,36 @@
+PREFIX ?= $(HOME)/.local
+APPLICATIONS ?= /Applications
+SWIFT_PATHS = Package.swift Sources Tests App/Dues
+ICLOUD_FLAG = $(if $(filter 1,$(ICLOUD)),icloud)
+INSTALLED_APP = $(APPLICATIONS)/Dues.app
+
+.PHONY: setup format lint test app check install
+
+setup:
+	git config core.hooksPath .githooks
+	mise install
+
+format:
+	swift format --in-place --recursive --parallel $(SWIFT_PATHS)
+
+lint:
+	swift format lint --strict --recursive --parallel $(SWIFT_PATHS)
+	mise exec -- swiftlint lint --strict --quiet
+
+test:
+	swift test
+
+app:
+	scripts/build-app.sh Debug
+
+check: lint test app
+
+# 이전 앱은 지우지 않고 휴지통으로 옮긴다. 덮어쓰기만 하면 새 버전에서 빠진 파일이 남아 서명이 깨진다.
+install:
+	scripts/build-app.sh Release $(ICLOUD_FLAG)
+	swift build -c release --product dues
+	if [ -d "$(INSTALLED_APP)" ]; then /usr/bin/trash "$(INSTALLED_APP)"; fi
+	ditto build/DerivedData/Build/Products/Release/Dues.app "$(INSTALLED_APP)"
+	install -d "$(PREFIX)/bin"
+	install -m 755 "$$(swift build -c release --show-bin-path)/dues" "$(PREFIX)/bin/dues"
+	@echo "Dues.app: $(APPLICATIONS)  dues: $(PREFIX)/bin"

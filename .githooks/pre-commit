@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+files=()
+while IFS= read -r -d '' file; do files+=("$file"); done \
+    < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.swift')
+[ ${#files[@]} -eq 0 ] || swift format lint --strict "${files[@]}"
