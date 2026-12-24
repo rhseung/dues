@@ -6,7 +6,7 @@ struct ImportCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "import", abstract: "CSV나 App Store 구독 화면 이미지에서 구독을 가져옵니다.",
         discussion: """
-            노션과 구글 시트는 CSV로 내보낸 파일을 읽습니다. 이름이 같은 구독이 있으면 건너뜁니다.
+            구글 시트는 CSV로 내보낸 파일을 읽습니다. 이름이 같은 구독이 있으면 건너뜁니다.
             먼저 --dry-run으로 결과를 확인하세요.
             """)
 

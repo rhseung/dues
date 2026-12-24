@@ -16,7 +16,7 @@ struct DataSettings: View {
                 LabeledContent("구독 가져오기") {
                     Menu("고르기…") {
                         ForEach(ImportSource.allCases) { source in
-                            Button(source.rawValue) {
+                            Button("\(source.rawValue): \(source.needs)") {
                                 openWindow(id: "main")
                                 model.chooseImport(source)
                             }

@@ -64,16 +64,26 @@ struct PresetPicker: View {
                     Button {
                         model.chooseImport(source)
                     } label: {
-                        Label(source.rawValue, systemImage: source.symbol)
-                            .font(.system(size: 11.5, weight: .medium))
-                            .lineLimit(1)
-                            .padding(.horizontal, 11)
-                            .frame(height: 34)
-                            .background(Color.group, in: .rect(cornerRadius: 12))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hairline)
+                        HStack(spacing: 10) {
+                            Image(systemName: source.symbol)
+                                .font(.system(size: 15, weight: .medium))
+                                .frame(width: 20)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(source.rawValue).font(.system(size: 13, weight: .semibold))
+                                Text(source.needs)
+                                    .font(.system(size: 11)).foregroundStyle(.secondary)
                             }
-                            .contentShape(.rect)
+                            .lineLimit(1)
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(height: 52)
+                        .background(Color.group, in: .rect(cornerRadius: 14))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline)
+                        }
+                        .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .help(source.guide)

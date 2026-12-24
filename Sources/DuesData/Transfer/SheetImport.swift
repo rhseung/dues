@@ -1,6 +1,6 @@
 import Foundation
 
-/// Dues, 노션, 구글 시트가 내보낸 CSV를 읽는다.
+/// Dues와 구글 시트 등이 내보낸 CSV를 읽는다.
 public enum SheetImport {
     private enum Column: CaseIterable {
         case name, amount, currency, cycle, start, trialEnd, end, next, status, statusDay
