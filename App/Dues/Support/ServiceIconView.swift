@@ -12,16 +12,13 @@ struct ServiceIconView: View {
         let preset = icon.symbol == nil ? ServicePreset.matching(name) : nil
         ZStack {
             if let preset, let logo = LogoLibrary.shared.logo(for: preset) {
-                if logo.fillsFrame {
-                    Image(nsImage: logo.image).resizable().interpolation(.high).scaledToFill()
-                } else if logo.image.isTemplate {
+                if logo.image.isTemplate {
                     Circle().fill(Color(nsColor: color).gradient)
-                    fitted(logo.image)
-                        .foregroundStyle(
-                            preset.glyphColorHex.map { Color(hex: $0) } ?? color.readableForeground)
+                    placed(logo).foregroundStyle(
+                        preset.glyphColorHex.map { Color(hex: $0) } ?? color.readableForeground)
                 } else {
-                    Circle().fill(.white)
-                    fitted(logo.image)
+                    Circle().fill(logo.layout.backgroundHex.map { Color(hex: $0) } ?? .white)
+                    placed(logo)
                 }
             } else {
                 Circle().fill(Color(nsColor: color).gradient)
@@ -38,9 +35,11 @@ struct ServiceIconView: View {
         .accessibilityHidden(true)
     }
 
-    private func fitted(_ image: NSImage) -> some View {
-        Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
-            .frame(width: size * 0.58, height: size * 0.58)
+    private func placed(_ logo: LogoLibrary.Logo) -> some View {
+        let frame = logo.layout.frame
+        return Image(nsImage: logo.image).resizable().interpolation(.high)
+            .frame(width: frame.width * size, height: frame.height * size)
+            .offset(x: (frame.midX - 0.5) * size, y: (frame.midY - 0.5) * size)
     }
 
     @ViewBuilder private var mark: some View {
