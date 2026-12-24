@@ -1,0 +1,41 @@
+#if DEBUG
+    import DuesData
+    import Foundation
+    import SwiftUI
+
+    /// 화면을 눌러 보지 않고 바로 연다. 예: `open --env DUES_SCREEN=detail:Netflix Dues.app`
+    enum DebugScreen {
+        static func sheet(in model: AppModel) -> Sheet? {
+            let parts = (ProcessInfo.processInfo.environment["DUES_SCREEN"] ?? "")
+                .split(separator: ":", maxSplits: 1).map(String.init)
+            guard let screen = parts.first else { return nil }
+            let id = model.library.subscriptions.first { $0.name == parts.last }?.id
+            switch screen {
+            case "presets": return .presets(startDay: nil)
+            case "add":
+                let preset = parts.last.flatMap(ServicePreset.matching)
+                return .add(EditorSeed(preset: preset, startDay: model.today))
+            case "logos": return .logos
+            case "edit": return id.map(Sheet.edit)
+            case "detail": return id.map(Sheet.detail)
+            case "prices": return id.map(Sheet.priceHistory)
+            default: return nil
+            }
+        }
+    }
+
+    struct LogoSheet: View {
+        var body: some View {
+            LazyVGrid(columns: Array(repeating: GridItem(), count: 11)) {
+                ForEach(ServicePreset.all) { preset in
+                    VStack {
+                        ServiceIconView(icon: preset.icon, name: preset.name, size: 48)
+                        Text(preset.name).font(.system(size: 9)).lineLimit(1)
+                    }
+                }
+            }
+            .padding()
+            .frame(width: 860)
+        }
+    }
+#endif

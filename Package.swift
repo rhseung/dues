@@ -18,7 +18,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "DuesCore", swiftSettings: strict),
-        .target(name: "DuesData", dependencies: ["DuesCore"], swiftSettings: strict),
+        .target(
+            name: "DuesData", dependencies: ["DuesCore"], resources: [.process("Resources")],
+            swiftSettings: strict),
         .executableTarget(
             name: "DuesCLI",
             dependencies: [
