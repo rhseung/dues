@@ -147,11 +147,6 @@ struct OptionalDayRow: View {
 struct IconEditor: View {
     @Binding var icon: ServiceIcon
 
-    private static let colors = [
-        "E5484D", "FF9F0A", "FFC800", "30A46C", "0A84FF", "7C6CF6", "BF5AF2", "FA2D48", "1C1C1E",
-        "8E8E93",
-    ]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField(
@@ -159,31 +154,7 @@ struct IconEditor: View {
                 text: Binding(
                     get: { icon.symbol ?? "" },
                     set: { icon.symbol = $0.isEmpty ? nil : String($0.prefix(2)) }))
-            HStack(spacing: 6) {
-                ForEach(Self.colors, id: \.self) { hex in
-                    Button {
-                        icon.colorHex = hex
-                    } label: {
-                        Circle().fill(Color(hex: hex)).frame(width: 20, height: 20)
-                            .overlay {
-                                if icon.colorHex == hex {
-                                    Circle().strokeBorder(.primary, lineWidth: 2)
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("색 \(hex)")
-                    .accessibilityAddTraits(icon.colorHex == hex ? .isSelected : [])
-                }
-                ColorPicker(
-                    "다른 색",
-                    selection: Binding(
-                        get: { Color(hex: icon.tint) },
-                        set: { icon.colorHex = NSColor($0).hex }),
-                    supportsOpacity: false
-                )
-                .labelsHidden()
-            }
+            ColorPalette(hex: Binding(get: { icon.tint }, set: { icon.colorHex = $0 }))
         }
         .padding(14)
     }

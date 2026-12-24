@@ -63,6 +63,7 @@ struct MainToolbar: ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 4) {
                 if model.navigation.mode == .table {
+                    SearchField(navigation: model.navigation)
                     Button("구독 추가", systemImage: "plus") {
                         model.navigation.sheet = .presets(startDay: nil)
                     }
@@ -84,6 +85,41 @@ struct MainToolbar: ToolbarContent {
             .foregroundStyle(isSelected ? .primary : .secondary)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .help(label)
+    }
+}
+
+private struct SearchField: View {
+    @Bindable var navigation: Navigation
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField("이름, 카테고리, 메모", text: $navigation.query)
+                .textFieldStyle(.plain)
+                .focused($isFocused)
+                .accessibilityLabel("구독 검색")
+                .onKeyPress(.escape) {
+                    navigation.query = ""
+                    isFocused = false
+                    return .handled
+                }
+            if !navigation.query.isEmpty {
+                Button("지우기", systemImage: "xmark.circle.fill") { navigation.query = "" }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: 12))
+        .padding(.horizontal, 10)
+        .frame(width: 190, height: 28)
+        .background(Color.field, in: .capsule)
+        .padding(.trailing, 6)
+        .onChange(of: navigation.isSearching, initial: true) {
+            guard navigation.isSearching else { return }
+            isFocused = true
+            navigation.isSearching = false
+        }
     }
 }
 

@@ -4,57 +4,60 @@ import SwiftUI
 struct StatsView: View {
     @Environment(AppModel.self) private var model
     @State private var year: Int?
-    @State private var chart = Chart.year
-
-    private enum Chart { case year, category }
 
     var body: some View {
         let selected = year ?? model.today.year
         let calculator = model.calculator
         let spending = calculator.year(selected)
         let growth = spending.growthPercent(over: calculator.year(selected - 1))
-        VStack(spacing: 0) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Picker("연도", selection: $year) {
-                        ForEach(years, id: \.self) { Text(String($0)).tag(Optional($0)) }
-                    }
-                    .compactMenu()
-                    Text("구독 \(paidCount(spending))개")
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
-                }
+        ZStack(alignment: .top) {
+            // 메뉴와 카드 사이가 아니라 창 가운데에 맞춰야 차트가 가장 크게 들어간다.
+            chart(spending).frame(height: 290).padding(.top, 38)
+            controls(spending)
+            VStack(spacing: 6) {
                 Spacer()
-                Picker("차트", selection: $chart) {
-                    Text("월별").tag(Chart.year)
-                    Text("카테고리").tag(Chart.category)
+                if !spending.total.missingRates.isEmpty {
+                    MissingRatesLabel(total: spending.total)
                 }
-                .compactMenu()
-            }
-            .frame(height: 0, alignment: .top)
-            .zIndex(1)
-            if spending.total.money.minorUnits == 0 {
-                ContentUnavailableView(
-                    "\(String(selected))년에는 결제가 없어요", systemImage: "chart.pie",
-                    description: Text("구독을 추가하면 월별 지출과 카테고리 비중을 볼 수 있어요."))
-            } else if chart == .year {
-                YearRadar(spending: spending)
-            } else {
-                CategoryDonut(spending: spending)
-            }
-            if !spending.total.missingRates.isEmpty {
-                MissingRatesLabel(total: spending.total)
-            }
-            HStack(spacing: 10) {
-                card(
-                    selected < model.today.year ? "연간\n지출" : "연간\n예측",
-                    "chart.line.uptrend.xyaxis", spending.total.money, growth)
-                card("월평균\n비용", "calendar", spending.monthlyAverage, nil)
+                HStack(spacing: 10) {
+                    card(
+                        selected < model.today.year ? "연간\n지출" : "연간\n예측",
+                        "wallet.bifold", spending.total.money, growth)
+                    card(
+                        "월평균\n비용", "arrow.triangle.2.circlepath", spending.monthlyAverage, nil)
+                }
             }
         }
         .padding(.horizontal, 28)
-        .padding(.top, 14)
         .padding(.bottom, 22)
-        .onAppear { year = selected }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private func chart(_ spending: YearlySpending) -> some View {
+        switch model.navigation.chart {
+        case .year: YearRadar(spending: spending)
+        case .category: CategoryDonut(spending: spending)
+        }
+    }
+
+    private func controls(_ spending: YearlySpending) -> some View {
+        @Bindable var navigation = model.navigation
+        return HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 9) {
+                CapsuleMenu(
+                    label: "연도",
+                    selection: Binding(get: { year ?? model.today.year }, set: { year = $0 }),
+                    options: years.map { ($0, String($0)) })
+                Text("구독 \(paidCount(spending))개")
+                    .font(.system(size: 12)).foregroundStyle(.secondary)
+                    .padding(.leading, 3)
+            }
+            Spacer()
+            CapsuleMenu(
+                label: "차트", selection: $navigation.chart,
+                options: [(.year, "월별"), (.category, "카테고리")])
+        }
+        .padding(.top, 14)
     }
 
     private var years: [Int] {
@@ -93,6 +96,17 @@ struct StatsView: View {
         .frame(height: 58)
         .background(Color.card, in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct NoPaymentsPill: View {
+    var body: some View {
+        Text("결제가 없어요")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .frame(height: 24)
+            .background(Color.card, in: .capsule)
     }
 }
 

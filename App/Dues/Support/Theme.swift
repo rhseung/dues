@@ -8,6 +8,7 @@ extension Color {
     static let card = Color(light: "F2F2F4", dark: "3A3A3D")
     static let cell = Color(light: "F2F2F4", dark: "38383B")
     static let control = Color(light: "E8E8ED", dark: "45454A")
+    static let field = Color(light: "F2F2F4", dark: "242426")
     static let hairline = Color.primary.opacity(0.08)
     static let increase = Color(light: "B85A12", dark: "E8893A")
 
@@ -29,12 +30,6 @@ extension NSColor {
         self.init(
             srgbRed: CGFloat(value >> 16 & 0xFF) / 255, green: CGFloat(value >> 8 & 0xFF) / 255,
             blue: CGFloat(value & 0xFF) / 255, alpha: 1)
-    }
-
-    var hex: String {
-        guard let color = usingColorSpace(.sRGB) else { return "8E8E93" }
-        let parts = [color.redComponent, color.greenComponent, color.blueComponent]
-        return parts.map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined()
     }
 
     /// 이 색 위에 얹을 글자색.
