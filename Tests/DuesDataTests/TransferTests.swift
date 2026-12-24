@@ -11,7 +11,7 @@ import Testing
         try SheetImport.read(Data(text.utf8), into: library, today: today)
     }
 
-    @Test func readsNotionStyleSheet() throws {
+    @Test func readsEnglishSheet() throws {
         let result = try read(
             """
             Name,Price,Billing Cycle,Next Payment,Category,Notes

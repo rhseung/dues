@@ -10,19 +10,40 @@ import Testing
         for preset in all {
             #expect(categories.contains(preset.categoryName), "\(preset.name)")
             #expect(preset.colorHex.wholeMatch(of: /[0-9A-F]{6}/) != nil, "\(preset.name)")
-            #expect((preset.glyphURL != nil) != (preset.website != nil), "\(preset.name)")
+            let sources = [
+                preset.glyphURL != nil, preset.systemGlyph != nil, preset.website != nil,
+            ]
+            #expect(sources.count(where: \.self) == 1, "\(preset.name)")
         }
     }
 
     @Test func searchFindsKoreanNames() {
         #expect(ServicePreset.search("넷플").first?.name == "Netflix")
         #expect(ServicePreset.search("spot").first?.name == "Spotify")
+        #expect(ServicePreset.search("카카오톡").map(\.name) == ["톡클라우드", "이모티콘 플러스"])
+        #expect(ServicePreset.search("애드가드").map(\.name) == ["AdGuard"])
+        #expect(ServicePreset.search("노타빌리티").map(\.name) == ["Notability"])
         #expect(ServicePreset.search("없는 서비스").isEmpty)
+    }
+
+    @Test func categoriesCoverEveryServiceOnce() {
+        let grouped = ServicePreset.categoryNames.flatMap(ServicePreset.inCategory)
+        #expect(grouped.count == ServicePreset.all.count)
+        #expect(Set(grouped) == Set(ServicePreset.all))
+        #expect(ServicePreset.inCategory(nil) == ServicePreset.all)
+        #expect(ServicePreset.inCategory("음악").map(\.name).contains("Spotify"))
+    }
+
+    @Test func appleDeveloperIsYearlyAndDistinctFromAppleOne() {
+        #expect(ServicePreset.search("애플 개발자").map(\.name) == ["Apple Developer"])
+        #expect(ServicePreset.matching("Apple Developer Program")?.billsYearly == true)
+        #expect(ServicePreset.matching("Apple One")?.billsYearly == nil)
     }
 
     @Test func importedNamesMatchTheLongestService() {
         #expect(ServicePreset.matching("Apple Music Family")?.name == "Apple Music")
         #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
+        #expect(ServicePreset.matching("톡서랍 플러스")?.name == "톡클라우드")
         #expect(ServicePreset.matching("동네 헬스장") == nil)
     }
 }

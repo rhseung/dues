@@ -80,7 +80,7 @@ struct EditorSeed: Hashable {
     func draft(in model: AppModel) -> SubscriptionDraft {
         var draft = SubscriptionDraft(
             name: preset?.name ?? name, price: .zero(model.library.preferences.baseCurrency),
-            cycle: .monthly, startDay: startDay)
+            cycle: preset?.billsYearly == true ? .yearly : .monthly, startDay: startDay)
         draft.listID = model.listFilter ?? model.library.lists.first?.id
         if let preset {
             draft.icon = preset.icon

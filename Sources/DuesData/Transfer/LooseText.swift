@@ -39,7 +39,7 @@ enum LooseText {
         {
             return day(match.1, match.2, match.3)
         }
-        // 노션과 구글 시트의 기본 표기는 월이 먼저다. 월로 읽을 수 없을 때만 일이 먼저라고 본다.
+        // 구글 시트의 기본 표기는 월이 먼저다. 월로 읽을 수 없을 때만 일이 먼저라고 본다.
         if let match = text.firstMatch(of: /([0-9]{1,2})[-.\/]([0-9]{1,2})[-.\/]([0-9]{4})/) {
             return day(match.3, match.1, match.2) ?? day(match.3, match.2, match.1)
         }

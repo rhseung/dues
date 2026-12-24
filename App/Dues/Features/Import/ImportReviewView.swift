@@ -53,9 +53,9 @@ struct ImportReviewView: View {
     private var header: some View {
         VStack(spacing: 5) {
             Image(systemName: "square.and.arrow.down")
-                .font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
+                .font(.system(size: 18, weight: .semibold)).foregroundStyle(.primary)
                 .frame(width: 40, height: 40)
-                .background(Color.accentPurple, in: .rect(cornerRadius: 10))
+                .background(Color.control, in: .rect(cornerRadius: 10))
                 .accessibilityHidden(true)
             Text("\(title)에서 가져오기").font(.system(size: 16, weight: .bold)).padding(.top, 5)
             Text("구독 \(candidates.count)개를 찾았어요. 추가할 항목을 고르세요.")
@@ -72,7 +72,7 @@ struct ImportReviewView: View {
             let hasAll = !addable.isEmpty && selected == addable
             Button(hasAll ? "모두 해제" : "모두 선택") { selected = hasAll ? [] : addable }
                 .buttonStyle(.plain)
-                .foregroundStyle(Color.accentPurple)
+                .foregroundStyle(Color.accentColor)
                 .disabled(addable.isEmpty)
         }
         .font(.system(size: 12, weight: .semibold))
@@ -151,7 +151,6 @@ struct ImportReviewView: View {
                 Spacer()
                 Button("\(selected.count)개 추가", action: add)
                     .buttonStyle(.borderedProminent)
-                    .tint(.accentPurple)
                     .keyboardShortcut(.defaultAction)
                     .disabled(selected.isEmpty)
             }

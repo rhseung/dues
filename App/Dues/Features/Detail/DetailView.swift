@@ -160,7 +160,7 @@ extension Subscription.Phase {
     var color: Color {
         switch self {
         case .active: Color(hex: "34C759")
-        case .trial: .accentPurple
+        case .trial: .primary
         case .ended, .canceled, .archived: .secondary
         }
     }

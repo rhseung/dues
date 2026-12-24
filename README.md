@@ -35,7 +35,7 @@ dues add --name Netflix --amount 17000 --start 2026-12-09
 dues import 구독.csv --dry-run
 ```
 
-`dues import`는 노션과 구글 시트에서 내보낸 CSV, App Store 구독 화면을 찍은 이미지를 읽습니다. 모든 명령은
+`dues import`는 구글 시트 등에서 내보낸 CSV, App Store 구독 화면을 찍은 이미지를 읽습니다. 모든 명령은
 `--json`을 받습니다.
 
 Claude Code에는 이렇게 연결합니다.

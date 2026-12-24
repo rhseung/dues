@@ -81,7 +81,7 @@ struct YearRadar: View {
         return ZStack {
             if !isEmpty {
                 Circle()
-                    .fill(isActive ? Color.primary : isCurrent ? Color.accentPurple : .secondary)
+                    .fill(isActive || isCurrent ? Color.primary : .secondary)
                     .frame(width: isActive ? 10 : isCurrent ? 8 : 5)
                     .position(point(index, radius * ratio(index)))
             }

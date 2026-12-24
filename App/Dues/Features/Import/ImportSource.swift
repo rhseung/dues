@@ -4,8 +4,6 @@ import UniformTypeIdentifiers
 
 enum ImportSource: String, CaseIterable, Identifiable {
     case appStore = "App Store"
-    case notion = "Notion"
-    case googleSheets = "Google Sheets"
     case file = "파일"
 
     var id: Self { self }
@@ -13,18 +11,24 @@ enum ImportSource: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .appStore: "bag"
-        case .notion: "doc.text"
-        case .googleSheets: "tablecells"
         case .file: "folder"
+        }
+    }
+
+    /// 누르기 전에 준비할 것.
+    var needs: String {
+        switch self {
+        case .appStore: "구독 화면을 캡처한 이미지"
+        case .file: "구글 시트 등에서 내보낸 CSV"
         }
     }
 
     var guide: String {
         switch self {
-        case .appStore: "App Store의 구독 화면을 찍은 이미지를 고르세요. 이미지는 이 Mac에서만 읽어요."
-        case .notion: "데이터베이스를 CSV로 내보내고 압축을 푼 다음 CSV 파일을 고르세요."
-        case .googleSheets: "파일 > 다운로드 > CSV로 받은 파일을 고르세요."
-        case .file: "이름과 금액 열이 있는 CSV 파일을 고르세요."
+        case .appStore:
+            "아이폰의 설정 > 내 이름 > 구독 화면을 캡처한 이미지를 고르세요. 이미지는 이 Mac에서만 읽어요."
+        case .file:
+            "이름과 금액 열이 있는 CSV 파일을 고르세요. 구글 시트는 파일 > 다운로드에서 CSV로 받을 수 있어요."
         }
     }
 

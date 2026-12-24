@@ -2,7 +2,6 @@ import AppKit
 import SwiftUI
 
 extension Color {
-    static let accentPurple = Color(hex: "7C6CF6")
     static let sheet = Color(light: "F6F6F8", dark: "323235")
     static let group = Color(light: "FFFFFF", dark: "3A3A3D")
     static let card = Color(light: "F2F2F4", dark: "3A3A3D")
