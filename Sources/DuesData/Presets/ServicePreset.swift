@@ -1,0 +1,49 @@
+import Foundation
+
+public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
+    public let name: String
+    public let aliases: [String]
+    public let symbol: String
+    public let colorHex: String
+    public let categoryName: String
+
+    public var id: String { name }
+
+    public var icon: ServiceIcon { ServiceIcon(symbol: symbol, colorHex: colorHex) }
+
+    /// 앞에 있을수록 먼저 보여 준다.
+    public static let all: [ServicePreset] = {
+        guard let url = Bundle.module.url(forResource: "services", withExtension: "json"),
+            let data = try? Data(contentsOf: url)
+        else { return [] }
+        return (try? JSONDecoder().decode([ServicePreset].self, from: data)) ?? []
+    }()
+
+    public static func search(_ text: String) -> [ServicePreset] {
+        let query = normalize(text)
+        guard !query.isEmpty else { return all }
+        let matches = all.compactMap { preset -> (ServicePreset, Int)? in
+            let names = ([preset.name] + preset.aliases).map(normalize)
+            if names.contains(where: { $0.hasPrefix(query) }) { return (preset, 0) }
+            return names.contains { $0.contains(query) } ? (preset, 1) : nil
+        }
+        return matches.filter { $0.1 == 0 }.map(\.0) + matches.filter { $0.1 == 1 }.map(\.0)
+    }
+
+    /// 가져온 이름과 맞는 서비스. `Netflix Premium`처럼 뒤에 요금제가 붙어도 찾는다.
+    public static func matching(_ name: String) -> ServicePreset? {
+        let target = normalize(name)
+        return all.flatMap { preset in
+            ([preset.name] + preset.aliases).map { (preset, normalize($0)) }
+        }
+        .filter { target.hasPrefix($0.1) }
+        .max { $0.1.count < $1.1.count }?.0
+    }
+
+    private static func normalize(_ text: String) -> String {
+        text.folding(
+            options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil
+        )
+        .filter { !$0.isWhitespace && $0 != "+" }
+    }
+}

@@ -1,0 +1,27 @@
+import DuesData
+import Testing
+
+@Suite struct PresetTests {
+    @Test func bundledServicesAreValid() {
+        let all = ServicePreset.all
+        #expect(all.count > 40)
+        #expect(Set(all.map(\.name)).count == all.count)
+        let categories = Set(Defaults.categories.map(\.name))
+        for preset in all {
+            #expect(categories.contains(preset.categoryName), "\(preset.name)")
+            #expect(preset.colorHex.wholeMatch(of: /[0-9A-F]{6}/) != nil, "\(preset.name)")
+        }
+    }
+
+    @Test func searchFindsKoreanNames() {
+        #expect(ServicePreset.search("넷플").first?.name == "Netflix")
+        #expect(ServicePreset.search("spot").first?.name == "Spotify")
+        #expect(ServicePreset.search("없는 서비스").isEmpty)
+    }
+
+    @Test func importedNamesMatchTheLongestService() {
+        #expect(ServicePreset.matching("Apple Music Family")?.name == "Apple Music")
+        #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
+        #expect(ServicePreset.matching("동네 헬스장") == nil)
+    }
+}
