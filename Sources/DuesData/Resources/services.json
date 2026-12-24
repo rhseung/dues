@@ -9,6 +9,8 @@
   {"name": "Apple Music", "aliases": ["애플 뮤직"], "colorHex": "FA2D48", "categoryName": "음악", "glyph": "applemusic"},
   {"name": "네이버플러스 멤버십", "aliases": ["네이버플러스", "네이버 멤버십", "Naver Plus"], "colorHex": "03C75A", "categoryName": "기타", "glyph": "naver", "glyphColorHex": "FFFFFF"},
   {"name": "쿠팡 와우", "aliases": ["와우 멤버십", "쿠팡", "Coupang"], "colorHex": "E52528", "categoryName": "기타", "website": "https://m.coupang.com"},
+  {"name": "톡클라우드", "aliases": ["톡서랍", "카카오 톡클라우드", "카카오 톡서랍", "카카오톡 톡클라우드", "카카오톡 톡서랍"], "colorHex": "FEE500", "categoryName": "유틸리티", "website": "https://talkcloud.kakao.com"},
+  {"name": "이모티콘 플러스", "aliases": ["카카오 이모티콘", "카카오톡 이모티콘"], "colorHex": "FEE500", "categoryName": "기타", "website": "https://e.kakao.com"},
   {"name": "TVING", "aliases": ["티빙"], "colorHex": "FF153C", "categoryName": "엔터테인먼트", "website": "https://www.tving.com"},
   {"name": "Disney+", "aliases": ["디즈니플러스"], "colorHex": "113CCF", "categoryName": "엔터테인먼트", "website": "https://www.disneyplus.com"},
   {"name": "Wavve", "aliases": ["웨이브"], "colorHex": "1351F9", "categoryName": "엔터테인먼트", "website": "https://www.wavve.com"},

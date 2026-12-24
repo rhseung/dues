@@ -17,6 +17,7 @@ import Testing
     @Test func searchFindsKoreanNames() {
         #expect(ServicePreset.search("넷플").first?.name == "Netflix")
         #expect(ServicePreset.search("spot").first?.name == "Spotify")
+        #expect(ServicePreset.search("카카오톡").map(\.name) == ["톡클라우드", "이모티콘 플러스"])
         #expect(ServicePreset.search("없는 서비스").isEmpty)
     }
 
@@ -29,6 +30,7 @@ import Testing
     @Test func importedNamesMatchTheLongestService() {
         #expect(ServicePreset.matching("Apple Music Family")?.name == "Apple Music")
         #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
+        #expect(ServicePreset.matching("톡서랍 플러스")?.name == "톡클라우드")
         #expect(ServicePreset.matching("동네 헬스장") == nil)
     }
 }
