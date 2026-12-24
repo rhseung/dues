@@ -56,7 +56,6 @@ struct DayCell: View {
                         .background(Color.control, in: .circle)
                 }
             }
-            .offset(x: -5)
         }
     }
 
