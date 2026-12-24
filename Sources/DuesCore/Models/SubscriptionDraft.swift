@@ -1,0 +1,78 @@
+import Foundation
+
+/// 저장하기 전의 구독. 추가와 수정이 같은 값을 쓴다.
+public struct SubscriptionDraft: Hashable, Sendable {
+    public var name: String
+    public var price: Money
+    public var cycle: BillingCycle
+    public var startDay: CalendarDay
+    public var trialEndDay: CalendarDay?
+    public var endDay: CalendarDay?
+    public var listID: UUID?
+    public var categoryID: UUID?
+    public var paymentMethodID: UUID?
+    public var icon = ServiceIcon(symbol: nil, colorHex: nil)
+    public var reminder = Reminder.standard
+    public var notes = ""
+    public var cancelURL: URL?
+
+    public init(name: String, price: Money, cycle: BillingCycle, startDay: CalendarDay) {
+        self.name = name
+        self.price = price
+        self.cycle = cycle
+        self.startDay = startDay
+    }
+
+    public init(_ subscription: Subscription, on today: CalendarDay) {
+        self.init(
+            name: subscription.name, price: subscription.prices.price(on: today),
+            cycle: subscription.cycle, startDay: subscription.startDay)
+        trialEndDay = subscription.trialEndDay
+        endDay = subscription.endDay
+        listID = subscription.listID
+        categoryID = subscription.categoryID
+        paymentMethodID = subscription.paymentMethodID
+        icon = subscription.icon
+        reminder = subscription.reminder
+        notes = subscription.notes
+        cancelURL = subscription.cancelURL
+    }
+
+    public enum Problem: Hashable, Sendable, CaseIterable {
+        case emptyName, negativePrice, trialEndsBeforeStart, endsBeforeStart, badReminder
+    }
+
+    public var problems: [Problem] {
+        var result: [Problem] = []
+        if trimmedName.isEmpty { result.append(.emptyName) }
+        if price.minorUnits < 0 { result.append(.negativePrice) }
+        if let trialEndDay, trialEndDay < startDay { result.append(.trialEndsBeforeStart) }
+        if let endDay, endDay < startDay { result.append(.endsBeforeStart) }
+        if case .daysBefore(let days) = reminder, !(0...30).contains(days) {
+            result.append(.badReminder)
+        }
+        return result
+    }
+
+    var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    public func makeSubscription(id: UUID) -> Subscription {
+        apply(to: nil, id: id, today: startDay)
+    }
+
+    public func updating(_ subscription: Subscription, on today: CalendarDay) -> Subscription {
+        apply(to: subscription, id: subscription.id, today: today)
+    }
+
+    private func apply(to old: Subscription?, id: UUID, today: CalendarDay) -> Subscription {
+        var prices = old?.prices ?? PriceHistory(initial: price)
+        if prices.price(on: today) != price {
+            prices = prices.setting(price, from: today, firstChargeDay: trialEndDay ?? startDay)
+        }
+        return Subscription(
+            id: id, name: trimmedName, prices: prices, cycle: cycle, startDay: startDay,
+            trialEndDay: trialEndDay, endDay: endDay, status: old?.status ?? .active,
+            listID: listID, categoryID: categoryID, paymentMethodID: paymentMethodID, icon: icon,
+            reminder: reminder, notes: notes, cancelURL: cancelURL)
+    }
+}

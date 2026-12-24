@@ -27,6 +27,7 @@ let package = Package(
             swiftSettings: strict
         ),
         .testTarget(name: "DuesCoreTests", dependencies: ["DuesCore"], swiftSettings: strict),
+        .testTarget(name: "DuesDataTests", dependencies: ["DuesData"], swiftSettings: strict),
     ],
     swiftLanguageModes: [.v6]
 )
