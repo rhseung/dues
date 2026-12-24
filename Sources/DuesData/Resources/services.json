@@ -21,6 +21,7 @@
   {"name": "Notion", "aliases": ["노션"], "colorHex": "111111", "categoryName": "생산성", "glyph": "notion"},
   {"name": "Figma", "aliases": ["피그마"], "colorHex": "A259FF", "categoryName": "생산성", "website": "https://www.figma.com"},
   {"name": "GitHub", "aliases": ["깃허브", "GitHub Copilot"], "colorHex": "24292F", "categoryName": "생산성", "glyph": "github"},
+  {"name": "Apple Developer", "aliases": ["애플 디벨로퍼", "애플 개발자", "Apple Developer Program"], "colorHex": "0071E3", "categoryName": "생산성", "glyph": "apple", "billsYearly": true},
   {"name": "Google One", "aliases": ["구글 원", "구글원"], "colorHex": "4285F4", "categoryName": "유틸리티", "glyph": "google"},
   {"name": "Google AI Pro", "aliases": ["Gemini", "제미나이"], "colorHex": "4285F4", "categoryName": "AI", "website": "https://gemini.google.com"},
   {"name": "Perplexity", "aliases": ["퍼플렉시티"], "colorHex": "20808D", "categoryName": "AI", "glyph": "perplexity"},

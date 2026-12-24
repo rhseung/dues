@@ -9,6 +9,8 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let glyph: String?
     public let glyphColorHex: String?
     public let website: URL?
+    /// 연간 결제만 있는 서비스.
+    public let billsYearly: Bool?
 
     public var id: String { name }
 

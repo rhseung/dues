@@ -20,6 +20,12 @@ import Testing
         #expect(ServicePreset.search("없는 서비스").isEmpty)
     }
 
+    @Test func appleDeveloperIsYearlyAndDistinctFromAppleOne() {
+        #expect(ServicePreset.search("애플 개발자").map(\.name) == ["Apple Developer"])
+        #expect(ServicePreset.matching("Apple Developer Program")?.billsYearly == true)
+        #expect(ServicePreset.matching("Apple One")?.billsYearly == nil)
+    }
+
     @Test func importedNamesMatchTheLongestService() {
         #expect(ServicePreset.matching("Apple Music Family")?.name == "Apple Music")
         #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
