@@ -7,29 +7,33 @@ struct DayCell: View {
     let isToday: Bool
     let open: () -> Void
 
+    static let radius: CGFloat = 12
+
     @State private var isHovered = false
 
     var body: some View {
         Button(action: open) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10).fill(Color.cell)
+                RoundedRectangle(cornerRadius: Self.radius).fill(Color.cell)
                 if let first = subscriptions.first {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: Self.radius)
                         .fill(Color(hex: first.icon.tint).opacity(0.28))
                 }
-                if isHovered { RoundedRectangle(cornerRadius: 10).fill(.primary.opacity(0.06)) }
+                if isHovered {
+                    RoundedRectangle(cornerRadius: Self.radius).fill(.primary.opacity(0.06))
+                }
                 icons
             }
             .overlay(alignment: .bottomTrailing) {
                 Text("\(day.day)")
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .padding(.trailing, 6)
-                    .padding(.bottom, 3)
+                    .padding(.trailing, 8)
+                    .padding(.bottom, 5)
             }
             .overlay {
                 if isToday {
-                    RoundedRectangle(cornerRadius: 10).strokeBorder(
+                    RoundedRectangle(cornerRadius: Self.radius).strokeBorder(
                         .primary.opacity(0.6), lineWidth: 2)
                 }
             }
