@@ -15,6 +15,7 @@ struct PresetPicker: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
+                    customRow
                     if query.isEmpty { importRow }
                     Text(query.isEmpty ? "서비스" : "검색 결과")
                         .font(.system(size: 12, weight: .semibold))
@@ -26,9 +27,6 @@ struct PresetPicker: View {
                                 sheet = .add(EditorSeed(preset: preset, startDay: startDay))
                             }
                         }
-                        tile(
-                            typedName.isEmpty ? "직접 입력" : "“\(typedName)” 추가",
-                            ServiceIcon(symbol: "plus.circle", colorHex: nil), addTyped)
                     }
                 }
                 .padding(14)
@@ -121,6 +119,28 @@ struct PresetPicker: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var customRow: some View {
+        Button(action: addTyped) {
+            HStack(spacing: 10) {
+                Image(systemName: "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(typedName.isEmpty ? "직접 입력" : "“\(typedName)” 직접 추가")
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .background(Color.group, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline) }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 6)
     }
 
     private var typedName: String { query.trimmingCharacters(in: .whitespaces) }
