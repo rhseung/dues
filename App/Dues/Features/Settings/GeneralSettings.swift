@@ -102,8 +102,9 @@ struct GeneralSettings: View {
             if launchesAtLogin { try service.register() } else { try service.unregister() }
         } catch {
             launchesAtLogin = service.status == .enabled
-            model.alert = AppAlert(
-                title: "로그인 항목을 바꾸지 못했어요", message: error.localizedDescription)
+            AppAlert(
+                title: "로그인 항목을 바꾸지 못했어요", message: error.localizedDescription
+            ).show()
         }
     }
 }

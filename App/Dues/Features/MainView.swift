@@ -6,6 +6,14 @@ struct MainView: View {
     @Environment(LocalSettings.self) private var settings
 
     var body: some View {
+        #if DEBUG
+            if let screen = DebugScreen.window { screen } else { root }
+        #else
+            root
+        #endif
+    }
+
+    @ViewBuilder private var root: some View {
         if settings.hasOnboarded { main } else { OnboardingView() }
     }
 
@@ -16,9 +24,6 @@ struct MainView: View {
             content
             .toolbar { MainToolbar() }
             .sheet(item: $navigation.sheet) { SheetContent(current: $0, sheet: $navigation.sheet) }
-            .alert(item: $model.alert) { alert in
-                Alert(title: Text(alert.title), message: Text(alert.message))
-            }
             #if DEBUG
                 .onAppear { DebugScreen.open(in: model) }
             #endif

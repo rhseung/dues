@@ -44,6 +44,9 @@ struct Launch {
 
     let model: AppModel?
     let failure: String?
+    /// iCloud 없이 빌드한 앱이면 `nil`.
+    let cloudContainer: String?
+    let isSyncing: Bool
 
     var startsHidden: Bool {
         guard let settings = model?.settings else { return false }
@@ -51,11 +54,12 @@ struct Launch {
     }
 
     private init() {
+        let settings = LocalSettings()
+        let container = Bundle.main.object(forInfoDictionaryKey: "DuesICloudContainer")
+        cloudContainer = (container as? String).flatMap { $0.isEmpty ? nil : $0 }
+        isSyncing = settings.syncsWithICloud && cloudContainer != nil
         do {
-            let settings = LocalSettings()
-            let container = Bundle.main.object(forInfoDictionaryKey: "DuesICloudContainer")
-            let name = (container as? String).flatMap { $0.isEmpty ? nil : $0 }
-            let store = try DuesStore(cloudContainer: settings.syncsWithICloud ? name : nil)
+            let store = try DuesStore(cloudContainer: isSyncing ? cloudContainer : nil)
             model = AppModel(store: store, settings: settings)
             failure = nil
         } catch {

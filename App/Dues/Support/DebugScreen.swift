@@ -5,11 +5,26 @@
 
     /// 화면을 눌러 보지 않고 바로 연다. 예: `open --env DUES_SCREEN=detail:Netflix Dues.app`
     enum DebugScreen {
+        static var window: AnyView? {
+            let parts = (ProcessInfo.processInfo.environment["DUES_SCREEN"] ?? "")
+                .split(separator: ":", maxSplits: 1).map(String.init)
+            switch parts.first {
+            case "settings":
+                return AnyView(
+                    SettingsView(tab: parts.last.flatMap(SettingsView.Tab.init) ?? .general))
+            case "menubar": return AnyView(MenuBarView())
+            case "onboarding": return AnyView(OnboardingView())
+            default: return nil
+            }
+        }
+
         static func open(in model: AppModel) {
             switch ProcessInfo.processInfo.environment["DUES_SCREEN"] {
             case "table": model.navigation.mode = .table
             case "stats": model.navigation.mode = .stats
-            case "settings", "menubar": model.navigation.sheet = nil
+            case let path? where path.hasPrefix("import:"):
+                let url = URL(filePath: String(path.dropFirst(7)))
+                Task { await model.readImport(url, title: "App Store") }
             default: model.navigation.sheet = model.navigation.sheet ?? sheet(in: model)
             }
         }

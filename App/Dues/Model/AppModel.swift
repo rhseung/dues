@@ -10,10 +10,11 @@ final class AppModel {
     private(set) var library = Library()
     private(set) var rates: RateSnapshot?
     private(set) var today: CalendarDay
+    private(set) var lastSync: SyncEvent?
     var listFilter: UUID?
-    var alert: AppAlert?
 
     @ObservationIgnored private let scheduler = ReminderScheduler()
+    @ObservationIgnored private var backupTask: Task<Void, Never>?
     @ObservationIgnored private var watchers: [Task<Void, Never>] = []
 
     init(store: DuesStore, settings: LocalSettings) {
@@ -31,6 +32,9 @@ final class AppModel {
         watchers = [
             Task { [weak self, store] in
                 for await _ in store.changes { self?.reload() }
+            },
+            Task { [weak self] in
+                for await event in CloudSync.events { self?.lastSync = event }
             },
             Task { [weak self] in
                 let changes = NotificationCenter.default.notifications(named: .NSCalendarDayChanged)
@@ -90,7 +94,7 @@ final class AppModel {
             reload()
             return result
         } catch {
-            alert = AppAlert(error)
+            AppAlert(error).show()
             return nil
         }
     }
@@ -99,13 +103,30 @@ final class AppModel {
         do {
             rates = try await store.refreshRates(force: force)
         } catch {
-            if force { alert = AppAlert(title: "환율을 받지 못했어요", message: "마지막으로 받은 환율을 계속 써요.") }
+            if force { AppAlert(title: "환율을 받지 못했어요", message: "마지막으로 받은 환율을 계속 써요.").show() }
         }
     }
 
     func rescheduleReminders() {
         scheduler.schedule(
             library.subscriptions, settings: settings.reminders, format: format)
+    }
+
+    /// 여러 번 이어서 바꿔도 멈춘 뒤에 한 번만 쓴다.
+    func backUp() {
+        backupTask?.cancel()
+        guard settings.backsUpToICloudDrive, let directory = Backup.iCloudDriveDirectory
+        else { return }
+        backupTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            do {
+                try Backup.write(
+                    library, to: directory, device: Host.current().localizedName ?? "Mac")
+            } catch {
+                AppAlert(title: "백업하지 못했어요", message: error.localizedDescription).show()
+            }
+        }
     }
 
     private func reload() {
@@ -116,8 +137,9 @@ final class AppModel {
             library = fresh
             if let listFilter, library.list(listFilter) == nil { self.listFilter = nil }
             rescheduleReminders()
+            backUp()
         } catch {
-            alert = AppAlert(error)
+            AppAlert(error).show()
         }
     }
 
@@ -128,8 +150,7 @@ final class AppModel {
     }
 }
 
-struct AppAlert: Identifiable {
-    let id = UUID()
+struct AppAlert {
     let title: String
     let message: String
 
@@ -144,10 +165,27 @@ struct AppAlert: Identifiable {
             self.init(title: "이미 있는 구독이에요", message: "\(name) 구독이 \(day.longText) 시작으로 있어요.")
         case StoreError.notFound:
             self.init(title: "구독을 찾을 수 없어요", message: "다른 곳에서 지워졌을 수 있어요.")
+        case ImportError.unreadable:
+            self.init(title: "파일을 읽을 수 없어요", message: "다른 형식이거나 파일이 손상됐을 수 있어요.")
+        case ImportError.missingColumn(let column):
+            self.init(title: "\(column) 열이 없어요", message: "첫 줄에 이름과 금액 열의 제목이 있어야 해요.")
+        case ImportError.nothingFound:
+            self.init(title: "구독을 찾지 못했어요", message: "구독 이름과 결제일이 보이는 파일인지 확인하세요.")
+        case ImportError.newerBackup:
+            self.init(title: "더 새로운 버전의 백업이에요", message: "Dues를 업데이트한 다음 다시 시도하세요.")
         case StoreError.invalid, StoreError.emptyName:
             self.init(title: "저장할 수 없어요", message: "입력한 값을 확인하세요.")
         default:
             self.init(title: "문제가 생겼어요", message: error.localizedDescription)
         }
+    }
+
+    // 설정 창이나 시트에서도, 메인 창이 닫혀 있어도 보여야 해서 창에 붙이지 않는다.
+    func show() {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        NSApp.activate()
+        alert.runModal()
     }
 }

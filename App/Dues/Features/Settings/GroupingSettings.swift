@@ -17,17 +17,17 @@ struct CategorySettings: View {
                     order: (categories.last?.order ?? 0) + 1)
             },
             save: { item in model.perform { try $0.save(item) } },
-            remove: { id in model.perform { try $0.removeCategory(id) } }
-        ) { item in
-            ColorPicker(
-                "색",
-                selection: Binding(
-                    get: { Color(hex: item.wrappedValue.colorHex) },
-                    set: { item.wrappedValue.colorHex = NSColor($0).hex }),
-                supportsOpacity: false
-            )
-            .labelsHidden()
-        }
+            remove: { id in model.perform { try $0.removeCategory(id) } },
+            extra: { item in
+                ColorPicker(
+                    "색",
+                    selection: Binding(
+                        get: { Color(hex: item.wrappedValue.colorHex) },
+                        set: { item.wrappedValue.colorHex = NSColor($0).hex }),
+                    supportsOpacity: false
+                )
+                .labelsHidden()
+            })
     }
 }
 
@@ -43,8 +43,8 @@ struct ListSettings: View {
                 SubscriptionList(id: UUID(), name: "새 목록", order: (lists.last?.order ?? 0) + 1)
             },
             save: { item in model.perform { try $0.save(item) } },
-            remove: { id in model.perform { try $0.removeList(id) } }
-        ) { _ in EmptyView() }
+            remove: { id in model.perform { try $0.removeList(id) } },
+            extra: { _ in EmptyView() })
     }
 }
 
@@ -61,20 +61,20 @@ struct PaymentMethodSettings: View {
                     id: UUID(), name: "새 결제 수단", last4: nil, order: (methods.last?.order ?? 0) + 1)
             },
             save: { item in model.perform { try $0.save(item) } },
-            remove: { id in model.perform { try $0.removePaymentMethod(id) } }
-        ) { item in
-            TextField(
-                "끝 네 자리",
-                text: Binding(
-                    get: { item.wrappedValue.last4 ?? "" },
-                    set: { text in
-                        let digits = text.filter(\.isASCIIDigit).suffix(4)
-                        item.wrappedValue.last4 = digits.isEmpty ? nil : String(digits)
-                    }), prompt: Text("끝 네 자리")
-            )
-            .labelsHidden()
-            .frame(width: 80)
-        }
+            remove: { id in model.perform { try $0.removePaymentMethod(id) } },
+            extra: { item in
+                TextField(
+                    "끝 네 자리",
+                    text: Binding(
+                        get: { item.wrappedValue.last4 ?? "" },
+                        set: { text in
+                            let digits = text.filter(\.isASCIIDigit).suffix(4)
+                            item.wrappedValue.last4 = digits.isEmpty ? nil : String(digits)
+                        }), prompt: Text("끝 네 자리")
+                )
+                .labelsHidden()
+                .frame(width: 80)
+            })
     }
 }
 
