@@ -23,6 +23,40 @@ import Testing
         #expect(hypot(square.width, square.height) < 0.9)
     }
 
+    /// NordVPN처럼 아래가 잘린 원은 상자가 아니라 원의 중심이 가운데에 와야 한다.
+    @Test func cutCircleStaysConcentric() throws {
+        let circle = CGRect(x: 20, y: 20, width: 160, height: 160)
+        let result = try layout { context in
+            context.clip(to: CGRect(x: 0, y: 60, width: 200, height: 140))
+            context.fillEllipse(in: circle)
+        }
+        let placed = mark(circle, in: result)
+        #expect(abs(placed.midX - 0.5) < 0.01)
+        #expect(abs(placed.midY - 0.5) < 0.01)
+    }
+
+    /// 재생 버튼 같은 삼각형은 상자가 아니라 무게 중심이 가운데에 와야 한다.
+    @Test func trianglesAreCenteredOnTheirWeight() throws {
+        let result = try layout { context in
+            context.move(to: CGPoint(x: 40, y: 20))
+            context.addLine(to: CGPoint(x: 40, y: 180))
+            context.addLine(to: CGPoint(x: 160, y: 100))
+            context.fillPath()
+        }
+        let weight = mark(CGRect(x: 80, y: 100, width: 0, height: 0), in: result)
+        #expect(abs(weight.midX - 0.5) < 0.01)
+        #expect(abs(weight.midY - 0.5) < 0.01)
+    }
+
+    @Test func squaresStayCenteredWhenTheirPatternIsUneven() throws {
+        let square = CGRect(x: 20, y: 20, width: 160, height: 160)
+        let result = try layout { context in
+            context.fill(square)
+            context.clear(CGRect(x: 40, y: 60, width: 50, height: 80))
+        }
+        #expect(abs(mark(square, in: result).midX - 0.5) < 0.01)
+    }
+
     @Test func evenBackgroundFillsTheCircle() throws {
         let inner = CGRect(x: 80, y: 80, width: 40, height: 40)
         let result = try layout(isTemplate: false) { context in
