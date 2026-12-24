@@ -12,9 +12,13 @@ struct SubscriptionTable: View {
     var body: some View {
         let rows = rows
         VStack(spacing: 0) {
-            header
-            if rows.isEmpty { empty } else { list(rows) }
-            footer
+            if rows.isEmpty {
+                empty
+            } else {
+                header
+                list(rows)
+            }
+            if !model.visibleSubscriptions.isEmpty { footer }
         }
         .padding(.horizontal, 20)
         .confirmationDialog(
@@ -106,28 +110,18 @@ struct SubscriptionTable: View {
 
     private var empty: some View {
         let query = model.navigation.query
-        return VStack(spacing: 4) {
-            ForEach(0..<7, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: DayCell.radius).fill(Color.cell.opacity(0.45))
-                    .frame(height: SubscriptionRow.height)
-            }
-        }
-        .accessibilityHidden(true)
-        .overlay {
-            VStack(spacing: 12) {
-                Text(query.isEmpty ? "구독이 없어요" : "\"\(query)\" 검색 결과가 없어요")
-                    .font(.system(size: 15, weight: .semibold))
-                if query.isEmpty {
-                    Button("구독 추가", systemImage: "plus") {
-                        model.navigation.sheet = .presets(startDay: nil)
-                    }
-                    .buttonStyle(.glass)
-                    .controlSize(.large)
+        return VStack(spacing: 12) {
+            Text(query.isEmpty ? "구독이 없어요" : "\"\(query)\" 검색 결과가 없어요")
+                .font(.system(size: 15, weight: .semibold))
+            if query.isEmpty {
+                Button("구독 추가", systemImage: "plus") {
+                    model.navigation.sheet = .presets(startDay: nil)
                 }
+                .buttonStyle(.glass)
+                .controlSize(.large)
             }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .clipped()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var footer: some View {
