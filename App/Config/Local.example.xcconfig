@@ -1,0 +1,5 @@
+// Local.xcconfig로 복사해 채우면 `make install ICLOUD=1`로 동기화를 켤 수 있다.
+// 유료 Apple Developer 계정과, 개발자 사이트에서 앱 ID에 연결해 둔 컨테이너가 필요하다.
+DUES_TEAM_ID = ABCDE12345
+DUES_ICLOUD_CONTAINER = iCloud.com.example.dues
+PRODUCT_BUNDLE_IDENTIFIER = com.example.dues
