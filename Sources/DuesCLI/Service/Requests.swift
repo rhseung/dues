@@ -29,6 +29,10 @@ struct SubscriptionFields: Decodable, Equatable {
         var draft = SubscriptionDraft(
             name: name, price: try Parse.money(amount, currency), cycle: .monthly,
             startDay: try Parse.day(start, "start"))
+        if let preset = ServicePreset.matching(name) {
+            draft.icon = preset.icon
+            draft.categoryID = library.categories.first { $0.name == preset.categoryName }?.id
+        }
         try applyRest(to: &draft, in: library)
         return draft
     }

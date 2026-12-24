@@ -3,13 +3,21 @@ import Foundation
 public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let name: String
     public let aliases: [String]
-    public let symbol: String
     public let colorHex: String
     public let categoryName: String
+    /// 앱에 담은 로고의 이름. 없으면 `website`에서 받는다.
+    public let glyph: String?
+    public let glyphColorHex: String?
+    public let website: URL?
 
     public var id: String { name }
 
-    public var icon: ServiceIcon { ServiceIcon(symbol: symbol, colorHex: colorHex) }
+    /// 글자를 비워 두면 화면이 로고를 쓴다.
+    public var icon: ServiceIcon { ServiceIcon(symbol: nil, colorHex: colorHex) }
+
+    public var glyphURL: URL? {
+        glyph.flatMap { Bundle.module.url(forResource: $0, withExtension: "svg") }
+    }
 
     /// 앞에 있을수록 먼저 보여 준다.
     public static let all: [ServicePreset] = {

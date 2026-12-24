@@ -10,6 +10,7 @@ import Testing
         for preset in all {
             #expect(categories.contains(preset.categoryName), "\(preset.name)")
             #expect(preset.colorHex.wholeMatch(of: /[0-9A-F]{6}/) != nil, "\(preset.name)")
+            #expect((preset.glyphURL != nil) != (preset.website != nil), "\(preset.name)")
         }
     }
 
