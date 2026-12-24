@@ -1,0 +1,41 @@
+{
+  "subscriptions" : [
+    {
+      "amount" : "29000",
+      "currency" : "KRW",
+      "cycle" : "1month",
+      "id" : "<id 1>",
+      "name" : "ChatGPT",
+      "next_charge_date" : "2027-01-05",
+      "reminder" : "default",
+      "start_date" : "2026-12-05",
+      "status" : "trial",
+      "trial_end_date" : "2027-01-05"
+    },
+    {
+      "amount" : "17000",
+      "category" : "엔터테인먼트",
+      "currency" : "KRW",
+      "cycle" : "1month",
+      "id" : "<id 2>",
+      "list" : "개인",
+      "name" : "Netflix",
+      "next_charge_date" : "2027-01-09",
+      "reminder" : "default",
+      "start_date" : "2026-01-09",
+      "status" : "active"
+    },
+    {
+      "amount" : "2.99",
+      "currency" : "USD",
+      "cycle" : "1month",
+      "id" : "<id 3>",
+      "name" : "iCloud+",
+      "next_charge_date" : "2026-12-31",
+      "notes" : "200GB",
+      "reminder" : "default",
+      "start_date" : "2026-03-31",
+      "status" : "active"
+    }
+  ]
+}

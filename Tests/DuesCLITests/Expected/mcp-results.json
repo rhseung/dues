@@ -1,0 +1,79 @@
+[
+  {
+    "content" : [
+      {
+        "text" : "{\n  \"saved\" : true,\n  \"subscription\" : {\n    \"amount\" : \"17000\",\n    \"currency\" : \"KRW\",\n    \"cycle\" : \"1month\",\n    \"id\" : \"<id 1>\",\n    \"name\" : \"Netflix\",\n    \"next_charge_date\" : \"2027-01-09\",\n    \"reminder\" : \"default\",\n    \"start_date\" : \"2026-01-09\",\n    \"status\" : \"active\"\n  }\n}",
+        "type" : "text"
+      }
+    ],
+    "structuredContent" : {
+      "saved" : true,
+      "subscription" : {
+        "amount" : "17000",
+        "currency" : "KRW",
+        "cycle" : "1month",
+        "id" : "<id 1>",
+        "name" : "Netflix",
+        "next_charge_date" : "2027-01-09",
+        "reminder" : "default",
+        "start_date" : "2026-01-09",
+        "status" : "active"
+      }
+    }
+  },
+  {
+    "content" : [
+      {
+        "text" : "{\n  \"charges\" : [\n    {\n      \"amount\" : \"17000\",\n      \"currency\" : \"KRW\",\n      \"date\" : \"2027-01-09\",\n      \"name\" : \"Netflix\",\n      \"subscription_id\" : \"<id 1>\"\n    }\n  ],\n  \"from\" : \"2026-12-25\",\n  \"through\" : \"2027-01-24\",\n  \"total\" : {\n    \"amount\" : \"17000\",\n    \"currency\" : \"KRW\",\n    \"missing_rates\" : [\n\n    ]\n  }\n}",
+        "type" : "text"
+      }
+    ],
+    "structuredContent" : {
+      "charges" : [
+        {
+          "amount" : "17000",
+          "currency" : "KRW",
+          "date" : "2027-01-09",
+          "name" : "Netflix",
+          "subscription_id" : "<id 1>"
+        }
+      ],
+      "from" : "2026-12-25",
+      "through" : "2027-01-24",
+      "total" : {
+        "amount" : "17000",
+        "currency" : "KRW",
+        "missing_rates" : [
+
+        ]
+      }
+    }
+  },
+  {
+    "content" : [
+      {
+        "text" : "{\n  \"error\" : {\n    \"code\" : \"invalid_input\",\n    \"hint\" : \"도구의 inputSchema를 확인하세요.\",\n    \"message\" : \"인자의 형식이 맞지 않습니다.\"\n  }\n}",
+        "type" : "text"
+      }
+    ],
+    "isError" : true
+  },
+  {
+    "content" : [
+      {
+        "text" : "{\n  \"error\" : {\n    \"code\" : \"invalid_input\",\n    \"hint\" : \"쓸 수 있는 인자: amount, cancel_url, category, currency, dry_run, end, every, id, list, name, notes, payment_method, reminder, start, trial_end\",\n    \"message\" : \"모르는 인자입니다: amonut\"\n  }\n}",
+        "type" : "text"
+      }
+    ],
+    "isError" : true
+  },
+  {
+    "content" : [
+      {
+        "text" : "{\n  \"error\" : {\n    \"code\" : \"not_found\",\n    \"hint\" : \"dues list로 id를 확인하세요.\",\n    \"message\" : \"구독을 찾을 수 없습니다: 0000\"\n  }\n}",
+        "type" : "text"
+      }
+    ],
+    "isError" : true
+  }
+]

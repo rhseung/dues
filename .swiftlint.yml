@@ -27,6 +27,7 @@ opt_in_rules:
   - force_unwrapping
   - implicitly_unwrapped_optional
 
+nesting: { type_level: 2 }
 identifier_name: { min_length: 1 }
 type_name: { max_length: 50 }
 function_body_length: { warning: 60, error: 60 }
