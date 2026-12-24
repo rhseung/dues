@@ -46,7 +46,6 @@ struct SubscriptionEditor: View {
                 }
                 Button(editing == nil ? "추가" : "저장") { save(allowDuplicate: false) }
                     .buttonStyle(.borderedProminent)
-                    .tint(.accentPurple)
                     .keyboardShortcut(.defaultAction)
                     .disabled(ready == nil)
             }

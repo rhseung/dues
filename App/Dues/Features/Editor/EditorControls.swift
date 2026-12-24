@@ -134,7 +134,6 @@ struct OptionalDayRows: View {
             Toggle(toggle, isOn: Binding(get: { day != nil }, set: { day = $0 ? initial : nil }))
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .tint(.accentPurple)
         }
         if let current = day {
             VStack(alignment: .leading, spacing: 0) {

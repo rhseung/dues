@@ -58,7 +58,6 @@ struct PriceHistoryView: View {
                     Text("완료").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.accentPurple)
                 .keyboardShortcut(.cancelAction)
             }
             .controlSize(.large)
@@ -84,7 +83,7 @@ struct PriceHistoryView: View {
                 LineMark(x: .value("날짜", point.day.date), y: .value("금액", point.price.amount))
                     .interpolationMethod(.stepEnd)
             }
-            .foregroundStyle(Color.accentPurple)
+            .foregroundStyle(.primary)
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in

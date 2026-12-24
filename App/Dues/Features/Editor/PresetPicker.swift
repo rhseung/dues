@@ -110,11 +110,13 @@ struct PresetPicker: View {
             Text(title)
                 .font(.system(size: 11.5, weight: .semibold))
                 .fixedSize()
-                .foregroundStyle(isSelected ? Color.white : .secondary)
+                .foregroundStyle(
+                    isSelected ? NSColor.controlAccentColor.readableForeground : .secondary
+                )
                 .padding(.horizontal, 7)
                 .frame(minWidth: 30)
                 .frame(height: 26)
-                .background(isSelected ? Color.accentPurple : Color.group, in: .capsule)
+                .background(isSelected ? Color.accentColor : Color.group, in: .capsule)
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)

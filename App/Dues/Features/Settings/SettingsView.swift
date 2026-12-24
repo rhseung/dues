@@ -40,7 +40,6 @@ struct SettingsView: View {
                 .formStyle(.grouped)
                 .navigationTitle((tab ?? .general).rawValue)
         }
-        .tint(.accentPurple)
         .frame(width: 760, height: 540)
     }
 

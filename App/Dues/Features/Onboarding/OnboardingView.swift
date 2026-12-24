@@ -33,13 +33,9 @@ struct OnboardingView: View {
             Spacer()
             Image(systemName: page.symbol)
                 .font(.system(size: 38, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: 84, height: 84)
-                .background(
-                    LinearGradient(
-                        colors: [Color(hex: "9A8CFF"), Color(hex: "6A58F0")], startPoint: .top,
-                        endPoint: .bottom), in: .rect(cornerRadius: 22)
-                )
+                .background(Color.control, in: .rect(cornerRadius: 22))
                 .accessibilityHidden(true)
             Text(page.title).font(.system(size: 22, weight: .bold)).padding(.top, 22)
             Text(page.text)
@@ -52,7 +48,7 @@ struct OnboardingView: View {
             HStack(spacing: 7) {
                 ForEach(Self.pages.indices, id: \.self) { index in
                     Capsule()
-                        .fill(index == step ? Color.accentPurple : .primary.opacity(0.2))
+                        .fill(index == step ? Color.primary.opacity(0.7) : .primary.opacity(0.2))
                         .frame(width: index == step ? 20 : 7, height: 7)
                 }
             }
@@ -69,7 +65,6 @@ struct OnboardingView: View {
                 }
                 Button(action: act) { Text(page.action).frame(width: 120) }
                     .buttonStyle(.borderedProminent)
-                    .tint(.accentPurple)
                     .keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
