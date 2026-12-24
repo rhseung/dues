@@ -5,7 +5,16 @@
 
     /// 화면을 눌러 보지 않고 바로 연다. 예: `open --env DUES_SCREEN=detail:Netflix Dues.app`
     enum DebugScreen {
-        static func sheet(in model: AppModel) -> Sheet? {
+        static func open(in model: AppModel) {
+            switch ProcessInfo.processInfo.environment["DUES_SCREEN"] {
+            case "table": model.navigation.mode = .table
+            case "stats": model.navigation.mode = .stats
+            case "settings", "menubar": model.navigation.sheet = nil
+            default: model.navigation.sheet = model.navigation.sheet ?? sheet(in: model)
+            }
+        }
+
+        private static func sheet(in model: AppModel) -> Sheet? {
             let parts = (ProcessInfo.processInfo.environment["DUES_SCREEN"] ?? "")
                 .split(separator: ":", maxSplits: 1).map(String.init)
             guard let screen = parts.first else { return nil }

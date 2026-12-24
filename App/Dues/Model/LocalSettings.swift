@@ -1,3 +1,4 @@
+import AppKit
 import DuesData
 import Foundation
 import Observation
@@ -36,5 +37,11 @@ final class LocalSettings {
             defaults.data(forKey: Key.reminders)
             .flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) }
             ?? ReminderSettings()
+    }
+
+    func applyActivationPolicy() {
+        NSApp.setActivationPolicy(menuBarOnly ? .accessory : .regular)
+        // 정책을 바꾸면 열려 있던 설정 창이 뒤로 숨는다.
+        NSApp.activate()
     }
 }
