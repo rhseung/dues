@@ -86,7 +86,13 @@ struct PriceHistoryView: View {
             }
             .foregroundStyle(Color.accentPurple)
             .chartYAxis(.hidden)
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine()
+                    AxisValueLabel(
+                        format: .dateTime.year().month(.twoDigits), collisionResolution: .greedy)
+                }
+            }
             .frame(height: 86)
             .accessibilityLabel("가격 변화 그래프")
         }

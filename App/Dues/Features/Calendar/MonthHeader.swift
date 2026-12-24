@@ -23,7 +23,7 @@ struct MonthHeader: View {
                 .contentTransition(.numericText())
                 .animation(.snappy, value: total)
                 .accessibilityLabel("\(month.title) 합계 \(model.text(total.money))")
-            if total.missingRates.isEmpty { pill } else { missingRates }
+            if total.missingRates.isEmpty { pill } else { MissingRatesLabel(total: total) }
         }
     }
 
@@ -60,13 +60,5 @@ struct MonthHeader: View {
                 .frame(height: 24)
                 .background(Color(light: "E7F5E4", dark: "2F3F31"), in: .capsule)
         }
-    }
-
-    private var missingRates: some View {
-        let codes = total.missingRates.map(\.rawValue).sorted().joined(separator: ", ")
-        return Label("\(codes) 환율이 없어 합계에서 빠졌어요", systemImage: "exclamationmark.triangle")
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(Color.increase)
-            .frame(height: 28)
     }
 }

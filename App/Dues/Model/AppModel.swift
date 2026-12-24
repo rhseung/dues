@@ -6,6 +6,7 @@ import Observation
 final class AppModel {
     let store: DuesStore
     let settings: LocalSettings
+    let navigation: Navigation
     private(set) var library = Library()
     private(set) var rates: RateSnapshot?
     private(set) var today: CalendarDay
@@ -18,7 +19,9 @@ final class AppModel {
     init(store: DuesStore, settings: LocalSettings) {
         self.store = store
         self.settings = settings
-        today = CalendarDay(.now, in: .current)
+        let today = CalendarDay(.now, in: .current)
+        self.today = today
+        navigation = Navigation(month: today.yearMonth)
         rates = store.cachedRates()
         reload()
     }

@@ -39,14 +39,20 @@ struct CurrencyPicker: View {
         let preferences = model.library.preferences
         let favorites = [preferences.baseCurrency] + preferences.favoriteCurrencies
         let top = Set(favorites + [currency]).sorted()
-        Picker("통화", selection: $currency) {
-            ForEach(top, id: \.self) { Text($0.rawValue).tag($0) }
-            Divider()
-            ForEach(CurrencyCode.common.filter { !top.contains($0) }, id: \.self) {
-                Text($0.menuLabel).tag($0)
+        // Picker는 가장 긴 항목만큼 넓어져서 코드만 보이는 Menu를 쓴다.
+        Menu(currency.rawValue) {
+            Picker("통화", selection: $currency) {
+                ForEach(top, id: \.self) { Text($0.menuLabel).tag($0) }
+                Divider()
+                ForEach(CurrencyCode.common.filter { !top.contains($0) }, id: \.self) {
+                    Text($0.menuLabel).tag($0)
+                }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
         }
-        .compactMenu()
+        .fixedSize()
+        .accessibilityLabel("통화 \(currency.rawValue)")
     }
 }
 
