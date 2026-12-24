@@ -4,7 +4,7 @@ SWIFT_PATHS = Package.swift Sources Tests App/Dues
 ICLOUD_FLAG = $(if $(filter 1,$(ICLOUD)),icloud)
 INSTALLED_APP = $(APPLICATIONS)/Dues.app
 
-.PHONY: setup format lint test app check install
+.PHONY: setup format lint test app check install install-cli
 
 setup:
 	git config core.hooksPath .githooks
@@ -31,6 +31,12 @@ install:
 	swift build -c release --product dues
 	if [ -d "$(INSTALLED_APP)" ]; then /usr/bin/trash "$(INSTALLED_APP)"; fi
 	ditto build/DerivedData/Build/Products/Release/Dues.app "$(INSTALLED_APP)"
+	$(MAKE) install-cli
+	@echo "Dues.app: $(APPLICATIONS)  dues: $(PREFIX)/bin"
+
+# dues는 서비스 목록이 든 번들을 실행 파일 옆에서 찾는다. 없으면 실행하다 멈춘다.
+install-cli:
+	swift build -c release --product dues
 	install -d "$(PREFIX)/bin"
 	install -m 755 "$$(swift build -c release --show-bin-path)/dues" "$(PREFIX)/bin/dues"
-	@echo "Dues.app: $(APPLICATIONS)  dues: $(PREFIX)/bin"
+	ditto "$$(swift build -c release --show-bin-path)/Dues_DuesData.bundle" "$(PREFIX)/bin/Dues_DuesData.bundle"

@@ -14,7 +14,7 @@ struct Service: Sendable {
         return Service(store: try DuesStore(), now: { fixed ?? .now }, timeZone: .current)
     }
 
-    private var today: CalendarDay { CalendarDay(now(), in: timeZone) }
+    var today: CalendarDay { CalendarDay(now(), in: timeZone) }
 
     func list(status: String?) throws -> ListOutput {
         let library = try store.library()

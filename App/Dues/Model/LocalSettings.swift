@@ -11,6 +11,9 @@ final class LocalSettings {
     var menuBarOnly: Bool { didSet { defaults.set(menuBarOnly, forKey: Key.menuBarOnly) } }
     var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Key.hasOnboarded) } }
     var syncsWithICloud: Bool { didSet { defaults.set(syncsWithICloud, forKey: Key.iCloud) } }
+    var backsUpToICloudDrive: Bool {
+        didSet { defaults.set(backsUpToICloudDrive, forKey: Key.backup) }
+    }
     var reminders: ReminderSettings {
         didSet { defaults.set(try? JSONEncoder().encode(reminders), forKey: Key.reminders) }
     }
@@ -21,6 +24,7 @@ final class LocalSettings {
         static let menuBarOnly = "menuBarOnly"
         static let hasOnboarded = "hasOnboarded"
         static let iCloud = "syncsWithICloud"
+        static let backup = "backsUpToICloudDrive"
         static let reminders = "reminders"
     }
 
@@ -32,7 +36,8 @@ final class LocalSettings {
         abbreviates = defaults.bool(forKey: Key.abbreviates)
         menuBarOnly = defaults.bool(forKey: Key.menuBarOnly)
         hasOnboarded = defaults.bool(forKey: Key.hasOnboarded)
-        syncsWithICloud = defaults.object(forKey: Key.iCloud) as? Bool ?? true
+        syncsWithICloud = defaults.bool(forKey: Key.iCloud)
+        backsUpToICloudDrive = defaults.bool(forKey: Key.backup)
         reminders =
             defaults.data(forKey: Key.reminders)
             .flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) }

@@ -11,6 +11,7 @@ struct DuesCommand: AsyncParsableCommand {
         subcommands: [
             ListCommand.self, ShowCommand.self, UpcomingCommand.self, SummaryCommand.self,
             AddCommand.self, UpdateCommand.self, StatusCommand.self, DeleteCommand.self,
+            ImportCommand.self,
             MCPCommand.self,
         ]
     )

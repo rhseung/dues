@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PresetPicker: View {
     let startDay: CalendarDay
+    @Environment(AppModel.self) private var model
     @Binding var sheet: Sheet?
     @State private var query = ""
     @FocusState private var isSearching: Bool
@@ -12,6 +13,7 @@ struct PresetPicker: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
+                    if query.isEmpty { importRow }
                     Text(query.isEmpty ? "인기 서비스" : "검색 결과")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
@@ -52,6 +54,33 @@ struct PresetPicker: View {
         }
         .frame(width: 428, height: 456)
         .onAppear { isSearching = true }
+    }
+
+    private var importRow: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text("가져오기").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+            HStack(spacing: 7) {
+                ForEach(ImportSource.allCases) { source in
+                    Button {
+                        model.chooseImport(source)
+                    } label: {
+                        Label(source.rawValue, systemImage: source.symbol)
+                            .font(.system(size: 11.5, weight: .medium))
+                            .lineLimit(1)
+                            .padding(.horizontal, 11)
+                            .frame(height: 34)
+                            .background(Color.group, in: .rect(cornerRadius: 12))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hairline)
+                            }
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .help(source.guide)
+                }
+            }
+        }
+        .padding(.bottom, 6)
     }
 
     private var typedName: String { query.trimmingCharacters(in: .whitespaces) }

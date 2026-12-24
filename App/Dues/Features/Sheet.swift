@@ -7,6 +7,8 @@ enum Sheet: Identifiable, Hashable {
     case edit(UUID)
     case detail(UUID)
     case priceHistory(UUID)
+    case importing
+    case importReview(ImportReview)
     #if DEBUG
         case logos
     #endif
@@ -41,6 +43,11 @@ struct SheetContent: View {
             found(id) { DetailView(subscription: $0, sheet: $sheet) }
         case .priceHistory(let id):
             found(id) { PriceHistoryView(subscription: $0, sheet: $sheet) }
+        case .importing:
+            // 이미지 인식은 처음 쓸 때 몇 초 걸린다.
+            ProgressView("파일을 읽는 중…").frame(width: 260, height: 140)
+        case .importReview(let review):
+            ImportReviewView(review: review, sheet: $sheet)
         #if DEBUG
             case .logos: LogoSheet()
         #endif

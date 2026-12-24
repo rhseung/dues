@@ -13,6 +13,7 @@ protocol GroupingRecord: PersistentModel {
     /// 저장하지 않아도 있는 값. 고치거나 지운 것만 기록으로 남긴다.
     static var builtIn: [Value] { get }
     static func order(of value: Value) -> Int
+    static func name(of value: Value) -> String
 }
 
 extension ListRecord: GroupingRecord {
@@ -25,6 +26,7 @@ extension ListRecord: GroupingRecord {
 
     static var builtIn: [SubscriptionList] { Defaults.lists }
     static func order(of value: SubscriptionList) -> Int { value.order }
+    static func name(of value: SubscriptionList) -> String { value.name }
 }
 
 extension CategoryRecord: GroupingRecord {
@@ -40,6 +42,7 @@ extension CategoryRecord: GroupingRecord {
 
     static var builtIn: [DuesCore.Category] { Defaults.categories }
     static func order(of value: DuesCore.Category) -> Int { value.order }
+    static func name(of value: DuesCore.Category) -> String { value.name }
 }
 
 extension PaymentMethodRecord: GroupingRecord {
@@ -53,6 +56,7 @@ extension PaymentMethodRecord: GroupingRecord {
 
     static var builtIn: [PaymentMethod] { [] }
     static func order(of value: PaymentMethod) -> Int { value.order }
+    static func name(of value: PaymentMethod) -> String { value.name }
 }
 
 // 기본값을 저장소에 넣어 두면 새 Mac이 동기화 전에 같은 기본값을 또 만들어 중복이 생긴다. 고정된 id로
