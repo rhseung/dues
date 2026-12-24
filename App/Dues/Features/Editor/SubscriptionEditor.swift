@@ -61,7 +61,7 @@ struct SubscriptionEditor: View {
             Button("그래도 추가") { save(allowDuplicate: true) }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("이름과 시작일이 같은 \(draft.name) 구독이 있어요.")
+            Text("이름과 \(startLabel)이 같은 \(draft.name) 구독이 있어요.")
         }
     }
 
@@ -86,19 +86,37 @@ struct SubscriptionEditor: View {
                     .focused($focus, equals: .name)
             }
             PanelRow(label: "결제 주기") { CyclePicker(cycle: $draft.cycle) }
-            PanelRow(label: "시작일") {
-                DatePicker("시작일", selection: day($draft.startDay), displayedComponents: .date)
+            PanelRow(label: startLabel) {
+                DatePicker(startLabel, selection: day($draft.startDay), displayedComponents: .date)
                     .labelsHidden()
             }
-            OptionalDayRow(
-                label: "무료 체험", day: $draft.trialEndDay,
+            OptionalDayRows(
+                toggle: isTrialOver ? "무료 체험" : "무료 체험 중", label: "체험 종료일",
+                day: $draft.trialEndDay,
                 initial: draft.startDay.yearMonth.adding(months: 1).day(draft.startDay.day),
-                earliest: draft.startDay)
-            OptionalDayRow(
-                label: "종료일", day: $draft.endDay,
+                earliest: draft.startDay, explanation: trialExplanation)
+            OptionalDayRows(
+                toggle: "끝나는 날이 정해져 있음", label: "종료일", day: $draft.endDay,
                 initial: draft.startDay.yearMonth.adding(months: 12).day(draft.startDay.day),
-                earliest: draft.startDay)
+                earliest: draft.startDay,
+                explanation: draft.endDay.map { "\(text($0))까지만 결제되고, 그 뒤로는 결제되지 않아요." })
         }
+    }
+
+    // 체험이 없으면 시작일에 바로 첫 결제가 일어난다.
+    private var startLabel: String { draft.trialEndDay == nil ? "첫 결제일" : "체험 시작일" }
+
+    private var isTrialOver: Bool { draft.trialEndDay.map { $0 <= model.today } ?? false }
+
+    private var trialExplanation: String? {
+        guard let end = draft.trialEndDay, end > draft.startDay else { return nil }
+        let price = parsedPrice.map { " \(model.text($0))" } ?? ""
+        return "\(text(end.adding(days: -1)))까지 무료, \(text(end))에 첫 결제\(price)"
+    }
+
+    // 연도는 바로 위 날짜 칸에 보인다.
+    private func text(_ day: CalendarDay) -> String {
+        "\(day.month)월 \(day.day)일"
     }
 
     private var amount: some View {
@@ -131,9 +149,11 @@ struct SubscriptionEditor: View {
                     label: "목록", selection: $draft.listID,
                     choices: model.library.lists.map { ($0.id, $0.name) })
             }
-            PanelRow(label: "알림", icon: "bell") {
-                Picker("알림", selection: $draft.reminder) {
-                    ForEach(reminders, id: \.self) { Text($0.label).tag($0) }
+            PanelRow(label: "결제 알림", icon: "bell") {
+                Picker("결제 알림", selection: $draft.reminder) {
+                    ForEach(reminders, id: \.self) {
+                        Text($0 == .standard ? standardReminder : $0.label).tag($0)
+                    }
                 }
                 .compactMenu()
             }
@@ -153,6 +173,13 @@ struct SubscriptionEditor: View {
     private var reminders: [Reminder] {
         let common: [Reminder] = [.standard, .off] + [0, 1, 2, 3, 7, 14].map(Reminder.daysBefore)
         return common.contains(draft.reminder) ? common : common + [draft.reminder]
+    }
+
+    private var standardReminder: String {
+        let defaults = model.settings.reminders
+        let times = [defaults.first, defaults.second].compactMap(\.self)
+        guard defaults.isEnabled, let first = times.first else { return "기본값 (없음)" }
+        return "기본값 (\(first.label)\(times.count > 1 ? " 외 1번" : ""))"
     }
 
     private var currency: Binding<CurrencyCode> {
@@ -180,7 +207,7 @@ struct SubscriptionEditor: View {
     private var problem: String? {
         if !amountText.isEmpty, parsedPrice == nil { return "금액을 확인하세요" }
         if draft.problems.contains(.trialEndsBeforeStart) { return "체험이 시작 전에 끝나요" }
-        if draft.problems.contains(.endsBeforeStart) { return "종료일이 시작일보다 빨라요" }
+        if draft.problems.contains(.endsBeforeStart) { return "종료일이 \(startLabel)보다 빨라요" }
         return nil
     }
 
