@@ -16,6 +16,9 @@ struct Launch {
     }()
 
     private init() {
+        #if DEBUG
+            Self.initializeCloudSchemaIfAsked()
+        #endif
         let settings = LocalSettings()
         isSyncing = settings.syncsWithICloud && Self.cloudContainer != nil
         do {
@@ -27,6 +30,27 @@ struct Launch {
             failure = error.localizedDescription
         }
     }
+
+    #if DEBUG
+        /// 예: `DUES_INIT_CLOUD_SCHEMA=1 Dues.app/Contents/MacOS/Dues`
+        private static func initializeCloudSchemaIfAsked() {
+            guard ProcessInfo.processInfo.environment["DUES_INIT_CLOUD_SCHEMA"] != nil else {
+                return
+            }
+            guard let cloudContainer else {
+                print("iCloud 없이 빌드한 앱이에요.")
+                exit(1)
+            }
+            do {
+                try CloudSync.initializeDevelopmentSchema(container: cloudContainer)
+                print("iCloud 개발 저장소에 필드를 모두 만들었어요.")
+                exit(0)
+            } catch {
+                print(error)
+                exit(1)
+            }
+        }
+    #endif
 }
 
 struct LaunchedView<Content: View>: View {
