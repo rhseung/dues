@@ -50,6 +50,8 @@ struct ServiceError: Error, Equatable, Encodable {
             self = .invalid(problems.map(\.message).joined(separator: " "))
         case StoreError.emptyName: self = .invalid("이름이 비어 있습니다.")
         case ImportError.unreadable: self = .invalid("파일을 읽을 수 없습니다.")
+        case ImportError.recognitionFailed:
+            self.init(code: .failure, message: "이미지의 글자를 읽지 못했습니다.", hint: "잠시 뒤 다시 시도하세요.")
         case ImportError.missingColumn(let column):
             self = .invalid(
                 "\(column) 열이 없습니다.", hint: "첫 줄에 이름과 금액 열의 제목이 있어야 합니다.")

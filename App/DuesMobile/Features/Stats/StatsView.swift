@@ -79,8 +79,8 @@ private struct LegendRow: View {
             Circle().fill(model.categoryColor(share)).frame(width: 9, height: 9)
             Text(model.categoryName(share)).fontWeight(isSelected ? .semibold : .regular)
             Spacer()
-            Text(model.compactText(share.total.money)).fontWeight(.semibold)
-            Text("\(share.percent(of: spending))%").foregroundStyle(.secondary)
+            Text(model.compactText(share.total.money)).fontWeight(.semibold).fontDesign(.rounded)
+            Text("\(share.percent(of: spending))%").foregroundStyle(.secondary).fontDesign(.rounded)
                 .frame(width: 42, alignment: .trailing)
         }
         .font(.subheadline)

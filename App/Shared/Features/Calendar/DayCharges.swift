@@ -43,7 +43,7 @@ struct DayCharges: View {
                     Text(subscription.name).fontWeight(.semibold).lineLimit(1)
                     HStack(spacing: 8) {
                         Text(subscription.cycle.label)
-                        Text(priceText(charge))
+                        Text(priceText(charge)).fontDesign(.rounded)
                     }
                     .font(.panelCaption)
                     .foregroundStyle(.secondary)

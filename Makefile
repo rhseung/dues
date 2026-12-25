@@ -4,7 +4,7 @@ SWIFT_PATHS = Package.swift Sources Tests App
 ICLOUD_FLAG = $(if $(filter 1,$(ICLOUD)),icloud)
 INSTALLED_APP = $(APPLICATIONS)/Dues.app
 
-.PHONY: setup format lint test app ios check install install-cli
+.PHONY: setup format lint test app ios testflight check install install-cli
 
 setup:
 	git config core.hooksPath .githooks
@@ -25,6 +25,10 @@ app:
 
 ios:
 	scripts/build-app.sh ios Debug $(ICLOUD_FLAG)
+
+# UPLOAD=1이 없으면 올릴 파일만 만들고 확인한다.
+testflight:
+	scripts/testflight.sh $(if $(filter 1,$(UPLOAD)),upload,export)
 
 check: lint test app ios
 

@@ -118,7 +118,7 @@ struct MenuBarView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
-                Text(model.text(item.charge.price)).fontWeight(.semibold)
+                Text(model.text(item.charge.price)).fontWeight(.semibold).fontDesign(.rounded)
                 Text(item.charge.day.countdown(from: model.today))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
