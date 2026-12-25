@@ -130,7 +130,7 @@ import Testing
             PaymentMethod(id: UUID(), name: "카드", last4: nil, colorHex: "000000", order: 1)
         ]
         let data = try Backup.data(library, now: Date(timeIntervalSince1970: 0))
-        let old = String(decoding: data, as: UTF8.self)
+        let old = try #require(String(bytes: data, encoding: .utf8))
             .replacing(#""color" : "000000","#, with: "")
             .replacing(#""pattern" : "waves""#, with: #""unknown" : 0"#)
         let method = try #require(
