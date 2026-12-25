@@ -78,7 +78,7 @@ struct ColorSwatch: View {
         .help(label)
         .accessibilityLabel(label)
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            ColorPalette(hex: $hex).padding(14)
+            ColorPalette(hex: $hex).padding(Spacing.edge)
         }
     }
 }

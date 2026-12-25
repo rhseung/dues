@@ -9,7 +9,7 @@ struct DayPopover: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Spacing.between) {
             VStack(spacing: 2) {
                 Text("구독").font(.system(size: 16, weight: .bold))
                 Text(day.longText).font(.system(size: 12)).foregroundStyle(.secondary)
@@ -29,7 +29,7 @@ struct DayPopover: View {
             }
         }
         .font(.system(size: 13))
-        .padding(14)
+        .padding(Spacing.edge)
         .frame(width: 308)
     }
 
@@ -50,7 +50,7 @@ struct DayPopover: View {
                     Text("구독 추가").fontWeight(.semibold)
                     Spacer()
                 }
-                .frame(height: 46)
+                .tallPanelRow()
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
@@ -76,7 +76,7 @@ struct DayPopover: View {
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .frame(height: 50)
+            .tallPanelRow()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

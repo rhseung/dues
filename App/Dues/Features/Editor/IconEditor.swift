@@ -37,7 +37,7 @@ struct IconEditor: View {
             ColorPalette(hex: Binding(get: { icon.tint }, set: { icon.colorHex = $0 }))
         }
         .frame(width: 186)
-        .padding(14)
+        .padding(Spacing.edge)
     }
 
     // 색까지 되돌린다. 사진에서 뽑은 색이 남으면 로고가 엉뚱한 바탕에 놓인다.
