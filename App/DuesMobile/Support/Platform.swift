@@ -128,11 +128,14 @@ private struct PageActions<Actions: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         if isWide {
-            content.safeAreaInset(edge: .top, alignment: .trailing) {
+            // `safeAreaInset`에 넣으면 스크롤한 내용이 버튼 밑으로 비친다.
+            VStack(spacing: 8) {
                 HStack(spacing: 8) { actions }
                     .labelStyle(.iconOnly)
                     .buttonStyle(CircleButtonStyle())
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.trailing, Spacing.edge)
+                content
             }
         } else {
             content.toolbar { ToolbarItemGroup(placement: .topBarTrailing) { actions } }

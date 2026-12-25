@@ -2,6 +2,8 @@ import DuesData
 import SwiftUI
 
 struct PaymentMethodSettings: View {
+    /// 위쪽에 도구 막대가 있으면 막대가 이미 흐리게 한다.
+    var fadingEdges = Edge.Set.bottom
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 없거나 지운 카드면 첫 카드를 고른 것으로 본다.
@@ -10,6 +12,7 @@ struct PaymentMethodSettings: View {
     @State private var removing: PaymentMethod?
     /// 스크롤하지 않고 모든 카드를 보여 주는 데 필요한 높이.
     @State private var gridHeight = CGFloat.infinity
+    @State private var pageHeight = CGFloat.infinity
     @FocusState private var focus: Field?
 
     private static let edge: CGFloat = 20
@@ -33,7 +36,9 @@ struct PaymentMethodSettings: View {
                     .frame(maxWidth: .infinity, minHeight: 240)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // `minHeight`가 없으면 넘친 높이가 위아래로 나뉘어 카드가 도구 막대 밑으로 들어간다.
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
         .pageActions {
             Button("결제 수단 추가", systemImage: "plus", action: add).help("결제 수단 추가")
             Button("지우기", systemImage: "trash") {
@@ -56,21 +61,27 @@ struct PaymentMethodSettings: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                 ForEach(methods) { method in
                     card(method, isSelected: method.id == current)
-                        // 카드를 찾아 스크롤할 때 흐려지는 가장자리까지 밀려가지 않게 자리를 넓게 잡는다.
-                        .padding(Self.edge)
-                        .id(method.id)
-                        .padding(-Self.edge)
                         .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
             }
-            .padding(Self.edge)
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { gridHeight = $0 }
+            .padding(.horizontal, Self.edge)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) {
+                gridHeight = $0 + Self.edge * 2
+            }
         }
-        .frame(maxHeight: gridHeight)
-        .fadingScroll(.bottom)
+        // `padding`으로 띄우면 `scrollTo`가 여백을 빼고 맞춰서 고른 카드가 흐려지는 가장자리에 걸린다.
+        .contentMargins(.vertical, Self.edge, for: .scrollContent)
+        .frame(minHeight: minGridHeight, maxHeight: gridHeight)
+        .fadingScroll(fadingEdges)
         // 새 카드가 생기거나 키보드가 올라와 자리가 줄어도 고른 카드는 보인다.
         .onChange(of: current) { withAnimation(animation) { proxy.scrollTo(current) } }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in proxy.scrollTo(current) }
+    }
+
+    /// 키보드가 올라와 자리가 모자라면 이름과 끝 네 자리 칸을 먼저 남기고, 그다음으로 카드 한 줄을 남긴다.
+    /// 편집 칸의 나머지는 키보드에 가린다.
+    private var minGridHeight: CGFloat {
+        min(gridHeight, 150, max(pageHeight - 110, 0))
     }
 
     private func card(_ method: PaymentMethod, isSelected: Bool) -> some View {
