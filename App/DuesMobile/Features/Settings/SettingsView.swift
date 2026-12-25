@@ -133,6 +133,9 @@ private struct WideSettings: View {
         }
     }
 
+    // 밝은 모드의 `control`은 사이드바 바탕과 거의 같은 색이라 고른 항목이 안 보인다.
+    private static let selection = Color(light: "D9D9DE", dark: "45454A")
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("설정").font(.title3.weight(.bold))
@@ -151,7 +154,7 @@ private struct WideSettings: View {
                     .fontWeight(tab == item ? .semibold : .regular)
                     .padding(.horizontal, 12)
                     .frame(height: 44)
-                    .background(tab == item ? Color.control : .clear, in: .rect(cornerRadius: 13))
+                    .background(tab == item ? Self.selection : .clear, in: .rect(cornerRadius: 13))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
