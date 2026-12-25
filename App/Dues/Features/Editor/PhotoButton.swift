@@ -2,11 +2,12 @@ import AppKit
 import DuesData
 import SwiftUI
 
-struct PhotoButton: View {
+struct PhotoButton<Label: View>: View {
     let choose: (IconImage) -> Void
+    @ViewBuilder let label: Label
 
     var body: some View {
-        Button("사진 고르기…") {
+        Button {
             let panel = NSOpenPanel()
             panel.message = "아이콘으로 쓸 사진을 고르세요."
             panel.allowedContentTypes = [.image]
@@ -16,6 +17,8 @@ struct PhotoButton: View {
                 return
             }
             choose(photo)
+        } label: {
+            label
         }
     }
 }

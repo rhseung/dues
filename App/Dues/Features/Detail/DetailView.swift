@@ -7,44 +7,33 @@ struct DetailView: View {
     @Binding var sheet: Sheet?
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            ScrollView {
-                DetailBody(subscription: subscription, sheet: $sheet).padding(.bottom, Spacing.edge)
-            }
-            .fadingScroll()
-            footer
+        ScrollView {
+            DetailBody(subscription: subscription, sheet: $sheet)
+                .padding(.horizontal, Spacing.edge)
+                .padding(.top, 36)
+                .padding(.bottom, Spacing.edge)
         }
-        .font(.system(size: 13))
-        .padding(Spacing.edge)
-        .frame(width: 441, height: 567)
-        .background { DetailBackground(subscription: subscription) }
+        .fadingScroll(.bottom)
+        .overlay(alignment: .top) { header }
+        .font(.panel)
+        .frame(width: 420)
+        // 내용만큼만 커지고, 메모가 길면 안에서 스크롤한다.
+        .frame(maxHeight: 620)
+        .fixedSize(horizontal: false, vertical: true)
+        .background { Glow(color: subscription.accent) }
     }
 
     private var header: some View {
-        HStack {
-            StatusMenu(subscription: subscription, sheet: $sheet) { phase in
-                Label(phase.label, systemImage: "circle.fill")
-                    .foregroundStyle(phase.color, .primary)
-            }
-            .buttonStyle(.borderless)
-            Spacer()
-            Button("닫기", systemImage: "xmark") { sheet = nil }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .keyboardShortcut(.cancelAction)
-        }
-    }
-
-    private var footer: some View {
         HStack(spacing: 8) {
+            StatusMenu(subscription: subscription)
+            Spacer()
             if let url = subscription.cancelURL {
                 Button("해지 페이지", systemImage: "arrow.up.right") { openURL(url) }
+                    .buttonStyle(PillButtonStyle())
             }
-            Button("편집", systemImage: "pencil") { sheet = .edit(subscription.id) }
+            Button("편집") { sheet = .edit(subscription.id) }.buttonStyle(PillButtonStyle())
+            CircleButton.close { sheet = nil }
         }
-        .buttonStyle(.glass)
-        .controlSize(.large)
+        .padding(Spacing.edge)
     }
 }

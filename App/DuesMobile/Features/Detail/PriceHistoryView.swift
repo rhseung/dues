@@ -71,6 +71,5 @@ struct PriceHistoryView: View {
                 .contentMargins(.top, 0, for: .scrollContent)
         }
         .presentationDetents([.height(280)])
-        .presentationBackground(Color.sheet)
     }
 }

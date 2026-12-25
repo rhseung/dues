@@ -3,12 +3,17 @@ import SwiftUI
 extension Color {
     static let window = Color(light: "FFFFFF", dark: "2B2B2D")
     static let sheet = Color(light: "F6F6F8", dark: "323235")
-    static let group = Color(light: "FFFFFF", dark: "3A3A3D")
+    /// 유리 시트와 번진 색 위에 놓이는 카드. 불투명하게 칠하면 뒤의 색이 가려진다.
+    static let group = Color(light: "FFFFFF", dark: "FFFFFF", opacity: (0.62, 0.07))
     static let card = Color(light: "F2F2F4", dark: "3A3A3D")
     static let cell = Color(light: "F2F2F4", dark: "38383B")
     static let control = Color(light: "E8E8ED", dark: "45454A")
     static let field = Color(light: "F2F2F4", dark: "242426")
     static let hairline = Color.primary.opacity(0.08)
+    /// 유리 위에 놓는 단추의 바탕.
+    static let chip = Color.primary.opacity(0.1)
+    static let page = Color(light: "F1F1F5", dark: "262628")
+    static let spending = Color(hex: "FF7A5C")
     static let increase = Color(light: "B85A12", dark: "E8893A")
 
     init(hex: String) { self.init(platform: PlatformColor(hex: hex)) }

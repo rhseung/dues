@@ -49,7 +49,7 @@ struct CalendarView: View {
                 .padding(.top, 20)
                 .padding(.bottom, isWide ? 16 : 2)
         }
-        .padding(.horizontal, isWide ? 32 : 18)
+        .padding(.horizontal, isWide ? Metrics.tablePadding : 18)
         .contentShape(.rect)
         .gesture(swipe)
     }
