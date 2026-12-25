@@ -12,20 +12,19 @@ struct DetailView: View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                VStack(spacing: 10) {
+                VStack(spacing: Spacing.between) {
                     title
                     facts
                     groups
                     if !subscription.notes.isEmpty { notes }
                 }
-                .padding(.bottom, 12)
+                .padding(.bottom, Spacing.edge)
             }
             .fadingScroll()
             footer
         }
         .font(.system(size: 13))
-        .padding(.horizontal, 22)
-        .padding(.vertical, 18)
+        .padding(Spacing.edge)
         .frame(width: 441, height: 567)
         .background {
             EllipticalGradient(
@@ -150,7 +149,8 @@ struct DetailView: View {
         Text(subscription.notes)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
+            .padding(.horizontal, Spacing.card)
+            .padding(.vertical, 12)
             .background(Color.group, in: .rect(cornerRadius: 18))
     }
 

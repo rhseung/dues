@@ -56,7 +56,7 @@ struct MenuBarView: View {
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 if !whole.missingRates.isEmpty { MissingRatesLabel(total: whole) }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Spacing.card)
             list
             HStack(spacing: 8) {
                 Button {
@@ -78,7 +78,7 @@ struct MenuBarView: View {
             .controlSize(.large)
         }
         .font(.system(size: 13))
-        .padding(14)
+        .padding(Spacing.edge)
         .frame(width: 340)
     }
 
@@ -122,7 +122,7 @@ struct MenuBarView: View {
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
         }
-        .frame(height: 46)
+        .tallPanelRow()
         .contentShape(.rect)
     }
 
