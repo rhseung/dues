@@ -89,11 +89,12 @@ struct ImportReviewView: View {
             if candidate.needsPrice, !candidate.isExisting {
                 TextField("금액", text: price(candidate), prompt: Text("금액 입력"))
                     .amountKeyboard()
+                    .fontDesign(.rounded)
                     .labelsHidden()
                     .multilineTextAlignment(.trailing)
                     .frame(width: 90)
             } else if !candidate.needsPrice {
-                Text(model.text(draft.price)).font(.panel.weight(.semibold))
+                Text(model.text(draft.price)).font(.panel.weight(.semibold)).fontDesign(.rounded)
             }
         }
         .frame(height: Metrics.candidateRow)

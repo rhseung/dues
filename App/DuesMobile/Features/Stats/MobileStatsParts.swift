@@ -73,6 +73,8 @@ struct YearMenu: View {
         CapsuleMenu(
             label: "연도",
             selection: Binding(get: { year ?? model.today.year }, set: { year = $0 }),
-            options: model.statsYears.map { ($0, String($0)) })
+            options: model.statsYears.map { ($0, String($0)) }
+        )
+        .fontDesign(.rounded)
     }
 }
