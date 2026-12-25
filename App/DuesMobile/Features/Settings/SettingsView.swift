@@ -12,7 +12,7 @@ struct SettingsView: View {
 
 extension View {
     func settingsForm() -> some View {
-        formStyle(.grouped).scrollContentBackground(.hidden).background(Color.sheet)
+        formStyle(.grouped).scrollContentBackground(.hidden)
     }
 }
 

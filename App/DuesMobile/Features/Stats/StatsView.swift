@@ -1,52 +1,71 @@
 import DuesData
 import SwiftUI
 
-/// 아이패드의 통계. 월별과 카테고리를 나란히 놓는다.
+/// 아이패드의 통계. 위아래 카드가 같은 두 열에 맞는다.
 struct StatsView: View {
     @Environment(AppModel.self) private var model
-    @State private var year: Int?
     @State private var category = 0
+    @State private var month: Int?
 
-    var body: some View {
-        let selected = year ?? model.today.year
-        let calculator = model.calculator
-        let spending = calculator.year(selected)
-        VStack(spacing: 12) {
-            HStack(spacing: 14) {
-                YearMenu(year: $year)
-                Text("구독 \(spending.subscriptionCount)개")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                Spacer()
-                if !spending.total.missingRates.isEmpty {
-                    MissingRatesLabel(total: spending.total)
-                }
-            }
-            GeometryReader { proxy in charts(spending, in: proxy.size) }
-            StatsCards(
-                spending: spending,
-                growth: spending.growthPercent(over: calculator.year(selected - 1))
-            )
-        }
-        .padding(.horizontal, 32)
-        .padding(.top, 12)
-        .padding(.bottom, 24)
-        .onChange(of: selected) { category = 0 }
+    private enum Layout {
+        static let gap: CGFloat = 14
+        static let radius: CGFloat = 28
+        static let padding: CGFloat = 22
     }
 
-    private func charts(_ spending: YearlySpending, in size: CGSize) -> some View {
-        let width = (size.width - 24) / 2
-        let legend = CGFloat(spending.categories.count) * LegendRow.height
-        return HStack(spacing: 24) {
-            MonthlyChart(
-                spending: spending,
-                size: CGSize(width: width, height: min(width + 20, size.height - 30))
-            )
-            .frame(width: width)
-            VStack(spacing: 24) {
-                CategoryDonut(
-                    spending: spending,
-                    diameter: max(min(width - 60, size.height - legend - 60, 300), 140),
-                    selected: $category)
+    var body: some View {
+        let spending = model.calculator.year(model.shownYear)
+        VStack(spacing: Layout.gap) {
+            if !spending.total.missingRates.isEmpty { MissingRatesLabel(total: spending.total) }
+            HStack(spacing: Layout.gap) {
+                months(spending)
+                categories(spending)
+            }
+            StatsCards(
+                spending: spending, spacing: Layout.gap, radius: Layout.radius,
+                padding: Layout.padding)
+        }
+        .padding(.horizontal, Metrics.tablePadding)
+        .padding(.top, 12)
+        .padding(.bottom, 24)
+        .onChange(of: spending.year) {
+            category = 0
+            month = nil
+        }
+        .background {
+            ColorBleed(colors: model.bleedColors(spending, category: category))
+                .padding(.top, -TopBar.height)
+        }
+    }
+
+    private func months(_ spending: YearlySpending) -> some View {
+        let index = month ?? spending.initialMonth(today: model.today)
+        return card("월별") {
+            Text("\(index + 1)월").foregroundStyle(.secondary)
+            Text(model.compactText(spending.months[index].total.money))
+                .fontWeight(.semibold).fontDesign(.rounded)
+        } content: {
+            GeometryReader { proxy in
+                YearRadar(
+                    spending: spending, size: proxy.size,
+                    selected: Binding(get: { index }, set: { month = $0 }))
+            }
+        }
+    }
+
+    private func categories(_ spending: YearlySpending) -> some View {
+        card("카테고리") {
+            Text("구독 \(spending.subscriptionCount)개").foregroundStyle(.secondary)
+        } content: {
+            VStack(spacing: Layout.gap) {
+                GeometryReader { proxy in
+                    CategoryDonut(
+                        spending: spending,
+                        diameter: max(min(proxy.size.width, proxy.size.height, 380), 120),
+                        selected: $category
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
                 VStack(spacing: 0) {
                     ForEach(Array(spending.categories.enumerated()), id: \.offset) { index, share in
                         Button {
@@ -58,11 +77,25 @@ struct StatsView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .frame(maxWidth: 320)
             }
-            .frame(width: width)
         }
-        .frame(height: size.height)
+    }
+
+    private func card(
+        _ title: String, @ViewBuilder detail: () -> some View, @ViewBuilder content: () -> some View
+    ) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Text(title).font(.barTitle)
+                Spacer()
+                detail()
+            }
+            .font(.subheadline)
+            content()
+        }
+        .padding(Layout.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .panelBackground(radius: Layout.radius)
     }
 }
 
@@ -78,6 +111,7 @@ private struct LegendRow: View {
         HStack(spacing: 10) {
             Circle().fill(model.categoryColor(share)).frame(width: 9, height: 9)
             Text(model.categoryName(share)).fontWeight(isSelected ? .semibold : .regular)
+                .foregroundStyle(isSelected ? .primary : .secondary)
             Spacer()
             Text(model.compactText(share.total.money)).fontWeight(.semibold).fontDesign(.rounded)
             Text("\(share.percent(of: spending))%").foregroundStyle(.secondary).fontDesign(.rounded)

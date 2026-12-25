@@ -23,20 +23,12 @@ struct DetailView: View {
         }
         .fadingScroll(.bottom)
         .overlay(alignment: .top) { header }
-        .background { DetailBackground(subscription: subscription).ignoresSafeArea() }
+        .background { Glow(color: subscription.accent) }
     }
 
     private var header: some View {
         HStack(spacing: 8) {
-            StatusMenu(subscription: subscription, sheet: $sheet) { phase in
-                HStack(spacing: 7) {
-                    Circle().fill(phase.color).frame(width: 9, height: 9)
-                    Text(phase.label)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 10, weight: .bold))
-                }
-            }
-            .buttonStyle(PillButtonStyle())
+            StatusMenu(subscription: subscription)
             Spacer()
             Button("편집") { sheet = .edit(subscription.id) }.buttonStyle(PillButtonStyle())
             if isWide { CircleButton.close { sheet = nil } }

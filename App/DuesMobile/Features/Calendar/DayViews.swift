@@ -1,13 +1,6 @@
 import DuesData
 import SwiftUI
 
-extension CalendarDay {
-    /// `12월 9일 수요일`
-    fileprivate var title: String {
-        "\(month)월 \(day)일 \(Self.weekdays[weekdayFromMonday])요일"
-    }
-}
-
 struct DaySheet: View {
     @Environment(AppModel.self) private var model
     let day: CalendarDay
@@ -16,10 +9,10 @@ struct DaySheet: View {
     var body: some View {
         let charges = model.calculator.charges(in: day...day)
         VStack(spacing: 0) {
-            SheetBar(title: day.title) {
+            SheetBar(title: day.title, subtitle: "구독 \(charges.count)개") {
                 EmptyView()
             } trailing: {
-                CircleButton.close { sheet = nil }
+                EmptyView()
             }
             ScrollView {
                 VStack(spacing: 10) {
@@ -42,7 +35,10 @@ struct DayPopover: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(day.title).font(.body.weight(.bold))
+            VStack(spacing: 1) {
+                Text(day.title).font(.barTitle)
+                Text("구독 \(charges.count)개").font(.panelNote).foregroundStyle(.secondary)
+            }
             if charges.count > 5 {
                 ScrollView { rows }.fadingScroll().frame(height: 340)
             } else {
@@ -53,7 +49,6 @@ struct DayPopover: View {
         .font(.panel)
         .padding(16)
         .frame(width: 344)
-        .presentationBackground(Color.sheet)
     }
 
     private var rows: some View { DayCharges(day: day, charges: charges, open: open) }

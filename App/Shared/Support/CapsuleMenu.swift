@@ -4,6 +4,8 @@ struct CapsuleMenu<Value: Hashable>: View {
     let label: String
     @Binding var selection: Value
     let options: [(value: Value, name: String)]
+    /// 막대 안에서는 유리 없이 글자만 둔다.
+    var isPlain = false
 
     var body: some View {
         let current = options.first { $0.value == selection }?.name ?? ""
@@ -18,10 +20,10 @@ struct CapsuleMenu<Value: Hashable>: View {
                 Text(current)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
             }
-            .font(.capsule)
-            .padding(.horizontal, Metrics.capsulePadding + 1)
+            .font(isPlain ? .barTitle : .capsule)
+            .padding(.horizontal, isPlain ? 0 : Metrics.capsulePadding + 1)
             .frame(height: Metrics.capsuleHeight)
-            .background(Color.control, in: .capsule)
+            .glassEffect(isPlain ? .identity : .regular.interactive(), in: .capsule)
             .contentShape(.capsule)
         }
         .menuStyle(.button)

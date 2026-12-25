@@ -10,8 +10,8 @@ struct DayPopover: View {
     var body: some View {
         VStack(spacing: Spacing.between) {
             VStack(spacing: 2) {
-                Text("구독").font(.system(size: 16, weight: .bold))
-                Text(day.longText).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(day.title).font(.barTitle)
+                Text("구독 \(charges.count)개").font(.panelCaption).foregroundStyle(.secondary)
             }
             if charges.count > 4 {
                 ScrollView { rows }.fadingScroll().frame(height: 262)
@@ -22,7 +22,7 @@ struct DayPopover: View {
         }
         .font(.system(size: 13))
         .padding(Spacing.edge)
-        .frame(width: 308)
+        .frame(width: 292)
     }
 
     private var rows: some View { DayCharges(day: day, charges: charges, open: open) }
