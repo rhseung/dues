@@ -1,0 +1,133 @@
+import SwiftUI
+import UIKit
+
+typealias PlatformColor = UIColor
+
+extension UIColor {
+    static var accent: UIColor { .systemBlue }
+
+    nonisolated convenience init(red: CGFloat, green: CGFloat, blue: CGFloat) {
+        self.init(red: red, green: green, blue: blue, alpha: 1)
+    }
+
+    var components: (red: CGFloat, green: CGFloat, blue: CGFloat)? {
+        var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+        return getRed(&red, green: &green, blue: &blue, alpha: nil) ? (red, green, blue) : nil
+    }
+}
+
+extension Color {
+    init(platform color: UIColor) { self.init(uiColor: color) }
+
+    init(light: String, dark: String) {
+        // UIKit은 이 클로저를 메인 스레드 밖에서도 부른다.
+        self.init(
+            uiColor: UIColor { @Sendable traits in
+                UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+            })
+    }
+}
+
+enum Device {
+    /// 화면 글에 나오는 기기 이름.
+    static let name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+    static let mainScreen = "캘린더"
+    static let settingsApp = "설정"
+    /// 백업 파일 이름에 넣어 기기를 구분하는 이름.
+    static var uniqueName: String { UIDevice.current.name }
+
+    // 뒤에 있는 동안에는 날짜 변경 알림이 오지 않는다.
+    static var wakes: NotificationCenter.Notifications {
+        NotificationCenter.default.notifications(
+            named: UIApplication.willEnterForegroundNotification)
+    }
+
+    static let didBecomeActive = UIApplication.didBecomeActiveNotification
+
+    static var notificationSettings: URL? {
+        URL(string: UIApplication.openNotificationSettingsURLString)
+    }
+}
+
+extension LogoLibrary {
+    static func hasSymbol(_ name: String) -> Bool { UIImage(systemName: name) != nil }
+
+    /// 로고에 맞춰 선을 굵게 그린다.
+    static func symbol(_ name: String) -> CGImage? {
+        let configuration = UIImage.SymbolConfiguration(
+            pointSize: CGFloat(glyphSide), weight: .bold)
+        guard let image = UIImage(systemName: name, withConfiguration: configuration) else {
+            return nil
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: image.size, format: format)
+            .image { _ in image.draw(at: .zero) }.cgImage
+    }
+}
+
+extension AppAlert {
+    private static var window: UIWindow?
+
+    // 시트가 열리거나 닫히는 중에도 보여야 해서 따로 만든 창에 띄운다.
+    func show() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard
+            let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+                ?? scenes.first
+        else { return }
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        Self.window = window
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(
+            UIAlertAction(title: "확인", style: .default) { _ in
+                if Self.window === window { Self.window = nil }
+            })
+        window.rootViewController?.present(alert, animated: true)
+    }
+}
+
+extension View {
+    func compactMenu() -> some View {
+        labelsHidden().pickerStyle(.menu).fixedSize().tint(.primary)
+    }
+
+    func checkToggle() -> some View { toggleStyle(CheckToggleStyle()) }
+
+    /// 묶음 상자를 시트 바탕보다 밝게 칠한다. 시스템 색은 어두운 화면에서 바탕보다 어둡다.
+    func settingsRows() -> some View { listRowBackground(Color.group) }
+
+    func amountKeyboard() -> some View { keyboardType(.decimalPad) }
+
+    func addressKeyboard() -> some View {
+        keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+    }
+
+    // 시스템 테두리는 어두운 시트에서 검은 네모로 보인다.
+    func boxedField() -> some View {
+        textFieldStyle(.plain)
+            .padding(.horizontal, Metrics.capsulePadding)
+            .frame(height: Metrics.capsuleHeight + 4)
+            .background(Color.control, in: .capsule)
+    }
+}
+
+private struct CheckToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 24))
+                .foregroundStyle(configuration.isOn ? Color.accentColor : .secondary)
+                .frame(width: 28, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel { _ in configuration.label }
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
+    }
+}

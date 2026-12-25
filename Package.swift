@@ -6,7 +6,7 @@ let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 let package = Package(
     name: "Dues",
     defaultLocalization: "ko",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v26), .iOS(.v26)],
     products: [
         .library(name: "DuesCore", targets: ["DuesCore"]),
         .library(name: "DuesData", targets: ["DuesData"]),
