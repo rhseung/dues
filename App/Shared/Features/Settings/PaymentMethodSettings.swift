@@ -8,33 +8,32 @@ struct PaymentMethodSettings: View {
     @State private var selected: UUID?
     @State private var draft: PaymentMethod?
     @State private var removing: PaymentMethod?
+    /// 스크롤하지 않고 모든 카드를 보여 주는 데 필요한 높이.
+    @State private var gridHeight = CGFloat.infinity
     @FocusState private var focus: Field?
+
+    private static let edge: CGFloat = 20
 
     private enum Field { case name, last4 }
 
     var body: some View {
         let methods = methods
         let current = methods.first { $0.id == selected } ?? methods.first
-        ScrollView {
-            VStack(spacing: 20) {
-                if let current {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12
-                    ) {
-                        ForEach(methods) { method in
-                            card(method, isSelected: method.id == current.id)
-                                .transition(.scale(scale: 0.9).combined(with: .opacity))
-                        }
-                    }
-                    form(current)
-                } else {
-                    Text("+를 눌러 결제 수단을 추가하세요.").foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 200)
+        VStack(spacing: 0) {
+            if let current {
+                ScrollViewReader { proxy in
+                    grid(methods, current: current.id, proxy: proxy)
                 }
+                form(current)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
+            } else {
+                Text("+를 눌러 결제 수단을 추가하세요.").foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 240)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 20)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageActions {
             Button("결제 수단 추가", systemImage: "plus", action: add).help("결제 수단 추가")
             Button("지우기", systemImage: "trash") {
@@ -47,6 +46,31 @@ struct PaymentMethodSettings: View {
         .removalDialog($removing, count: count, remove: remove)
         .onChange(of: focus) { if focus == nil { commit() } }
         .onDisappear(perform: commit)
+    }
+
+    /// 카드가 많으면 카드만 스크롤된다. 편집 칸은 늘 보여야 고른 카드를 바로 고칠 수 있다.
+    private func grid(
+        _ methods: [PaymentMethod], current: UUID, proxy: ScrollViewProxy
+    ) -> some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                ForEach(methods) { method in
+                    card(method, isSelected: method.id == current)
+                        // 카드를 찾아 스크롤할 때 흐려지는 가장자리까지 밀려가지 않게 자리를 넓게 잡는다.
+                        .padding(Self.edge)
+                        .id(method.id)
+                        .padding(-Self.edge)
+                        .transition(.scale(scale: 0.9).combined(with: .opacity))
+                }
+            }
+            .padding(Self.edge)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { gridHeight = $0 }
+        }
+        .frame(maxHeight: gridHeight)
+        .fadingScroll(.bottom)
+        // 새 카드가 생기거나 키보드가 올라와 자리가 줄어도 고른 카드는 보인다.
+        .onChange(of: current) { withAnimation(animation) { proxy.scrollTo(current) } }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in proxy.scrollTo(current) }
     }
 
     private func card(_ method: PaymentMethod, isSelected: Bool) -> some View {
