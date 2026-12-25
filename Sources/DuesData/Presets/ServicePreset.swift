@@ -67,10 +67,36 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
         matching(name)?.icon ?? ServiceIcon(symbol: nil, colorHex: nil)
     }
 
+    /// 화면의 강조에 쓰는 색. 로고 바탕이 회색이면 로고 그림의 색을 쓰고, 둘 다 회색이면 바탕색 그대로다.
+    var accentHex: String {
+        guard !Self.isColorful(colorHex), let glyphColorHex, Self.isColorful(glyphColorHex) else {
+            return colorHex
+        }
+        return glyphColorHex
+    }
+
+    private static func isColorful(_ hex: String) -> Bool {
+        guard let value = Int(hex, radix: 16) else { return false }
+        let parts = [value >> 16 & 0xFF, value >> 8 & 0xFF, value & 0xFF]
+        return (parts.max() ?? 0) - (parts.min() ?? 0) > 40
+    }
+
     private static func normalize(_ text: String) -> String {
         text.folding(
             options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil
         )
         .filter { !$0.isWhitespace && $0 != "+" }
+    }
+}
+
+extension ServiceIcon {
+    /// 달력 칸과 상세 화면의 바탕에 쓰는 색.
+    ///
+    /// 구독에는 로고의 바탕색이 저장되어 있다. 그 색이 서비스의 기본값일 때만 바꿔 보이고, 직접 고른 색은 그대로 둔다.
+    public func accentHex(for name: String) -> String? {
+        guard symbol == nil, image == nil, let preset = ServicePreset.matching(name),
+            colorHex == preset.colorHex
+        else { return colorHex }
+        return preset.accentHex
     }
 }

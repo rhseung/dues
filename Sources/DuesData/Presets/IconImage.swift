@@ -37,7 +37,7 @@ public struct IconImage: Sendable {
         return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 
-    /// 진한 색일수록 크게 쳐서 평균을 낸다. 그냥 평균을 내면 흰 여백 때문에 색이 흐려진다.
+    /// 비슷한 색끼리 묶어 가장 큰 묶음의 평균을 낸다. 전체를 평균 내면 빨강과 파랑이 섞여 그림에 없는 보라가 된다.
     private static func dominantColor(of image: CGImage) -> String? {
         let side = 32
         var bytes = [UInt8](repeating: 0, count: side * side * 4)
@@ -57,11 +57,48 @@ public struct IconImage: Sendable {
             guard alpha > 127 else { return nil }
             return (0..<3).map { min(255, Int(bytes[index + $0]) * 255 / alpha) }
         }
-        let vivid = average(pixels) { ($0.max() ?? 0) - ($0.min() ?? 0) }
-        return (vivid ?? average(pixels) { _ in 1 })?.map { value in
+        return (vividColor(pixels) ?? average(pixels) { _ in 1 })?.map { value in
             let digits = String(value, radix: 16, uppercase: true)
             return digits.count == 1 ? "0" + digits : digits
         }.joined()
+    }
+
+    private static let hueGroups = 24
+
+    /// 진한 색일수록 크게 친다. 흰 여백이나 검은 바탕이 넓어도 색이 있는 쪽을 고른다.
+    private static func vividColor(_ pixels: [[Int]]) -> [Int]? {
+        var sizes = [Int](repeating: 0, count: hueGroups)
+        for pixel in pixels { sizes[hueGroup(pixel)] += vividness(pixel) }
+        // 경계에 걸친 색이 나뉘지 않도록 양옆 묶음까지 함께 센다. 빨강은 처음과 마지막 묶음에 걸친다.
+        func around(_ group: Int) -> [Int] {
+            [group + hueGroups - 1, group, group + 1].map { $0 % hueGroups }
+        }
+        func size(_ group: Int) -> Int { around(group).map { sizes[$0] }.reduce(0, +) }
+        // 색이 거의 없는 그림에서 잡티의 색을 고르지 않는다.
+        guard let largest = (0..<hueGroups).max(by: { size($0) < size($1) }),
+            size(largest) * 50 > pixels.count * 255
+        else { return nil }
+        let chosen = Set(around(largest))
+        return average(pixels.filter { chosen.contains(hueGroup($0)) }, weight: vividness)
+    }
+
+    private static func vividness(_ pixel: [Int]) -> Int {
+        (pixel.max() ?? 0) - (pixel.min() ?? 0)
+    }
+
+    /// 색상환을 `hueGroups`개로 나눈 자리. 0번이 빨강에서 시작한다.
+    private static func hueGroup(_ pixel: [Int]) -> Int {
+        let range = vividness(pixel)
+        guard range > 0 else { return 0 }
+        let (red, green, blue) = (pixel[0], pixel[1], pixel[2])
+        let (difference, start) =
+            switch pixel.max() {
+            case red: (green - blue, 0)
+            case green: (blue - red, 2)
+            default: (red - green, 4)
+            }
+        let sixth = hueGroups / 6
+        return (difference * sixth + range * (start * sixth + hueGroups)) / range % hueGroups
     }
 
     private static func average(_ pixels: [[Int]], weight: ([Int]) -> Int) -> [Int]? {

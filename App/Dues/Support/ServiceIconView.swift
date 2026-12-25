@@ -58,3 +58,7 @@ struct ServiceIconView: View {
 extension ServiceIcon {
     var tint: String { colorHex ?? "8E8E93" }
 }
+
+extension Subscription {
+    var accent: Color { Color(hex: icon.accentHex(for: name) ?? icon.tint) }
+}
