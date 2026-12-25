@@ -109,6 +109,10 @@ import Testing
         preferences.baseCurrency = .usd
         preferences.favoriteCurrencies = [.jpy]
         try store.save(preferences)
+        try store.save(
+            PaymentMethod(
+                id: UUID(), name: "생활비", last4: "1234", colorHex: PaymentMethod.colors[5],
+                pattern: .moon, order: 2))
         let library = try store.library()
         let data = try Backup.data(library, now: Date(timeIntervalSince1970: 0))
         #expect(try Backup.library(from: data) == library)
@@ -118,6 +122,21 @@ import Testing
         #expect(try other.library() == library)
         try other.restore(try Backup.library(from: data))
         #expect(try other.library() == library)
+    }
+
+    @Test func backupsWithoutCardColorsStillOpen() throws {
+        var library = Library()
+        library.paymentMethods = [
+            PaymentMethod(id: UUID(), name: "카드", last4: nil, colorHex: "000000", order: 1)
+        ]
+        let data = try Backup.data(library, now: Date(timeIntervalSince1970: 0))
+        let old = String(decoding: data, as: UTF8.self)
+            .replacing(#""color" : "000000","#, with: "")
+            .replacing(#""pattern" : "waves""#, with: #""unknown" : 0"#)
+        let method = try #require(
+            try Backup.library(from: Data(old.utf8)).paymentMethods.first)
+        #expect(method.colorHex == PaymentMethod.colors[0])
+        #expect(method.pattern == .waves)
     }
 
     @Test func backupRefusesFilesItCannotTrust() {

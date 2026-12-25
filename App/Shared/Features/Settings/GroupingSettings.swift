@@ -40,40 +40,6 @@ struct ListSettings: View {
     }
 }
 
-struct PaymentMethodSettings: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let methods = model.library.paymentMethods
-        GroupingPage(
-            items: methods, addLabel: "결제 수단 추가", footer: "카드 번호는 끝 네 자리만 저장해요.",
-            count: { id in model.library.subscriptions.count { $0.paymentMethodID == id } },
-            add: {
-                PaymentMethod(
-                    id: UUID(), name: "새 결제 수단", last4: nil, order: (methods.last?.order ?? 0) + 1)
-            },
-            save: { item in model.perform { try $0.save(item) } },
-            remove: { id in model.perform { try $0.removePaymentMethod(id) } },
-            extra: { item in
-                TextField(
-                    "끝 네 자리",
-                    text: Binding(
-                        get: { item.wrappedValue.last4 ?? "" },
-                        set: { text in
-                            let digits = text.filter(\.isASCIIDigit).suffix(4)
-                            item.wrappedValue.last4 = digits.isEmpty ? nil : String(digits)
-                        }), prompt: Text("끝 네 자리")
-                )
-                .labelsHidden()
-                .frame(width: 80)
-            })
-    }
-}
-
-extension Character {
-    fileprivate var isASCIIDigit: Bool { ("0"..."9").contains(self) }
-}
-
 protocol NamedGrouping: Identifiable, Hashable where ID == UUID {
     var name: String { get set }
 }
@@ -117,14 +83,24 @@ struct GroupingPage<Item: NamedGrouping, Extra: View>: View {
             }
             .settingsRows()
         }
-        .confirmationDialog(
-            "\(removing?.name ?? "")을(를) 지울까요?",
-            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })
+        .removalDialog($removing, count: count, remove: remove)
+    }
+}
+
+extension View {
+    /// 구독이 쓰는 항목을 지우기 전에 한 번 더 묻는다.
+    func removalDialog<Item: NamedGrouping>(
+        _ item: Binding<Item?>, count: (UUID) -> Int, remove: @escaping (UUID) -> Void
+    ) -> some View {
+        confirmationDialog(
+            "\(item.wrappedValue?.name ?? "")을(를) 지울까요?",
+            isPresented: Binding(
+                get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
         ) {
-            Button("지우기", role: .destructive) { if let id = removing?.id { remove(id) } }
+            Button("지우기", role: .destructive) { if let id = item.wrappedValue?.id { remove(id) } }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("구독 \(removing.map { count($0.id) } ?? 0)개는 지워지지 않고 \"없음\"으로 바뀌어요.")
+            Text("구독 \(item.wrappedValue.map { count($0.id) } ?? 0)개는 지워지지 않고 \"없음\"으로 바뀌어요.")
         }
     }
 }
