@@ -47,9 +47,10 @@ struct CategoryDonut: View {
             if let selected {
                 VStack(spacing: 3) {
                     Text(name(selected)).font(.system(size: 17, weight: .bold))
-                    Text(
-                        "\(model.compactText(selected.total.money)) · \(selected.percent(of: spending))%"
-                    )
+                    HStack(spacing: 6) {
+                        Text(model.compactText(selected.total.money))
+                        Text("\(selected.percent(of: spending))%")
+                    }
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 }
             }
