@@ -88,6 +88,7 @@ struct CyclePicker: View {
                 "\(count)", value: Binding(get: { count }, set: { cycle = .every($0, unit) }),
                 in: BillingCycle.allowedCounts
             )
+            .fontDesign(.rounded)
             .fixedSize()
             Picker("단위", selection: Binding(get: { unit }, set: { cycle = .every(count, $0) })) {
                 ForEach(BillingCycle.Unit.allCases, id: \.self) { Text($0.counter).tag($0) }

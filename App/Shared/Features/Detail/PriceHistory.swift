@@ -73,7 +73,9 @@ struct PriceChart: View {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine()
                     AxisValueLabel(
-                        format: .dateTime.year().month(.twoDigits), collisionResolution: .greedy)
+                        format: .dateTime.year().month(.twoDigits), collisionResolution: .greedy
+                    )
+                    .font(.chartDate)
                 }
             }
             .frame(height: 86)

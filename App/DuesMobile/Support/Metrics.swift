@@ -65,6 +65,7 @@ extension Font {
     static let detailTitle = Font.system(.title, weight: .heavy)
     static let chartLabel = Font.system(size: 12)
     static let chartTitle = Font.system(.title3, weight: .bold)
+    static let chartDate = Font.system(.caption2, design: .rounded)
     static let priceTotal = Font.system(.title, design: .rounded, weight: .bold)
     static let tableHeader = Font.system(.footnote, weight: .semibold)
     static let tableBadge = Font.system(.caption, weight: .semibold)
