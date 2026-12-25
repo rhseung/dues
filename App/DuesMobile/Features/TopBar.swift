@@ -17,7 +17,7 @@ struct TopBar: View {
                 mode(.stats, "통계", "chart.bar")
             } else {
                 icon("목록과 검색", "list.bullet") { navigation.sheet = .list }
-                icon("통계", "chart.bar") { navigation.sheet = .stats }
+                icon("통계", "chart.bar") { navigation.showsStats = true }
             }
             icon("설정", "gearshape") { navigation.sheet = .settings }
         }
