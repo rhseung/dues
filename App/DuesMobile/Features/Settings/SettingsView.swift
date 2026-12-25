@@ -39,7 +39,8 @@ private struct NarrowSettings: View {
                             CategorySettings()
                         }
                         link("결제 수단", "creditcard", value: "\(library.paymentMethods.count)") {
-                            PaymentMethodSettings()
+                            // 카드 영역이 위쪽 여백을 따로 정해서 아래 `contentMargins`가 듣지 않는다.
+                            PaymentMethodSettings().safeAreaPadding(.top, 12)
                         }
                         link("목록", "list.bullet", value: "\(library.lists.count)") {
                             ListSettings()
@@ -118,7 +119,7 @@ private struct WideSettings: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             sidebar
             VStack(spacing: 0) {
                 SheetBar(title: tab.rawValue) {
@@ -132,6 +133,8 @@ private struct WideSettings: View {
                     .fadingScroll(tab == .paymentMethods ? [] : .vertical)
             }
         }
+        // 키보드 때문에 사이드바보다 낮아지면 제목이 아니라 아래쪽이 잘리게 한다.
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
     }
 
     // 밝은 모드의 `control`은 사이드바 바탕과 거의 같은 색이라 고른 항목이 안 보인다.
@@ -177,7 +180,7 @@ private struct WideSettings: View {
             }
         case .reminders: ReminderSettingsPage()
         case .categories: CategorySettings()
-        case .paymentMethods: PaymentMethodSettings()
+        case .paymentMethods: PaymentMethodSettings(fadingEdges: .vertical)
         case .lists: ListSettings()
         case .data: DataSettings()
         case .about: AboutSettings()
