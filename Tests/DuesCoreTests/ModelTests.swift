@@ -77,7 +77,8 @@ import Testing
 
 @Suite struct WebAddressTests {
     @Test func acceptsWhatPeopleType() {
-        #expect(URL(webAddress: " netflix.com/cancel ")?.absoluteString == "https://netflix.com/cancel")
+        #expect(
+            URL(webAddress: " netflix.com/cancel ")?.absoluteString == "https://netflix.com/cancel")
         #expect(URL(webAddress: "http://example.com")?.absoluteString == "http://example.com")
         for bad in ["", "넷플릭스", "netflix", "ftp://example.com", "javascript:alert(1)"] {
             #expect(URL(webAddress: bad) == nil, "\(bad)")
