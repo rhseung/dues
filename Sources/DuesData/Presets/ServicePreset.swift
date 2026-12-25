@@ -62,6 +62,11 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
         .max { $0.1.count < $1.1.count }?.0
     }
 
+    /// 직접 고르기 전의 아이콘. 아는 서비스면 로고, 아니면 회색 바탕의 첫 글자로 보인다.
+    public static func icon(for name: String) -> ServiceIcon {
+        matching(name)?.icon ?? ServiceIcon(symbol: nil, colorHex: nil)
+    }
+
     private static func normalize(_ text: String) -> String {
         text.folding(
             options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil

@@ -46,4 +46,12 @@ import Testing
         #expect(ServicePreset.matching("톡서랍 플러스")?.name == "톡클라우드")
         #expect(ServicePreset.matching("동네 헬스장") == nil)
     }
+
+    @Test func resettingAnIconBringsBackTheServiceColor() {
+        let netflix = ServicePreset.matching("Netflix")
+        #expect(ServicePreset.icon(for: "Netflix Premium") == netflix?.icon)
+        #expect(ServicePreset.icon(for: "Netflix").colorHex == netflix?.colorHex)
+        #expect(
+            ServicePreset.icon(for: "동네 헬스장") == ServiceIcon(symbol: nil, colorHex: nil))
+    }
 }

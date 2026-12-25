@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 struct IconEditor: View {
     @Binding var icon: ServiceIcon
+    let name: String
 
     private static let symbols = [
         ("반복", "repeat"), ("AI", "sparkles"), ("음성", "waveform"), ("클라우드", "cloud.fill"),
@@ -24,12 +25,9 @@ struct IconEditor: View {
             HStack {
                 Button("사진 고르기…", action: choosePhoto)
                 Spacer()
-                Button("되돌리기") {
-                    icon.symbol = nil
-                    icon.image = nil
-                }
-                .disabled(icon.symbol == nil && icon.image == nil)
-                .help("서비스 로고나 이름의 첫 글자로 되돌리기")
+                Button("되돌리기") { icon = original }
+                    .disabled(icon == original)
+                    .help("서비스 로고나 이름의 첫 글자로 되돌리기")
             }
             TextField("글자나 이모지", text: letters)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 6), count: 6)) {
@@ -41,6 +39,9 @@ struct IconEditor: View {
         .frame(width: 186)
         .padding(14)
     }
+
+    // 색까지 되돌린다. 사진에서 뽑은 색이 남으면 로고가 엉뚱한 바탕에 놓인다.
+    private var original: ServiceIcon { ServicePreset.icon(for: name) }
 
     // 두 글자가 넘는 값은 SF Symbol 이름이다.
     private var letters: Binding<String> {

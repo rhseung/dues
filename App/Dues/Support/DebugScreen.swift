@@ -15,7 +15,9 @@
             case "menubar": return AnyView(MenuBarView())
             case "palette":
                 return AnyView(
-                    IconEditor(icon: .constant(ServicePreset.all[0].icon)))
+                    IconEditor(
+                        icon: .constant(ServicePreset.all[0].icon), name: ServicePreset.all[0].name)
+                )
             case "onboarding": return AnyView(OnboardingView())
             default: return nil
             }
