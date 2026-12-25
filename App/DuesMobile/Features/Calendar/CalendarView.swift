@@ -17,18 +17,18 @@ struct CalendarView: View {
         @Bindable var navigation = model.navigation
         let calculator = model.calculator
         let charges = calculator.charges(in: navigation.month.days)
+        let total = calculator.total(of: charges)
         let style: CalendarStyle = isWide ? .pad : .phone
         return VStack(spacing: 0) {
             Spacer(minLength: 0)
-            MonthHeader(
-                month: $navigation.month, total: calculator.total(of: charges),
-                largest: calculator.largest(of: charges))
+            MonthHeader(month: $navigation.month, total: total)
             Spacer(minLength: 12)
             MonthGrid(
                 month: navigation.month, charges: charges, style: style,
                 rowHeight: { weeks in
-                    // 제목, 요일 줄, 추가 버튼이 쓰는 높이를 뺀다.
-                    let height = (size.height - 280) / CGFloat(weeks) - style.spacing
+                    // 제목, 요일 줄, 추가 버튼, 환율 안내가 쓰는 높이를 뺀다.
+                    let used: CGFloat = total.missingRates.isEmpty ? 252 : 280
+                    let height = (size.height - used) / CGFloat(weeks) - style.spacing
                     return min(max(height, 36), isWide ? 122 : 61)
                 }, openDay: isWide ? $openDay : daySheet,
                 popover: { day, charges in

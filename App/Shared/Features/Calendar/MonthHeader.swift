@@ -5,7 +5,6 @@ struct MonthHeader: View {
     @Environment(AppModel.self) private var model
     @Binding var month: YearMonth
     let total: Total
-    let largest: Charge?
 
     var body: some View {
         VStack(spacing: 4) {
@@ -25,7 +24,7 @@ struct MonthHeader: View {
                 .contentTransition(.numericText())
                 .animation(.snappy, value: total)
                 .accessibilityLabel("\(month.title) 합계 \(model.text(total.money))")
-            if total.missingRates.isEmpty { pill } else { MissingRatesLabel(total: total) }
+            if !total.missingRates.isEmpty { MissingRatesLabel(total: total) }
         }
     }
 
@@ -37,29 +36,5 @@ struct MonthHeader: View {
             .frame(width: Metrics.monthStep, height: Metrics.monthStep)
             .contentShape(.rect)
             .help(label)
-    }
-
-    @ViewBuilder private var pill: some View {
-        if let largest, let subscription = model.library.subscription(largest.subscriptionID) {
-            HStack(spacing: 8) {
-                Circle().fill(subscription.accent).frame(width: 7, height: 7)
-                Text(subscription.name).lineLimit(1)
-                Text(model.text(largest.price)).fontDesign(.rounded)
-            }
-            .font(.monthPill)
-            .padding(.horizontal, 14)
-            .frame(height: Metrics.monthPillHeight)
-            .background(Color.cell, in: .capsule)
-            .help("이달에 가장 큰 결제")
-            .accessibilityElement(children: .combine)
-            .accessibilityHint("이달에 가장 큰 결제")
-        } else {
-            Text("일반 월")
-                .font(.panelNote.weight(.semibold))
-                .foregroundStyle(Color(light: "2F7A2B", dark: "7FCF83"))
-                .padding(.horizontal, 12)
-                .frame(height: Metrics.monthPillHeight - 4)
-                .background(Color(light: "E7F5E4", dark: "2F3F31"), in: .capsule)
-        }
     }
 }
