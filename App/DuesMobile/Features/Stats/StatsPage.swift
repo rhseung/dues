@@ -2,7 +2,7 @@ import DuesData
 import SwiftUI
 
 /// 아이폰의 통계. 월별과 카테고리 차트를 바꿔 가며 본다.
-struct StatsSheet: View {
+struct StatsPage: View {
     @Environment(AppModel.self) private var model
     @State private var year: Int?
     @State private var category = 0
@@ -25,8 +25,12 @@ struct StatsSheet: View {
             .padding(.top, 8)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 21)
+        .padding(.top, 12)
         .padding(.bottom, 16)
+        .font(.panel)
+        .background(Color.sheet)
+        .navigationTitle("통계")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private func chart(_ spending: YearlySpending, in size: CGSize) -> some View {

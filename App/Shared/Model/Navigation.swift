@@ -16,5 +16,10 @@ final class Navigation {
 
     enum Chart { case year, category }
 
+    #if os(iOS)
+        /// 아이폰에서 통계가 캘린더 위에 열려 있는지. 아이패드에서는 `mode`가 정한다.
+        var showsStats = false
+    #endif
+
     init(month: YearMonth) { self.month = month }
 }

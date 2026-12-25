@@ -111,7 +111,6 @@ struct SheetContent: View {
         switch current {
         case .day(let day): DaySheet(day: day, sheet: $sheet)
         case .list: ListSheet(sheet: $sheet)
-        case .stats: StatsSheet()
         case .settings: SettingsView(sheet: $sheet)
         case .presets(let startDay):
             PresetPicker(startDay: startDay ?? model.today, sheet: $sheet)
@@ -143,7 +142,6 @@ struct SheetContent: View {
         switch current {
         case .day: [.height(measured > 0 ? measured : 300)]
         case .detail: [.height(measured > 0 ? measured : 664), .large]
-        case .stats: [.height(580)]
         case .priceHistory: [.height(500), .large]
         case .importReview: [.height(590), .large]
         case .importing: [.height(200)]
@@ -170,7 +168,7 @@ extension Sheet {
         case .priceHistory: (width: 540, height: 560)
         case .edit, .add: (width: 540, height: 730)
         case .detail, .day: (width: 540, height: nil)
-        case .list, .stats, .importReview: (width: 540, height: 664)
+        case .list, .importReview: (width: 540, height: 664)
         }
     }
 }
