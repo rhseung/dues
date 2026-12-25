@@ -23,10 +23,11 @@ struct StatsView: View {
             }
             GeometryReader { proxy in charts(spending, in: proxy.size) }
             StatsCards(
-                spending: spending, growth: spending.growthPercent(over: calculator.year(selected - 1))
+                spending: spending,
+                growth: spending.growthPercent(over: calculator.year(selected - 1))
             )
         }
-        .padding(.horizontal, 40)
+        .padding(.horizontal, 32)
         .padding(.top, 12)
         .padding(.bottom, 24)
         .onChange(of: selected) { category = 0 }
@@ -51,7 +52,8 @@ struct StatsView: View {
                         Button {
                             category = index
                         } label: {
-                            LegendRow(share: share, spending: spending, isSelected: index == category)
+                            LegendRow(
+                                share: share, spending: spending, isSelected: index == category)
                         }
                         .buttonStyle(.plain)
                     }

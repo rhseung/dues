@@ -21,13 +21,56 @@ private struct SheetHost: ViewModifier {
     }
 }
 
+/// 내용이 다 들어가는 시트 높이. 줄 수가 구독마다 달라서 높이를 고정하면 아래가 비거나 잘린다.
+private struct SheetHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+extension View {
+    func measuresSheet(adding extra: CGFloat = 0) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: SheetHeight.self, value: proxy.size.height + extra)
+            }
+        }
+    }
+
+    /// 좁은 화면에서는 팝오버가 시트로 바뀐다.
+    func iconEditorSheet() -> some View { modifier(IconEditorSheet()) }
+}
+
+private struct IconEditorSheet: ViewModifier {
+    @Environment(\.isWide) private var isWide
+    @State private var measured: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, isWide ? 0 : 14)
+            .measuresSheet()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onPreferenceChange(SheetHeight.self) { [$measured] in $measured.wrappedValue = $0 }
+            .presentationDetents([.height(measured > 0 ? measured : 548)])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(Color.sheet)
+    }
+}
+
 struct SheetContent: View {
     @Environment(AppModel.self) private var model
     @Environment(\.isWide) private var isWide
     let current: Sheet
     @Binding var sheet: Sheet?
+    @State private var measured: CGFloat = 0
 
     var body: some View {
+        sizedForDevice
+            .onPreferenceChange(SheetHeight.self) { [$measured] in $measured.wrappedValue = $0 }
+    }
+
+    @ViewBuilder private var sizedForDevice: some View {
         if isWide {
             let size = current.size
             sized
@@ -85,9 +128,8 @@ struct SheetContent: View {
 
     private var detents: Set<PresentationDetent> {
         switch current {
-        case .day(let day):
-            [.height(DaySheet.height(for: model.calculator.charges(in: day...day).count))]
-        case .detail: [.height(664), .large]
+        case .day: [.height(measured > 0 ? measured : 300)]
+        case .detail: [.height(measured > 0 ? measured : 664), .large]
         case .stats: [.height(580)]
         case .priceHistory: [.height(500), .large]
         case .importReview: [.height(590), .large]
@@ -106,15 +148,16 @@ extension Sheet {
         }
     }
 
-    /// 아이패드에서 뜨는 창의 크기.
-    fileprivate var size: CGSize {
+    /// 아이패드에서 뜨는 창의 크기. 높이가 `nil`이면 내용에 맞춘다.
+    fileprivate var size: (width: CGFloat, height: CGFloat?) {
         switch self {
-        case .settings: CGSize(width: 820, height: 600)
-        case .presets: CGSize(width: 660, height: 730)
-        case .importing: CGSize(width: 320, height: 200)
-        case .priceHistory: CGSize(width: 540, height: 560)
-        case .edit, .add: CGSize(width: 540, height: 730)
-        case .detail, .day, .list, .stats, .importReview: CGSize(width: 540, height: 664)
+        case .settings: (width: 820, height: 600)
+        case .presets: (width: 660, height: 730)
+        case .importing: (width: 320, height: 200)
+        case .priceHistory: (width: 540, height: 560)
+        case .edit, .add: (width: 540, height: 730)
+        case .detail, .day: (width: 540, height: nil)
+        case .list, .stats, .importReview: (width: 540, height: 664)
         }
     }
 }

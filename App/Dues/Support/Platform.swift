@@ -56,7 +56,8 @@ extension LogoLibrary {
 
     /// 로고에 맞춰 선을 굵게 그린다.
     static func symbol(_ name: String) -> CGImage? {
-        let configuration = NSImage.SymbolConfiguration(pointSize: CGFloat(glyphSide), weight: .bold)
+        let configuration = NSImage.SymbolConfiguration(
+            pointSize: CGFloat(glyphSide), weight: .bold)
         return NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(configuration)?
             .cgImage(forProposedRect: nil, context: nil, hints: nil)
@@ -89,4 +90,5 @@ extension View {
     func amountKeyboard() -> some View { self }
     func addressKeyboard() -> some View { self }
     func iconEditorSheet() -> some View { self }
+    func boxedField() -> some View { textFieldStyle(.roundedBorder) }
 }

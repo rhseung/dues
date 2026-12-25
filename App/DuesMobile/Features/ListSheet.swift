@@ -38,7 +38,7 @@ struct ListSheet: View {
                 .fadingScroll()
             }
             SearchField(prompt: "이름, 카테고리, 메모", text: $navigation.query)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 8)
         }
         .sheets($opened)

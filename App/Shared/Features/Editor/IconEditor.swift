@@ -29,7 +29,7 @@ struct IconEditor: View {
                     .disabled(icon == original)
                     .help("서비스 로고나 이름의 첫 글자로 되돌리기")
             }
-            TextField("글자나 이모지", text: letters).textFieldStyle(.roundedBorder)
+            TextField("글자나 이모지", text: letters).boxedField()
             LazyVGrid(columns: Metrics.swatchColumns, spacing: Metrics.swatchSpacing) {
                 ForEach(Self.symbols, id: \.1) { name, symbol in button(name, symbol) }
             }
@@ -68,7 +68,8 @@ struct IconEditor: View {
                 )
                 .frame(width: Metrics.swatch, height: Metrics.swatch)
                 .background(
-                    isSelected ? Color.accentColor : Color.control, in: .rect(cornerRadius: Metrics.swatch * 0.27)
+                    isSelected ? Color.accentColor : Color.control,
+                    in: .rect(cornerRadius: Metrics.swatch * 0.27)
                 )
                 .contentShape(.rect)
         }

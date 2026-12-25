@@ -25,20 +25,21 @@ struct ImportReviewView: View {
     var body: some View {
         ImportReviewChrome(
             title: "\(title)에서 가져오기", summary: "구독 \(candidates.count)개를 찾았어요",
-            chosen: selected.count, cancel: { sheet = nil }, add: add
-        ) {
-            if !fresh.isEmpty { listHeader }
-            GroupPanel {
-                ForEach(candidates) { row($0) }
+            chosen: selected.count, cancel: { sheet = nil }, add: add,
+            content: {
+                if !fresh.isEmpty { listHeader }
+                GroupPanel {
+                    ForEach(candidates) { row($0) }
+                }
+                ForEach(skipped, id: \.self) { skip in
+                    Label(
+                        "\(skip.line)번째 줄: \(skip.reason)",
+                        systemImage: "exclamationmark.triangle"
+                    )
+                    .font(.panelNote).foregroundStyle(Color.increase)
+                }
             }
-            ForEach(skipped, id: \.self) { skip in
-                Label(
-                    "\(skip.line)번째 줄: \(skip.reason)",
-                    systemImage: "exclamationmark.triangle"
-                )
-                .font(.panelNote).foregroundStyle(Color.increase)
-            }
-        }
+        )
     }
 
     private var fresh: [ImportCandidate] { candidates.filter { !$0.isExisting } }
@@ -82,7 +83,7 @@ struct ImportReviewView: View {
                     if !candidate.isExisting { Text(candidate.draft.cycle.label) }
                     if let note = note(candidate) { Text(note) }
                 }
-                .font(.panelCaption).foregroundStyle(.secondary)
+                .font(.panelCaption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
             if candidate.needsPrice, !candidate.isExisting {
@@ -101,7 +102,7 @@ struct ImportReviewView: View {
 
     private func note(_ candidate: ImportCandidate) -> String? {
         if candidate.isExisting { return "이미 추가됨" }
-        if candidate.assumesToday { return "결제일이 없어 오늘로 넣어요" }
+        if candidate.assumesToday { return "첫 결제일 오늘" }
         let next = candidate.draft.makeSubscription(id: candidate.id).nextCharge(from: model.today)
         return next.map { "다음 결제 \($0.day.shortText)" }
     }

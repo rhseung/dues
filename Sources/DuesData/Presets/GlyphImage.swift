@@ -133,7 +133,8 @@ private struct Pen {
         case "a":
             arc(
                 radii: CGSize(width: abs(values[0]), height: abs(values[1])),
-                rotation: values[2] * .pi / 180, isLarge: values[3] == 1, isPositive: values[4] == 1,
+                rotation: values[2] * .pi / 180, isLarge: values[3] == 1,
+                isPositive: values[4] == 1,
                 to: CGPoint(x: origin.x + values[5], y: origin.y + values[6]))
         case "z":
             path.closeSubpath()

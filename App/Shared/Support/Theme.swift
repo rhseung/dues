@@ -62,6 +62,11 @@ extension View {
     }
 }
 
+extension View {
+    /// `PanelRow` 안에 놓는 메뉴.
+    func panelMenu() -> some View { compactMenu().padding(.trailing, -Metrics.menuInset) }
+}
+
 struct PanelRow<Content: View>: View {
     let label: String
     var icon: String?

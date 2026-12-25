@@ -21,7 +21,7 @@ struct PresetPicker: View {
                     query: query, startDay: startDay, columns: isWide ? 3 : 2, sheet: $sheet,
                     importFrom: { source = $0 }
                 )
-                .padding(.horizontal, isWide ? 24 : 16)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.immediately)
@@ -29,7 +29,7 @@ struct PresetPicker: View {
             SearchField(prompt: "서비스 검색", text: $query)
                 .onSubmit { sheet = PresetList.submit(query, startDay: startDay) }
                 .frame(maxWidth: 400)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 8)
         }
         .importPickers($source)

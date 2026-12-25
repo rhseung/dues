@@ -26,7 +26,8 @@ struct ReminderSections: View {
                     ) { _ in Task { await refresh() } }
                 if settings.reminders.isEnabled, status != .authorized {
                     LabeledContent("알림이 막혀 있어요") {
-                        Button(status == .denied ? "\(Device.settingsApp) 열기" : "알림 허용", action: allow)
+                        Button(
+                            status == .denied ? "\(Device.settingsApp) 열기" : "알림 허용", action: allow)
                     }
                 }
             }
@@ -88,16 +89,18 @@ private struct ReminderTimeRow: View {
 
     var body: some View {
         LabeledContent(label) {
-            Picker("날짜", selection: days) {
-                Text("없음").tag(Int?.none)
-                ForEach([0, 1, 2, 3, 5, 7, 14], id: \.self) { days in
-                    Text(days == 0 ? "당일" : "\(days)일 전").tag(Optional(days))
+            HStack(spacing: 8) {
+                Picker("날짜", selection: days) {
+                    Text("없음").tag(Int?.none)
+                    ForEach([0, 1, 2, 3, 5, 7, 14], id: \.self) { days in
+                        Text(days == 0 ? "당일" : "\(days)일 전").tag(Optional(days))
+                    }
                 }
-            }
-            .compactMenu()
-            if time != nil {
-                DatePicker("시각", selection: clock, displayedComponents: .hourAndMinute)
-                    .labelsHidden()
+                .compactMenu()
+                if time != nil {
+                    DatePicker("시각", selection: clock, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                }
             }
         }
     }

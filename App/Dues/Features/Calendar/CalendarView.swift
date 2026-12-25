@@ -24,10 +24,11 @@ struct CalendarView: View {
             Spacer(minLength: 8)
             MonthGrid(
                 month: month, charges: charges, style: .window,
-                rowHeight: { ($0 > 5 ? 34 : 42) + extraHeight / CGFloat($0) }, openDay: $openDay
-            ) { day, charges in
-                DayPopover(day: day, charges: charges, sheet: $sheet) { openDay = nil }
-            }
+                rowHeight: { ($0 > 5 ? 34 : 42) + extraHeight / CGFloat($0) }, openDay: $openDay,
+                popover: { day, charges in
+                    DayPopover(day: day, charges: charges, sheet: $sheet) { openDay = nil }
+                }
+            )
             .padding(.bottom, 14)
             Button("구독 추가", systemImage: "plus") { sheet = .presets(startDay: nil) }
                 .buttonStyle(.glass)

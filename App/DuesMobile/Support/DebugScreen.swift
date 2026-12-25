@@ -8,30 +8,44 @@
             let parts = (ProcessInfo.processInfo.environment["DUES_SCREEN"] ?? "")
                 .split(separator: ":", maxSplits: 1).map(String.init)
             guard let screen = parts.first else { return }
-            let id = model.library.subscriptions.first { $0.name == parts.last }?.id
             let navigation = model.navigation
             switch screen {
-            case "day":
-                navigation.sheet = parts.last.flatMap(CalendarDay.init(iso:)).map(Sheet.day)
-            case "list": navigation.sheet = .list
-            case "statsheet": navigation.sheet = .stats
-            case "donut":
-                navigation.chart = .category
-                navigation.sheet = .stats
-            case "settings": navigation.sheet = .settings
             case "table": navigation.mode = .table
             case "stats": navigation.mode = .stats
-            case "presets": navigation.sheet = .presets(startDay: nil)
-            case "add":
-                let preset = parts.last.flatMap(ServicePreset.matching)
-                navigation.sheet = .add(EditorSeed(preset: preset, startDay: model.today))
-            case "edit": navigation.sheet = id.map(Sheet.edit)
-            case "detail": navigation.sheet = id.map(Sheet.detail)
-            case "prices": navigation.sheet = id.map(Sheet.priceHistory)
             case "import":
                 let url = URL(filePath: parts.last ?? "")
                 Task { await model.readImport(url, title: "App Store") }
-            default: break
+            default:
+                if screen == "donut" { navigation.chart = .category }
+                navigation.sheet =
+                    sheet(screen, day: parts.last.flatMap(CalendarDay.init(iso:)))
+                    ?? sheet(screen, name: parts.last, in: model)
+            }
+        }
+
+        private static func sheet(_ screen: String, day: CalendarDay?) -> Sheet? {
+            switch screen {
+            case "day": day.map(Sheet.day)
+            case "list": .list
+            case "statsheet", "donut": .stats
+            case "settings": .settings
+            case "presets": .presets(startDay: nil)
+            default: nil
+            }
+        }
+
+        private static func sheet(_ screen: String, name: String?, in model: AppModel) -> Sheet? {
+            if screen == "add" {
+                let preset = name.flatMap(ServicePreset.matching)
+                return .add(EditorSeed(preset: preset, startDay: model.today))
+            }
+            guard let id = model.library.subscriptions.first(where: { $0.name == name })?.id
+            else { return nil }
+            switch screen {
+            case "edit": return .edit(id)
+            case "detail": return .detail(id)
+            case "prices": return .priceHistory(id)
+            default: return nil
             }
         }
     }

@@ -16,9 +16,10 @@ struct DetailView: View {
                         .buttonStyle(PillButtonStyle())
                 }
             }
-            .padding(.horizontal, isWide ? 24 : 16)
+            .padding(.horizontal, 16)
             .padding(.top, 42)
-            .padding(.bottom, 24)
+            .padding(.bottom, 16)
+            .measuresSheet()
         }
         .fadingScroll(.bottom)
         .overlay(alignment: .top) { header }
