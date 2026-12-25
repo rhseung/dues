@@ -22,7 +22,8 @@ struct DayPopover: View {
             if !charges.isEmpty {
                 GroupPanel {
                     PanelRow(label: "합계") {
-                        Text(model.text(model.calculator.total(of: charges).money)).bold()
+                        Text(model.text(model.calculator.total(of: charges).money))
+                            .bold().fontDesign(.rounded)
                     }
                 }
             }

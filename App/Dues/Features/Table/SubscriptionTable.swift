@@ -159,7 +159,8 @@ struct SubscriptionTable: View {
             Text("구독 \(subscriptions.count)개 · 활성 \(active)개")
             Spacer()
             if !monthly.missingRates.isEmpty { MissingRatesLabel(total: monthly) }
-            Text("월 환산 \(Text(model.text(monthly.money)).bold().foregroundStyle(.primary))")
+            let total = Text(model.text(monthly.money)).bold().fontDesign(.rounded)
+            Text("월 환산 \(total.foregroundStyle(.primary))")
         }
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
