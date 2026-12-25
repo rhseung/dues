@@ -2,6 +2,7 @@ PREFIX ?= $(HOME)/.local
 APPLICATIONS ?= /Applications
 SWIFT_PATHS = Package.swift Sources Tests App
 ICLOUD_FLAG = $(if $(filter 1,$(ICLOUD)),icloud)
+PLATFORMS ?= ios macos
 INSTALLED_APP = $(APPLICATIONS)/Dues.app
 
 .PHONY: setup format lint test app ios testflight check install install-cli
@@ -26,9 +27,11 @@ app:
 ios:
 	scripts/build-app.sh ios Debug $(ICLOUD_FLAG)
 
-# UPLOAD=1이 없으면 올릴 파일만 만들고 확인한다.
+# UPLOAD=1이 없으면 올릴 파일만 만들고 확인한다. 하나만 올리려면 PLATFORMS=macos처럼 적는다.
 testflight:
-	scripts/testflight.sh $(if $(filter 1,$(UPLOAD)),upload,export)
+	set -e; for platform in $(PLATFORMS); do \
+		scripts/testflight.sh $$platform $(if $(filter 1,$(UPLOAD)),upload,export); \
+	done
 
 check: lint test app ios
 

@@ -14,7 +14,11 @@ INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.finance
 INFOPLIST_KEY_CFBundleDisplayName = Dues
 
 ENABLE_HARDENED_RUNTIME = YES
-ENABLE_APP_SANDBOX = NO
+// 직접 빌드한 Mac 앱은 샌드박스를 끄고, TestFlight용은 scripts/testflight.sh가 켠다.
+ENABLE_APP_SANDBOX = $(DUES_APP_SANDBOX:default=NO)
+
+// 코드가 CloudKit을 직접 부르지 않으면 링크에서 빠지고, 샌드박스가 iCloud 연결을 막는다.
+OTHER_LDFLAGS = $(inherited) -framework CloudKit
 
 // 서명과 iCloud는 `make install ICLOUD=1`이 DUES_* 값으로 켠다. xcodebuild에 CODE_SIGN_*를 직접
 // 넘기면 패키지 타깃에도 적용되어 리소스 번들의 서명까지 바뀐다.

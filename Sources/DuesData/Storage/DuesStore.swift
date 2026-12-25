@@ -22,7 +22,8 @@ public struct DuesStore: Sendable {
         if let path = ProcessInfo.processInfo.environment["DUES_DATA_DIR"], !path.isEmpty {
             return URL(filePath: path, directoryHint: .isDirectory)
         }
-        return .applicationSupportDirectory.appending(path: "Dues", directoryHint: .isDirectory)
+        return .userLibraryDirectory.appending(
+            path: "Application Support/Dues", directoryHint: .isDirectory)
     }
 
     /// 앱, CLI, iCloud 중 누가 바꿔도 온다.
