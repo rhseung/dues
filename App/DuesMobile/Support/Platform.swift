@@ -127,8 +127,8 @@ private struct PageActions<Actions: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         if isWide {
-            content.overlay(alignment: .topTrailing) {
-                VStack(spacing: 8) { actions }
+            content.safeAreaInset(edge: .top, alignment: .trailing) {
+                HStack(spacing: 8) { actions }
                     .labelStyle(.iconOnly)
                     .buttonStyle(CircleButtonStyle())
                     .padding(.trailing, Spacing.edge)

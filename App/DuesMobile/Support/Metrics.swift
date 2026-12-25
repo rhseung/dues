@@ -35,7 +35,6 @@ enum Metrics {
     static let splitsWideRows = true
     /// 메뉴 버튼이 오른쪽에 품은 여백. Form 밖에서는 빼야 다른 줄의 값과 끝이 맞는다.
     static let menuInset: CGFloat = 12
-    static let paymentCard: CGFloat = 300
     static let radarInset: CGFloat = 32
 }
 

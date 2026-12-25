@@ -1,83 +1,127 @@
 import DuesData
 import SwiftUI
 
-/// 결제 수단 한 장. 크기는 폭 340을 기준으로 적고 실제 폭에 맞춰 줄인다.
+/// 결제 수단 한 장. 누르면 고르고, 마우스를 올리면 기운다.
 struct PaymentCard: View {
-    static let size = CGSize(width: 340, height: 214)
-    static let unit = Metrics.paymentCard / size.width
+    static let radius: CGFloat = 10
 
     let method: PaymentMethod
     let subscriptions: [Subscription]
     let amount: String?
-
-    private let unit = Self.unit
+    let isSelected: Bool
+    let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pointer: UnitPoint?
+    @State private var size = CGSize.zero
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.radius)
+        let point = reduceMotion ? nil : pointer
+        Button(action: action) {
+            face
+                .overlay { shine(at: point) }
+                .clipShape(shape)
+                .overlay { shape.strokeBorder(.white.opacity(0.18)) }
+                .background {
+                    // 검은 도형으로 그림자를 만들면 밝은 카드의 모서리에 검은 테가 비친다.
+                    shape.fill(Color(hex: method.colorHex))
+                        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                }
+                .rotation3DEffect(
+                    .degrees(((point?.x ?? 0.5) - 0.5) * 14), axis: (x: 0, y: 1, z: 0),
+                    perspective: 0.5
+                )
+                .rotation3DEffect(
+                    .degrees((0.5 - (point?.y ?? 0.5)) * 11), axis: (x: 1, y: 0, z: 0),
+                    perspective: 0.5)
+        }
+        .buttonStyle(CardButtonStyle())
+        .contentShape(shape)
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: Self.radius + 5)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .padding(-5)
+            }
+        }
+        .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+        // 기운 카드가 아니라 제자리의 틀에서 재야 가장자리에서 떨리지 않는다.
+        .onContinuousHover { phase in
+            withAnimation(.smooth(duration: 0.25)) {
+                switch phase {
+                case .active(let location) where size.width > 0:
+                    pointer = UnitPoint(x: location.x / size.width, y: location.y / size.height)
+                default: pointer = nil
+                }
+            }
+        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var face: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12 * unit) {
-                Text(method.name).font(.system(size: 17 * unit, weight: .semibold))
+            HStack(spacing: 8) {
+                Text(method.name).font(.panelNote.weight(.semibold))
                 Spacer(minLength: 0)
                 if let last4 = method.last4 {
                     Text("•••• \(last4)")
-                        .font(.system(size: 16 * unit, weight: .medium, design: .rounded))
-                        .layoutPriority(1)
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .fixedSize()
                 }
             }
-            .frame(height: 22 * unit)
-            chip.padding(.top, 34 * unit)
             Spacer(minLength: 0)
-            HStack(spacing: 6 * unit) {
-                ForEach(subscriptions.prefix(4)) {
-                    ServiceIconView(icon: $0.icon, name: $0.name, size: 28 * unit)
-                }
-                if subscriptions.count > 4 {
-                    Text("+\(subscriptions.count - 4)")
-                        .font(.system(size: 14 * unit, weight: .medium, design: .rounded))
-                }
-                Spacer(minLength: 0)
-                if let amount {
-                    Text("월 \(amount)")
-                        .font(.system(size: 22 * unit, weight: .semibold, design: .rounded))
-                        .minimumScaleFactor(0.6)
-                }
+            // 금액이 길면 로고를 줄인다.
+            ViewThatFits(in: .horizontal) {
+                ForEach([3, 2, 1], id: \.self) { summary(logos: $0) }
             }
-            .frame(height: 28 * unit)
         }
         .lineLimit(1)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(PlatformColor(hex: method.colorHex).readableForeground)
-        .padding(.horizontal, 20 * unit)
-        .padding(.vertical, 18 * unit)
-        .frame(width: Self.size.width * unit, height: Self.size.height * unit)
         .background { PaymentCardFace(colorHex: method.colorHex, pattern: method.pattern) }
-        .clipShape(.rect(cornerRadius: 16 * unit))
+        .aspectRatio(PaymentCardFace.size.width / PaymentCardFace.size.height, contentMode: .fit)
     }
 
-    private var chip: some View {
-        RoundedRectangle(cornerRadius: 6 * unit)
-            .fill(.primary.opacity(0.16))
-            .overlay {
-                RoundedRectangle(cornerRadius: 6 * unit)
-                    .strokeBorder(.primary.opacity(0.3), lineWidth: 1)
-                RoundedRectangle(cornerRadius: 4 * unit)
-                    .strokeBorder(.primary.opacity(0.3), lineWidth: 1)
-                    .padding(.horizontal, 12 * unit)
-                    .padding(.vertical, 8 * unit)
-                HStack {
-                    line.frame(width: 12 * unit)
-                    Spacer()
-                    line.frame(width: 12 * unit)
+    private func summary(logos: Int) -> some View {
+        HStack(spacing: 4) {
+            HStack(spacing: -4) {
+                ForEach(subscriptions.prefix(logos)) {
+                    ServiceIconView(icon: $0.icon, name: $0.name, size: 18)
                 }
             }
-            .frame(width: 40 * unit, height: 30 * unit)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityHidden(true)
+            if subscriptions.count > logos {
+                Text("+\(subscriptions.count - logos)")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+            }
+            Spacer(minLength: 4)
+            if let amount {
+                Text("월 \(amount)")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(height: 18)
     }
 
-    private var line: some View { Rectangle().fill(.primary.opacity(0.3)).frame(height: 1) }
+    private func shine(at point: UnitPoint?) -> some View {
+        RadialGradient(
+            colors: [.white.opacity(point == nil ? 0.14 : 0.26), .clear],
+            center: point ?? UnitPoint(x: 0.5, y: -0.4), startRadius: 0,
+            endRadius: max(size.width, 1) * 0.7)
+    }
+}
+
+// 기본 스타일은 누르는 동안 카드 전체를 흐리게 한다.
+private struct CardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
 }
 
 /// 카드의 바탕색과 무늬.
 struct PaymentCardFace: View {
+    /// 무늬를 그리는 좌표의 크기.
+    static let size = CGSize(width: 340, height: 214)
+
     let colorHex: String
     let pattern: PaymentMethod.Pattern
     /// 작은 미리 보기에서는 선이 사라지지 않게 진하고 굵게 그린다.
@@ -88,7 +132,7 @@ struct PaymentCardFace: View {
         Color(hex: colorHex).overlay {
             Canvas { context, size in
                 let scale = max(
-                    size.width / PaymentCard.size.width, size.height / PaymentCard.size.height)
+                    size.width / Self.size.width, size.height / Self.size.height)
                 context.scaleBy(x: scale, y: scale)
                 for shape in pattern.shapes {
                     let color = ink.opacity(shape.opacity * (isPreview ? 2.5 : 1))

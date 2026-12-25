@@ -4,8 +4,8 @@ import SwiftUI
 struct PaymentMethodSettings: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// 최근에 고른 카드부터. 저장하지 않고, 없는 카드는 원래 순서로 뒤에 붙는다.
-    @State private var recent: [UUID] = []
+    /// 없거나 지운 카드면 첫 카드를 고른 것으로 본다.
+    @State private var selected: UUID?
     @State private var draft: PaymentMethod?
     @State private var removing: PaymentMethod?
     @FocusState private var focus: Field?
@@ -14,28 +14,32 @@ struct PaymentMethodSettings: View {
 
     var body: some View {
         let methods = methods
+        let current = methods.first { $0.id == selected } ?? methods.first
         ScrollView {
             VStack(spacing: 20) {
-                if let front = methods.first {
-                    PaymentCardDeck(ids: methods.map(\.id), select: select) { id in
-                        if let method = methods.first(where: { $0.id == id }) { card(method) }
+                if let current {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12
+                    ) {
+                        ForEach(methods) { method in
+                            card(method, isSelected: method.id == current.id)
+                                .transition(.scale(scale: 0.9).combined(with: .opacity))
+                        }
                     }
-                    form(front)
+                    form(current)
                 } else {
                     Text("+를 눌러 결제 수단을 추가하세요.").foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: PaymentCardDeck<EmptyView>.height)
+                        .frame(maxWidth: .infinity, minHeight: 200)
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 6)
-            .padding(.bottom, 20)
+            .padding(.vertical, 20)
         }
         .pageActions {
             Button("결제 수단 추가", systemImage: "plus", action: add).help("결제 수단 추가")
             Button("지우기", systemImage: "trash") {
-                guard let front = methods.first else { return }
-                if count(front.id) == 0 { remove(front.id) } else { removing = front }
+                guard let current else { return }
+                if count(current.id) == 0 { remove(current.id) } else { removing = current }
             }
             .help("지우기")
             .disabled(methods.isEmpty)
@@ -43,22 +47,17 @@ struct PaymentMethodSettings: View {
         .removalDialog($removing, count: count, remove: remove)
         .onChange(of: focus) { if focus == nil { commit() } }
         .onDisappear(perform: commit)
-        // 색과 무늬 고르기는 포커스를 옮기지 않아서 손을 멈추면 저장한다.
-        .task(id: draft) {
-            guard draft != nil, focus == nil else { return }
-            try? await Task.sleep(for: .milliseconds(400))
-            if !Task.isCancelled { commit() }
-        }
     }
 
-    private func card(_ method: PaymentMethod) -> some View {
+    private func card(_ method: PaymentMethod, isSelected: Bool) -> some View {
         let current = subscriptions(method.id).filter {
             [.active, .trial].contains($0.phase(on: model.today))
         }
         let total = model.calculator(for: current).monthlyEquivalent(on: model.today).money
         return PaymentCard(
             method: method, subscriptions: current,
-            amount: total.minorUnits > 0 ? model.text(total) : nil)
+            amount: total.minorUnits > 0 ? model.text(total) : nil, isSelected: isSelected
+        ) { select(method.id) }
     }
 
     private func form(_ method: PaymentMethod) -> some View {
@@ -66,26 +65,31 @@ struct PaymentMethodSettings: View {
         let names = subscriptions(method.id).map(\.name).joined(separator: ", ")
         return GroupPanel(fill: .settingsPanel, border: .clear) {
             PanelRow(label: "이름") {
-                TextField("이름", text: current.name)
+                TextField("이름", text: current.name, prompt: Text(method.name))
                     .focused($focus, equals: .name)
             }
             PanelRow(label: "끝 네 자리") {
                 TextField("끝 네 자리", text: current.lastDigits, prompt: Text("없음"))
-                    .monospacedDigit()
+                    .fontDesign(.rounded).monospacedDigit()
                     // 저장된 카드로 전체 번호가 채워져도 끝 네 자리만 남긴다.
                     .textContentType(.creditCardNumber)
                     .amountKeyboard()
                     .focused($focus, equals: .last4)
             }
+            // 칩이 글자보다 커서 줄이 다른 줄보다 높아지지 않게 여백 쪽으로 넘긴다.
             PanelRow(label: "색") {
                 HStack(spacing: Metrics.chipSpacing) {
                     ForEach(PaymentMethod.colors, id: \.self) { hex in
                         ColorChip(
                             name: Self.colorNames[hex] ?? hex, hex: hex,
                             isSelected: method.colorHex == hex
-                        ) { current.wrappedValue.colorHex = hex }
+                        ) {
+                            current.wrappedValue.colorHex = hex
+                            commit()
+                        }
                     }
                 }
+                .padding(.vertical, -4)
             }
             PanelRow(label: "무늬") {
                 HStack(spacing: 8) {
@@ -93,9 +97,13 @@ struct PaymentMethodSettings: View {
                         PatternChip(
                             pattern: pattern, colorHex: method.colorHex,
                             isSelected: method.pattern == pattern
-                        ) { current.wrappedValue.pattern = pattern }
+                        ) {
+                            current.wrappedValue.pattern = pattern
+                            commit()
+                        }
                     }
                 }
+                .padding(.vertical, -4)
             }
             PanelRow(label: "구독") {
                 Text(names.isEmpty ? "없음" : names).lineLimit(1).truncationMode(.tail)
@@ -108,12 +116,16 @@ struct PaymentMethodSettings: View {
 
     // MARK: - 읽기
 
-    /// 앞에 있는 카드부터. 고치는 중인 값도 카드에 바로 보인다.
+    /// 고치는 중인 값도 카드에 바로 보인다.
     private var methods: [PaymentMethod] {
-        let saved = model.library.paymentMethods
-        let front = recent.compactMap { id in saved.first { $0.id == id } }
-        return (front + saved.filter { !recent.contains($0.id) })
-            .map { $0.id == draft?.id ? draft ?? $0 : $0 }
+        model.library.paymentMethods.map { $0.id == draft?.id ? edited(from: $0) : $0 }
+    }
+
+    /// 고치는 중인 값. 이름을 비웠으면 저장한 이름을 쓴다.
+    private func edited(from saved: PaymentMethod) -> PaymentMethod {
+        guard var edited = draft else { return saved }
+        if edited.name.trimmingCharacters(in: .whitespaces).isEmpty { edited.name = saved.name }
+        return edited
     }
 
     private func subscriptions(_ id: UUID) -> [Subscription] {
@@ -125,41 +137,49 @@ struct PaymentMethodSettings: View {
     // MARK: - 바꾸기
 
     private func select(_ id: UUID) {
-        guard id != methods.first?.id else { return }
         commit()
         focus = nil
-        withAnimation(animation) { bringToFront(id) }
+        selected = id
     }
 
     private func add() {
         commit()
         let order = (model.library.paymentMethods.map(\.order).max() ?? 0) + 1
         let method = PaymentMethod(id: UUID(), name: "새 결제 수단", last4: nil, order: order)
+        focus = nil
         withAnimation(animation) {
-            bringToFront(method.id)
+            selected = method.id
             model.perform { try $0.save(method) }
+        } completion: {
+            // 그사이 다른 카드를 골랐으면 그 카드의 양식을 덮어쓰지 않는다.
+            guard selected == method.id else { return }
+            // 이름을 바로 쓸 수 있게 칸을 비운다. 쓰지 않으면 저장한 이름이 남는다.
+            var blank = method
+            blank.name = ""
+            draft = blank
+            // 카드가 늘어나는 중에 포커스를 주면 iPhone에서 이름 칸이 키보드에 가린다.
+            focus = .name
         }
-        focus = .name
     }
 
     private func remove(_ id: UUID) {
         draft = nil
-        withAnimation(animation) { _ = model.perform { try $0.removePaymentMethod(id) } }
-    }
-
-    private func bringToFront(_ id: UUID) {
-        recent = [id] + methods.map(\.id).filter { $0 != id }
+        let ids = methods.map(\.id)
+        let index = ids.firstIndex(of: id) ?? 0
+        withAnimation(animation) {
+            selected = index > 0 ? ids[index - 1] : ids.dropFirst().first
+            _ = model.perform { try $0.removePaymentMethod(id) }
+        }
     }
 
     private func commit() {
-        guard let draft else { return }
-        self.draft = nil
-        let isBlank = draft.name.trimmingCharacters(in: .whitespaces).isEmpty
-        let saved = model.library.paymentMethods.first { $0.id == draft.id }
-        if !isBlank, let saved, draft != saved { model.perform { try $0.save(draft) } }
+        let saved = model.library.paymentMethods.first { $0.id == draft?.id }
+        let edited = saved.map(edited)
+        draft = nil
+        if let edited, edited != saved { model.perform { try $0.save(edited) } }
     }
 
-    private var animation: Animation? { reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22) }
+    private var animation: Animation? { reduceMotion ? nil : .smooth(duration: 0.3) }
 
     private static let colorNames = [
         "22335C": "남색", "1D6B4E": "초록", "A8432C": "벽돌", "5A49B8": "보라", "1A66B8": "파랑",
@@ -176,12 +196,15 @@ private struct PatternChip: View {
     var body: some View {
         Button(action: action) {
             PaymentCardFace(colorHex: colorHex, pattern: pattern, isPreview: true)
-                .aspectRatio(PaymentCard.size.width / PaymentCard.size.height, contentMode: .fit)
+                .aspectRatio(
+                    PaymentCardFace.size.width / PaymentCardFace.size.height, contentMode: .fit
+                )
                 .clipShape(.rect(cornerRadius: 5))
                 .padding(3)
                 .overlay {
                     if isSelected {
-                        RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor, lineWidth: 2)
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(
+                            Color.accentColor, lineWidth: 2)
                     }
                 }
                 .frame(height: Metrics.swatch * 0.95)
