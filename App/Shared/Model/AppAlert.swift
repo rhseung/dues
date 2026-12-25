@@ -18,6 +18,8 @@ struct AppAlert {
             self.init(title: "구독을 찾을 수 없어요", message: "다른 곳에서 지워졌을 수 있어요.")
         case ImportError.unreadable:
             self.init(title: "파일을 읽을 수 없어요", message: "다른 형식이거나 파일이 손상됐을 수 있어요.")
+        case ImportError.recognitionFailed:
+            self.init(title: "이미지의 글자를 읽지 못했어요", message: "잠시 뒤 다시 가져와 보세요.")
         case ImportError.missingColumn(let column):
             self.init(title: "\(column) 열이 없어요", message: "첫 줄에 이름과 금액 열의 제목이 있어야 해요.")
         case ImportError.nothingFound:
