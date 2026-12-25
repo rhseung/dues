@@ -75,7 +75,9 @@ struct SubscriptionEditor: View {
         .buttonStyle(.plain)
         .help("아이콘 바꾸기")
         .accessibilityLabel("아이콘 바꾸기")
-        .popover(isPresented: $isChoosingIcon) { IconEditor(icon: $draft.icon) }
+        .popover(isPresented: $isChoosingIcon) {
+            IconEditor(icon: $draft.icon, name: draft.name)
+        }
     }
 
     private var basics: some View {
