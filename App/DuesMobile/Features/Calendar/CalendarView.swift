@@ -82,9 +82,4 @@ extension CalendarStyle {
     ) { cell, count in
         fitted(min(cell.width, cell.height) * 0.66, count: count, in: cell.width - 16)
     }
-
-    /// 로고를 겹쳐 놓아도 칸을 넘지 않는 크기.
-    private static func fitted(_ size: CGFloat, count: Int, in width: CGFloat) -> CGFloat {
-        min(size, width / (1 + 0.625 * CGFloat(max(count, 1) - 1)))
-    }
 }
