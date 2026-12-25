@@ -29,7 +29,7 @@ struct DetailView: View {
         .frame(width: 441, height: 567)
         .background {
             EllipticalGradient(
-                colors: [Color(hex: subscription.icon.tint).opacity(0.28), .clear],
+                colors: [subscription.accent.opacity(0.28), .clear],
                 center: .top, endRadiusFraction: 0.7)
         }
         .confirmationDialog("\(subscription.name) 구독을 지울까요?", isPresented: $isConfirmingDelete) {
