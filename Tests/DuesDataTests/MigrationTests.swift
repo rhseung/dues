@@ -20,6 +20,40 @@ import Testing
         #expect(subscription.icon.image == nil)
     }
 
+    @Test func givesColorsToPaymentMethodsSavedByTheSecondVersion() throws {
+        let directory = temporaryDirectory()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try saveSecondVersion(["첫 카드", "둘째 카드"], in: directory)
+
+        let store = try DuesStore(directory: directory)
+        var methods = try store.library().paymentMethods
+        #expect(methods.map(\.name) == ["첫 카드", "둘째 카드"])
+        #expect(methods.map(\.last4) == ["1234", "1234"])
+        #expect(methods.map(\.colorHex) == Array(PaymentMethod.colors.prefix(2)))
+        #expect(methods.map(\.pattern) == [.waves, .arcs])
+
+        methods[0].colorHex = PaymentMethod.colors[6]
+        methods[0].pattern = .moon
+        try store.save(methods[0])
+        #expect(try store.library().paymentMethods == methods)
+    }
+
+    private func saveSecondVersion(_ names: [String], in directory: URL) throws {
+        let container = try ModelContainer(
+            for: Schema(versionedSchema: SchemaV2.self),
+            configurations: ModelConfiguration(
+                url: directory.appending(path: "Dues.store"), cloudKitDatabase: .none))
+        let context = ModelContext(container)
+        for (offset, name) in names.enumerated() {
+            let record = SchemaV1.PaymentMethodRecord(id: UUID())
+            context.insert(record)
+            record.name = name
+            record.last4 = "1234"
+            record.order = offset + 1
+        }
+        try context.save()
+    }
+
     private func saveFirstVersion(_ id: UUID, in directory: URL) throws {
         let container = try ModelContainer(
             for: Schema(versionedSchema: SchemaV1.self),

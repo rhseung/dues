@@ -29,7 +29,7 @@ private struct CardSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             section.header.font(.headline).padding(.horizontal, Spacing.card)
-            GroupPanel(fill: Color.primary.opacity(0.035), border: .clear) {
+            GroupPanel(fill: .settingsPanel, border: .clear) {
                 ForEach(section.content) { row in
                     row.frame(maxWidth: .infinity, alignment: .leading).panelRow()
                 }
