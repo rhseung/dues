@@ -28,7 +28,8 @@ public enum Backup {
 
     /// iCloud Drive의 Dues 폴더. iCloud Drive를 끈 Mac이면 `nil`.
     public static var iCloudDriveDirectory: URL? {
-        let drive = URL.libraryDirectory.appending(path: "Mobile Documents/com~apple~CloudDocs")
+        let drive = URL.userLibraryDirectory.appending(
+            path: "Mobile Documents/com~apple~CloudDocs")
         guard FileManager.default.fileExists(atPath: drive.path(percentEncoded: false)) else {
             return nil
         }
