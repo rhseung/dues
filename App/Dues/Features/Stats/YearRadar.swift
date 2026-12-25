@@ -4,10 +4,11 @@ import SwiftUI
 struct YearRadar: View {
     @Environment(AppModel.self) private var model
     let spending: YearlySpending
+    let height: CGFloat
     @State private var hovered: Int?
 
-    private let radius: CGFloat = 112
-    private let size = CGSize(width: 440, height: 290)
+    private var radius: CGFloat { height / 2 - 33 }
+    private var size: CGSize { CGSize(width: 440, height: height) }
 
     var body: some View {
         ZStack {
