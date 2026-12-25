@@ -16,9 +16,11 @@ struct YearRadar: View {
         ZStack {
             grid.stroke(.primary.opacity(0.1), lineWidth: 1)
             if !isEmpty {
-                area.fill(.primary.opacity(0.13))
-                area.stroke(
-                    .primary.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                area.fill(
+                    RadialGradient(
+                        colors: [Color.spending.opacity(0.3), Color.spending.opacity(0.7)],
+                        center: .center, startRadius: 0, endRadius: radius))
+                area.stroke(Color.spending, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
             }
             ForEach(0..<12, id: \.self) { index in
                 marker(index)
@@ -89,13 +91,14 @@ struct YearRadar: View {
         return ZStack {
             if !isEmpty {
                 Circle()
-                    .fill(isActive || isCurrent ? Color.primary : .secondary)
-                    .frame(width: isActive ? 10 : isCurrent ? 8 : 5)
+                    .fill(isActive ? Color.spending : isCurrent ? .primary : .secondary)
+                    .strokeBorder(.primary, lineWidth: isActive ? 2.5 : 0)
+                    .frame(width: isActive ? 15 : isCurrent ? 8 : 5)
                     .position(point(index, radius * ratio(index)))
             }
             Text("\(index + 1)월")
                 .font(.chartLabel.weight(isCurrent || isActive ? .bold : .medium))
-                .foregroundStyle(isActive ? .primary : .secondary)
+                .foregroundStyle(isActive || isCurrent ? .primary : .secondary)
                 .position(point(index, radius + 18))
         }
         .accessibilityElement()
@@ -127,7 +130,7 @@ struct YearRadar: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(width: 180, alignment: .leading)
-            .background(Color.group, in: .rect(cornerRadius: 12))
+            .background(Color.sheet, in: .rect(cornerRadius: 12))
             .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hairline) }
             .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
             .position(
