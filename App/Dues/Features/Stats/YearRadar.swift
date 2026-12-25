@@ -102,7 +102,7 @@ struct YearRadar: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text("\(index + 1)월").font(.system(size: 12, weight: .bold))
             Text(model.compactText(month.total.money))
-                .font(.system(size: 15)).foregroundStyle(.secondary)
+                .font(.system(size: 15, design: .rounded)).foregroundStyle(.secondary)
             if let largest = month.largest,
                 let subscription = model.library.subscription(largest.subscriptionID)
             {

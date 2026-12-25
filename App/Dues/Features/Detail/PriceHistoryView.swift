@@ -71,7 +71,7 @@ struct PriceHistoryView: View {
         let current = subscription.prices.price(on: model.today)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(model.text(current)).font(.system(size: 22, weight: .bold))
+                Text(model.text(current)).font(.system(size: 22, weight: .bold, design: .rounded))
                 Spacer()
                 if let percent = growth(from: subscription.prices.initial, to: current) {
                     Text("처음보다").foregroundStyle(.secondary)

@@ -87,7 +87,8 @@ struct StatsView: View {
             Text(label).font(.system(size: 11.5)).foregroundStyle(.secondary)
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
-                Text(model.compactText(money)).font(.system(size: 14, weight: .bold))
+                Text(model.compactText(money))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .help(model.text(money))
                 if let growth {
                     Text(growth > 0 ? "↑ \(growth)%" : growth < 0 ? "↓ \(-growth)%" : "변화 없음")
