@@ -88,7 +88,9 @@ import Testing
         var bad = try draft("  ", won(-1))
         bad.endDay = try day("2025-01-01")
         bad.people = 0
-        #expect(throws: StoreError.invalid([.emptyName, .negativePrice, .endsBeforeStart, .badPeople])) {
+        #expect(
+            throws: StoreError.invalid([.emptyName, .negativePrice, .endsBeforeStart, .badPeople])
+        ) {
             try store.add(bad)
         }
     }
