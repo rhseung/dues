@@ -31,7 +31,8 @@ struct RootView: View {
         switch model.navigation.mode {
         case .table where isWide: SubscriptionTable()
         case .stats where isWide: StatsView()
-        default: CalendarView()
+        // 시트의 키보드가 올라와도 뒤의 칸 높이가 줄지 않게 한다.
+        default: CalendarView().ignoresSafeArea(.keyboard)
         }
     }
 }
