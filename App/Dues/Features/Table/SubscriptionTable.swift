@@ -156,7 +156,10 @@ struct SubscriptionTable: View {
         let active = subscriptions.filter { $0.phase(on: model.today) == .active }.count
         let monthly = model.calculator(for: subscriptions).monthlyEquivalent(on: model.today)
         return HStack {
-            Text("구독 \(subscriptions.count)개 · 활성 \(active)개")
+            HStack(spacing: 10) {
+                Text("구독 \(subscriptions.count)개")
+                Text("활성 \(active)개")
+            }
             Spacer()
             if !monthly.missingRates.isEmpty { MissingRatesLabel(total: monthly) }
             let total = Text(model.text(monthly.money)).bold().fontDesign(.rounded)

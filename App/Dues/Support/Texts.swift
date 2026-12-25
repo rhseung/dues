@@ -76,7 +76,7 @@ extension SubscriptionKind {
         case .yearly: "연간 결제"
         case .foreign: "해외 결제"
         case .shared: "같이 내는 구독"
-        case .stopped: "해지·보관"
+        case .stopped: "해지와 보관"
         }
     }
 }
