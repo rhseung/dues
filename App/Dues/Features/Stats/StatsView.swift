@@ -4,6 +4,8 @@ import SwiftUI
 struct StatsView: View {
     @Environment(AppModel.self) private var model
     @State private var year: Int?
+    @State private var hoveredMonth: Int?
+    @State private var category = 0
 
     var body: some View {
         GeometryReader { proxy in
@@ -41,8 +43,12 @@ struct StatsView: View {
 
     @ViewBuilder private func chart(_ spending: YearlySpending, _ height: CGFloat) -> some View {
         switch model.navigation.chart {
-        case .year: YearRadar(spending: spending, height: height)
-        case .category: CategoryDonut(spending: spending, diameter: height - 80)
+        case .year:
+            YearRadar(
+                spending: spending, size: CGSize(width: 440, height: height),
+                selected: $hoveredMonth)
+        case .category:
+            CategoryDonut(spending: spending, diameter: height - 80, selected: $category)
         }
     }
 
@@ -53,8 +59,8 @@ struct StatsView: View {
                 CapsuleMenu(
                     label: "연도",
                     selection: Binding(get: { year ?? model.today.year }, set: { year = $0 }),
-                    options: years.map { ($0, String($0)) })
-                Text("구독 \(paidCount(spending))개")
+                    options: model.statsYears.map { ($0, String($0)) })
+                Text("구독 \(spending.subscriptionCount)개")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .padding(.leading, 3)
             }
@@ -64,15 +70,6 @@ struct StatsView: View {
                 options: [(.year, "월별"), (.category, "카테고리")])
         }
         .padding(.top, 14)
-    }
-
-    private var years: [Int] {
-        let first = model.visibleSubscriptions.map(\.startDay.year).min() ?? model.today.year
-        return Array((min(first, model.today.year)...model.today.year + 1).reversed())
-    }
-
-    private func paidCount(_ spending: YearlySpending) -> Int {
-        spending.categories.reduce(into: Set<UUID>()) { $0.formUnion($1.subscriptionIDs) }.count
     }
 
     private func card(
@@ -91,11 +88,7 @@ struct StatsView: View {
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .help(model.text(money))
                 if let growth {
-                    Text(growth > 0 ? "↑ \(growth)%" : growth < 0 ? "↓ \(-growth)%" : "변화 없음")
-                        .font(.system(size: 10.5, weight: .bold))
-                        .foregroundStyle(growth > 0 ? Color.increase : .secondary)
-                        .help("지난해보다")
-                        .accessibilityLabel("지난해보다 \(growth)퍼센트")
+                    GrowthLabel(percent: growth).font(.system(size: 10.5, weight: .bold))
                 }
             }
         }
@@ -103,28 +96,5 @@ struct StatsView: View {
         .frame(height: 58)
         .background(Color.card, in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct NoPaymentsPill: View {
-    var body: some View {
-        Text("결제가 없어요")
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 12)
-            .frame(height: 24)
-            .background(Color.card, in: .capsule)
-    }
-}
-
-struct MissingRatesLabel: View {
-    let total: Total
-
-    var body: some View {
-        let codes = total.missingRates.map(\.rawValue).sorted().joined(separator: ", ")
-        Label("\(codes) 환율이 없어 합계에서 빠졌어요", systemImage: "exclamationmark.triangle")
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(Color.increase)
-            .frame(height: 28)
     }
 }

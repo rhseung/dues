@@ -25,7 +25,7 @@ struct DataSettings: View {
                     .fixedSize()
                 }
                 LabeledContent {
-                    Button("내보내기…") { model.exportCSV() }
+                    Button("내보내기…") { model.save { $0.csvExport } }
                 } label: {
                     Text("CSV로 내보내기")
                     Text("지금 가격만 담겨요. 가격 기록까지 옮기려면 백업 파일을 쓰세요.")
@@ -40,34 +40,18 @@ struct DataSettings: View {
                 }
             }
         }
-        .confirmationDialog("모든 데이터를 지울까요?", isPresented: $isErasing) {
-            Button("모두 지우기", role: .destructive) { model.perform { try $0.eraseEverything() } }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("되돌릴 수 없어요. iCloud 동기화를 켰다면 다른 Mac에서도 지워져요.")
-        }
-        .confirmationDialog(
-            "백업에서 구독 \(restoring?.subscriptions.count ?? 0)개를 되돌릴까요?",
-            isPresented: Binding(get: { restoring != nil }, set: { if !$0 { restoring = nil } })
-        ) {
-            Button("되돌리기") {
-                if let restoring { model.perform { try $0.restore(restoring) } }
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("백업에 있는 구독은 백업의 값으로 바뀌고, 백업에 없는 구독은 그대로 남아요.")
-        }
+        .dataDialogs(isErasing: $isErasing, restoring: $restoring)
     }
 
     private var sync: some View {
         @Bindable var settings = settings
-        let isAvailable = Launch.shared.cloudContainer != nil
+        let isAvailable = Launch.cloudContainer != nil
         return Section {
             Toggle(isOn: $settings.syncsWithICloud) {
                 Text("iCloud 동기화")
                 Text(
                     isAvailable
-                        ? "같은 Apple 계정을 쓰는 Mac끼리 구독을 맞춰요."
+                        ? "같은 Apple 계정을 쓰는 Mac, iPhone, iPad끼리 구독을 맞춰요."
                         : "이 앱은 iCloud 없이 빌드됐어요. 아래 백업을 쓸 수 있어요.")
             }
             .disabled(!isAvailable)
@@ -75,18 +59,8 @@ struct DataSettings: View {
                 LabeledContent("앱을 다시 열면 바뀌어요") {
                     Button("다시 열기", action: relaunch)
                 }
-            } else if Launch.shared.isSyncing {
-                LabeledContent("마지막 동기화") {
-                    if let event = model.lastSync {
-                        Text(event.finishedAt, format: .dateTime.month().day().hour().minute())
-                    } else {
-                        Text("아직 없어요")
-                    }
-                }
-                if let failure = model.lastSync?.failure {
-                    Label(failure, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(Color.increase)
-                }
+            } else {
+                SyncStatus()
             }
         }
     }
@@ -105,7 +79,7 @@ struct DataSettings: View {
             .disabled(!hasDrive)
             .onChange(of: settings.backsUpToICloudDrive) { model.backUp() }
             LabeledContent("백업 파일") {
-                Button("저장…") { model.exportBackup() }
+                Button("저장…") { model.save { try $0.backupExport() } }
                 Button("되돌리기…") { restoring = model.chooseBackup() }
             }
         }

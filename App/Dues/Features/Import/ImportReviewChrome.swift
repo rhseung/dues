@@ -1,0 +1,55 @@
+import SwiftUI
+
+struct ImportReviewChrome<Content: View>: View {
+    let title: String
+    let summary: String
+    let chosen: Int
+    let cancel: () -> Void
+    let add: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) { content }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 14)
+            }
+            .fadingScroll()
+            footer
+        }
+        .frame(width: 440, height: 520)
+    }
+
+    private var header: some View {
+        VStack(spacing: 5) {
+            Image(systemName: "square.and.arrow.down")
+                .font(.system(size: 18, weight: .semibold)).foregroundStyle(.primary)
+                .frame(width: 40, height: 40)
+                .background(Color.control, in: .rect(cornerRadius: 10))
+                .accessibilityHidden(true)
+            Text(title).font(.system(size: 16, weight: .bold)).padding(.top, 5)
+            Text("\(summary). 추가할 항목을 고르세요.")
+                .font(.system(size: 13)).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 18)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 10) {
+            Text("가져온 뒤에 결제일과 카테고리를 고칠 수 있어요.")
+                .font(.system(size: 11.5)).foregroundStyle(.secondary)
+            HStack {
+                Button("취소", action: cancel).keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("\(chosen)개 추가", action: add)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(chosen == 0)
+            }
+            .controlSize(.large)
+        }
+        .padding(14)
+    }
+}

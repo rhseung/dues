@@ -15,7 +15,7 @@ public enum ImportFile {
         return try SheetImport.read(try Data(contentsOf: url), into: library, today: today)
     }
 
-    // 이미지는 Mac 안에서만 읽는다. 밖으로 보내지 않는다.
+    // 이미지는 기기 안에서만 읽는다. 밖으로 보내지 않는다.
     private static func lines(inImageAt url: URL) async throws -> [String] {
         var request = RecognizeTextRequest()
         request.recognitionLanguages = [

@@ -8,7 +8,7 @@ struct DuesApp: App {
     var body: some Scene {
         Window("Dues", id: "main") {
             LaunchedView { MainView() }
-                .containerBackground(Color(light: "FFFFFF", dark: "2B2B2D"), for: .window)
+                .containerBackground(Color.window, for: .window)
         }
         .windowResizability(.contentSize)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -38,50 +38,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }
 
-/// 저장소를 열지 못해도 앱은 떠서 이유를 보여 준다.
-struct Launch {
-    static let shared = Launch()
-
-    let model: AppModel?
-    let failure: String?
-    /// iCloud 없이 빌드한 앱이면 `nil`.
-    let cloudContainer: String?
-    let isSyncing: Bool
-
+extension Launch {
     var startsHidden: Bool {
         guard let settings = model?.settings else { return false }
         return settings.menuBarOnly && settings.hasOnboarded
-    }
-
-    private init() {
-        let settings = LocalSettings()
-        let container = Bundle.main.object(forInfoDictionaryKey: "DuesICloudContainer")
-        cloudContainer = (container as? String).flatMap { $0.isEmpty ? nil : $0 }
-        isSyncing = settings.syncsWithICloud && cloudContainer != nil
-        do {
-            let store = try DuesStore(cloudContainer: isSyncing ? cloudContainer : nil)
-            model = AppModel(store: store, settings: settings)
-            failure = nil
-        } catch {
-            model = nil
-            failure = error.localizedDescription
-        }
-    }
-}
-
-struct LaunchedView<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        if let model = Launch.shared.model {
-            content.environment(model).environment(model.settings)
-        } else {
-            ContentUnavailableView(
-                "데이터를 열 수 없어요", systemImage: "externaldrive.badge.exclamationmark",
-                description: Text(Launch.shared.failure ?? "")
-            )
-            .frame(width: 420, height: 260)
-        }
     }
 }
 
