@@ -42,7 +42,7 @@ struct MonthHeader: View {
     @ViewBuilder private var pill: some View {
         if let largest, let subscription = model.library.subscription(largest.subscriptionID) {
             HStack(spacing: 8) {
-                Circle().fill(Color(hex: subscription.icon.tint)).frame(width: 7, height: 7)
+                Circle().fill(subscription.accent).frame(width: 7, height: 7)
                 Text(subscription.name).lineLimit(1)
                 Text(model.text(largest.price))
             }

@@ -16,7 +16,7 @@ struct DayCell: View {
                 RoundedRectangle(cornerRadius: style.radius).fill(Color.cell)
                 if let first = subscriptions.first {
                     RoundedRectangle(cornerRadius: style.radius)
-                        .fill(Color(hex: first.icon.tint).opacity(0.28))
+                        .fill(first.accent.opacity(0.28))
                 }
                 if isHovered {
                     RoundedRectangle(cornerRadius: style.radius).fill(.primary.opacity(0.06))
