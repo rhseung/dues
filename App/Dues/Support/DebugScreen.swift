@@ -13,6 +13,7 @@
                 return AnyView(
                     SettingsView(tab: parts.last.flatMap(SettingsView.Tab.init) ?? .general))
             case "menubar": return AnyView(MenuBarView())
+            case "day": return AnyView(NextDay())
             case "palette":
                 return AnyView(
                     IconEditor(
@@ -52,6 +53,18 @@
             case "detail": return id.map(Sheet.detail)
             case "prices": return id.map(Sheet.priceHistory)
             default: return nil
+            }
+        }
+    }
+
+    private struct NextDay: View {
+        @Environment(AppModel.self) private var model
+
+        var body: some View {
+            if let day = model.upcoming(1).first?.charge.day {
+                DayPopover(
+                    day: day, charges: model.calculator.charges(in: day...day),
+                    sheet: .constant(nil), close: {})
             }
         }
     }
