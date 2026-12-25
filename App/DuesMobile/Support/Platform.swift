@@ -21,11 +21,15 @@ extension Color {
 
     init(platform color: UIColor) { self.init(uiColor: color) }
 
-    init(light: String, dark: String) {
+    init(
+        light: String, dark: String, opacity: (light: CGFloat, dark: CGFloat) = (1, 1)
+    ) {
         // UIKit은 이 클로저를 메인 스레드 밖에서도 부른다.
         self.init(
             uiColor: UIColor { @Sendable traits in
-                UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+                let isDark = traits.userInterfaceStyle == .dark
+                return UIColor(hex: isDark ? dark : light)
+                    .withAlphaComponent(isDark ? opacity.dark : opacity.light)
             })
     }
 }
@@ -110,14 +114,6 @@ extension View {
 
     func addressKeyboard() -> some View {
         keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-    }
-
-    // 시스템 테두리는 어두운 시트에서 검은 네모로 보인다.
-    func boxedField() -> some View {
-        textFieldStyle(.plain)
-            .padding(.horizontal, Metrics.capsulePadding)
-            .frame(height: Metrics.capsuleHeight + 4)
-            .background(Color.control, in: .capsule)
     }
 }
 

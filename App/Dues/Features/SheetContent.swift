@@ -9,7 +9,7 @@ struct SheetContent: View {
     var body: some View {
         content
             .environment(model)
-            .background(Color.sheet)
+            .glassSheet()
     }
 
     @ViewBuilder private var content: some View {

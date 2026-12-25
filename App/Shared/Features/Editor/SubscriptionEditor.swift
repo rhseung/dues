@@ -11,6 +11,7 @@ struct SubscriptionEditor: View {
     @State private var cancelText: String
     @State private var isChoosingIcon = false
     @State private var isConfirmingDuplicate = false
+    @State private var isConfirmingDelete = false
     @FocusState private var focus: Field?
 
     private enum Field { case name, amount }
@@ -28,7 +29,9 @@ struct SubscriptionEditor: View {
     var body: some View {
         EditorChrome(
             title: editing == nil ? "구독 추가" : "구독 편집", saveLabel: editing == nil ? "추가" : "저장",
+            tint: Color(hex: draft.icon.accentHex(for: draft.name) ?? draft.icon.tint),
             problem: problem, canSave: ready != nil, cancel: cancel,
+            delete: editing == nil ? nil : { isConfirmingDelete = true },
             save: { save(allowDuplicate: false) },
             fields: {
                 iconButton
@@ -45,6 +48,12 @@ struct SubscriptionEditor: View {
         } message: {
             Text("이름과 \(startLabel)이 같은 \(draft.name) 구독이 있어요.")
         }
+        .background {
+            if let subscription = editing.flatMap(model.library.subscription) {
+                Color.clear.confirmsDeletion(
+                    of: subscription, isPresented: $isConfirmingDelete, sheet: $sheet)
+            }
+        }
     }
 
     private var iconButton: some View {
@@ -53,12 +62,22 @@ struct SubscriptionEditor: View {
         } label: {
             ServiceIconView(
                 icon: draft.icon, name: draft.name.isEmpty ? "?" : draft.name,
-                size: Metrics.editorIcon)
+                size: Metrics.editorIcon
+            )
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "pencil")
+                    .font(.system(size: Metrics.editorIcon * 0.17, weight: .bold))
+                    .foregroundStyle(Color.window)
+                    .frame(width: Metrics.editorIcon * 0.36, height: Metrics.editorIcon * 0.36)
+                    .background(.primary, in: .circle)
+                    .offset(x: 4, y: 4)
+            }
+            .padding(.bottom, 8)
         }
         .buttonStyle(.plain)
         .help("아이콘 바꾸기")
         .accessibilityLabel("아이콘 바꾸기")
-        .popover(isPresented: $isChoosingIcon) {
+        .sheet(isPresented: $isChoosingIcon) {
             IconEditor(icon: $draft.icon, name: draft.name).iconEditorSheet()
         }
     }
@@ -140,6 +159,10 @@ struct SubscriptionEditor: View {
     private var options: some View {
         GroupPanel {
             PanelRow(label: "카테고리", icon: "tag") {
+                if let category = model.library.category(draft.categoryID) {
+                    Circle().fill(Color(hex: category.colorHex)).frame(width: 8, height: 8)
+                        .padding(.trailing, -Metrics.menuInset)
+                }
                 GroupPicker(
                     label: "카테고리", selection: $draft.categoryID,
                     choices: model.library.categories.map { ($0.id, $0.name) })
