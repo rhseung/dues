@@ -14,16 +14,16 @@ struct OnboardingView: View {
 
     private static let pages = [
         Page(
-            symbol: "calendar", title: "Dues에 오신 걸 환영해요",
-            text: "매달 나가는 구독 결제를 달력 한 장으로 보여 드려요. 언제 얼마가 나가는지 한눈에 볼 수 있어요.",
+            symbol: "calendar", title: "Dues",
+            text: "구독 결제일과 금액을 달력에서 확인하세요.",
             action: "계속"),
         Page(
-            symbol: "bell.badge", title: "결제 전에 알려 드릴게요",
-            text: "결제일 하루 전 오전 9시에 알림을 보내요. 무료 체험이 끝나기 전에도 알려 드려요. 시각은 설정에서 바꿀 수 있어요.",
-            action: "알림 허용"),
+            symbol: "bell.badge", title: "결제 알림",
+            text: "결제일 하루 전 오전 9시에 알려 줘요.\n시각은 설정에서 바꿀 수 있어요.",
+            action: "알림 켜기"),
         Page(
-            symbol: "lock", title: "데이터는 이 Mac에만 저장돼요",
-            text: "계정도 서버도 없어요. 다른 Mac과 맞추고 싶으면 설정의 iCloud와 데이터에서 동기화나 백업을 켜세요.",
+            symbol: "lock", title: "이 Mac에만 저장",
+            text: "다른 기기와 맞추려면 설정에서 iCloud 동기화를 켜세요.",
             action: "시작하기"),
     ]
 

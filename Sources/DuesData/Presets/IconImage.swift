@@ -13,13 +13,13 @@ public struct IconImage: Sendable {
     public let colorHex: String
 
     /// 읽을 수 없는 그림이면 `nil`.
-    public init?(contentsOf url: URL) {
+    public init?(data: Data) {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: Self.longestSide,
         ]
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
             let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
             let png = Self.png(image), let colorHex = Self.dominantColor(of: image)
         else { return nil }

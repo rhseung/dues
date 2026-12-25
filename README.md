@@ -1,6 +1,6 @@
 # Dues
 
-매달 나가는 구독 결제를 달력 한 장으로 보여 주는 macOS 앱입니다. 같은 데이터를 다루는 명령줄 도구 `dues`와
+매달 나가는 구독 결제를 달력 한 장으로 보여 주는 Mac, 아이폰, 아이패드 앱입니다. 같은 데이터를 다루는 명령줄 도구 `dues`와
 MCP 서버가 함께 들어 있습니다.
 
 아직 개발 중입니다. 배포 파일은 없고 직접 빌드해서 씁니다.
@@ -15,6 +15,11 @@ make install
 
 앱은 `/Applications`에, `dues`는 `~/.local/bin`에 들어갑니다. 위치는 `APPLICATIONS`와 `PREFIX`로 바꿀 수
 있습니다.
+
+### 아이폰과 아이패드
+
+`make ios`는 시뮬레이터용 앱을 만듭니다. 기기에 설치하려면 아래처럼 `Local.xcconfig`를 채운 다음 Xcode에서
+`DuesMobile` 스킴을 실행하거나 `make ios ICLOUD=1`로 빌드합니다.
 
 ### iCloud 동기화
 
