@@ -68,8 +68,9 @@ struct PriceHistoryView: View {
             }
             PriceChangeForm(subscription: subscription, isPresented: $isAdding)
                 .settingsForm()
+                .contentMargins(.top, 0, for: .scrollContent)
         }
-        .presentationDetents([.height(320)])
+        .presentationDetents([.height(280)])
         .presentationBackground(Color.sheet)
     }
 }

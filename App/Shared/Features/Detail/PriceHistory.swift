@@ -117,19 +117,22 @@ struct PriceChangeForm: View {
         let currency = subscription.prices.price(on: model.today).currency
         let price = Decimal(strict: amount.filter { $0 != "," }).flatMap { Money($0, currency) }
         Form {
-            TextField("새 금액 (\(currency.rawValue))", text: $amount)
-            DatePicker(
-                "언제부터", selection: $date, in: subscription.startDay.date...,
-                displayedComponents: .date)
-            Button("추가") {
-                guard let price else { return }
-                let saved = model.perform {
-                    try $0.setPrice(subscription.id, price, from: CalendarDay(date))
+            Group {
+                TextField("새 금액 (\(currency.rawValue))", text: $amount).amountKeyboard()
+                DatePicker(
+                    "언제부터", selection: $date, in: subscription.startDay.date...,
+                    displayedComponents: .date)
+                Button("추가") {
+                    guard let price else { return }
+                    let saved = model.perform {
+                        try $0.setPrice(subscription.id, price, from: CalendarDay(date))
+                    }
+                    if saved != nil { isPresented = false }
                 }
-                if saved != nil { isPresented = false }
+                .keyboardShortcut(.defaultAction)
+                .disabled(price == nil || price.map { $0.minorUnits < 0 } == true)
             }
-            .keyboardShortcut(.defaultAction)
-            .disabled(price == nil || price.map { $0.minorUnits < 0 } == true)
+            .settingsRows()
         }
     }
 }
