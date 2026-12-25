@@ -19,7 +19,7 @@ struct OnboardingView: View {
             action: "계속"),
         Page(
             symbol: "bell.badge", title: "결제 알림",
-            text: "결제일 하루 전 오전 9시에 알려 줘요. 시각은 설정에서 바꿀 수 있어요.",
+            text: "결제일 하루 전 오전 9시에 알려 줘요.\n시각은 설정에서 바꿀 수 있어요.",
             action: "알림 켜기"),
         Page(
             symbol: "lock", title: "이 Mac에만 저장",
