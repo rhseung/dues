@@ -68,6 +68,19 @@ extension Subscription.Phase {
     }
 }
 
+extension SubscriptionKind {
+    var label: String {
+        switch self {
+        case .thisMonth: "이번 달"
+        case .trial: "무료 체험"
+        case .yearly: "연간 결제"
+        case .foreign: "해외 결제"
+        case .shared: "같이 내는 구독"
+        case .stopped: "해지와 보관"
+        }
+    }
+}
+
 extension ReminderTime {
     var label: String {
         let day = daysBefore == 0 ? "당일" : "\(daysBefore)일 전"

@@ -12,6 +12,7 @@ struct SubscriptionTable: View {
     var body: some View {
         let rows = rows
         VStack(spacing: 0) {
+            if !model.visibleSubscriptions.isEmpty { kinds }
             if rows.isEmpty {
                 empty
             } else {
@@ -31,6 +32,30 @@ struct SubscriptionTable: View {
             Button("취소", role: .cancel) {}
         } message: {
             Text("지출 기록도 함께 사라지고 되돌릴 수 없어요.")
+        }
+    }
+
+    private var kinds: some View {
+        HStack(spacing: 4) {
+            chip("전체", nil)
+            ForEach(SubscriptionKind.allCases, id: \.self) { chip($0.label, $0) }
+            Spacer()
+        }
+        .padding(.top, 8)
+    }
+
+    private func chip(_ title: String, _ kind: SubscriptionKind?) -> some View {
+        FilterChip(title: title, isSelected: model.navigation.kind == kind) {
+            model.navigation.kind = kind
+        }
+    }
+
+    /// 고른 목록과 종류에 드는 구독. 검색어는 여기서 거르지 않는다.
+    private var subscriptions: [Subscription] {
+        guard let kind = model.navigation.kind else { return model.visibleSubscriptions }
+        let base = model.library.preferences.baseCurrency
+        return model.visibleSubscriptions.filter {
+            kind.includes($0, on: model.today, base: base)
         }
     }
 
@@ -82,7 +107,7 @@ struct SubscriptionTable: View {
                     }
                 }
             }
-            .scrollIndicators(.never)
+            .fadingScroll()
             .clipShape(.rect(cornerRadius: DayCell.radius))
             .focusable()
             .focusEffectDisabled()
@@ -104,16 +129,19 @@ struct SubscriptionTable: View {
         let next = current.map { $0 + step } ?? (step > 0 ? 0 : rows.count - 1)
         guard rows.indices.contains(next) else { return .handled }
         selection = rows[next].id
-        proxy.scrollTo(rows[next].id)
+        // 고른 줄이 흐린 가장자리에 걸리지 않게 그 다음 줄까지 보이게 한다.
+        proxy.scrollTo(rows[min(max(next + step, 0), rows.count - 1)].id)
         return .handled
     }
 
     private var empty: some View {
         let query = model.navigation.query
+        let kind = model.navigation.kind
+        let nothing = kind.map { "\($0.label)에 해당하는 구독이 없어요" } ?? "구독이 없어요"
         return VStack(spacing: 12) {
-            Text(query.isEmpty ? "구독이 없어요" : "\"\(query)\" 검색 결과가 없어요")
+            Text(query.isEmpty ? nothing : "\"\(query)\" 검색 결과가 없어요")
                 .font(.system(size: 15, weight: .semibold))
-            if query.isEmpty {
+            if query.isEmpty, kind == nil {
                 Button("구독 추가", systemImage: "plus") {
                     model.navigation.sheet = .presets(startDay: nil)
                 }
@@ -125,14 +153,18 @@ struct SubscriptionTable: View {
     }
 
     private var footer: some View {
-        let subscriptions = model.visibleSubscriptions
+        let subscriptions = subscriptions
         let active = subscriptions.filter { $0.phase(on: model.today) == .active }.count
-        let monthly = model.calculator.monthlyEquivalent(on: model.today)
+        let monthly = model.calculator(for: subscriptions).monthlyEquivalent(on: model.today)
         return HStack {
-            Text("구독 \(subscriptions.count)개 · 활성 \(active)개")
+            HStack(spacing: 10) {
+                Text("구독 \(subscriptions.count)개")
+                Text("활성 \(active)개")
+            }
             Spacer()
             if !monthly.missingRates.isEmpty { MissingRatesLabel(total: monthly) }
-            Text("월 환산 \(Text(model.text(monthly.money)).bold().foregroundStyle(.primary))")
+            let total = Text(model.text(monthly.money)).bold().fontDesign(.rounded)
+            Text("월 환산 \(total.foregroundStyle(.primary))")
         }
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
@@ -156,8 +188,8 @@ struct SubscriptionTable: View {
     private var rows: [Row] {
         let calculator = model.calculator
         let query = model.navigation.query
-        let rows = model.visibleSubscriptions.map { subscription in
-            let price = subscription.prices.price(on: model.today)
+        let rows = subscriptions.map { subscription in
+            let price = subscription.share(on: model.today)
             let category = model.library.category(subscription.categoryID)
             return Row(
                 subscription: subscription, price: price,
@@ -219,85 +251,6 @@ extension SubscriptionTable {
             case .category: a.category < b.category
             case .phase: a.phase.label < b.phase.label
             }
-        }
-    }
-}
-
-extension View {
-    @ViewBuilder
-    fileprivate func column(_ column: SubscriptionTable.Column) -> some View {
-        if let width = column.width {
-            frame(width: width, alignment: column.alignment)
-        } else {
-            frame(maxWidth: .infinity, alignment: column.alignment)
-        }
-    }
-}
-
-private struct SubscriptionRow: View {
-    static let height: CGFloat = 44
-
-    @Environment(AppModel.self) private var model
-    let row: SubscriptionTable.Row
-    let isSelected: Bool
-    let open: () -> Void
-    @State private var isHovered = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: DayCell.radius)
-        Button(action: open) {
-            HStack(spacing: SubscriptionTable.Column.spacing) {
-                HStack(spacing: 10) {
-                    ServiceIconView(icon: row.subscription.icon, name: row.name, size: 26)
-                    Text(row.name).fontWeight(.semibold).lineLimit(1)
-                }
-                .column(.name)
-                Text(model.text(row.price)).fontWeight(.medium).monospacedDigit().column(.amount)
-                Text(row.cycle).foregroundStyle(.secondary).column(.cycle)
-                Text(row.next?.longText ?? "없음")
-                    .foregroundStyle(row.next == nil ? .secondary : .primary)
-                    .column(.next)
-                HStack(spacing: 6) {
-                    Circle().fill(Color(hex: row.categoryColor)).frame(width: 7, height: 7)
-                    Text(row.category).foregroundStyle(.secondary).lineLimit(1)
-                }
-                .column(.category)
-                PhaseBadge(phase: row.phase).column(.phase)
-            }
-            .font(.system(size: 13))
-            .opacity(row.phase == .active || row.phase == .trial ? 1 : 0.6)
-            .padding(.horizontal, 14)
-            .frame(height: Self.height)
-            .background(Color.cell, in: shape)
-            .overlay { if isHovered { shape.fill(.primary.opacity(0.06)) } }
-            .overlay {
-                if isSelected { shape.strokeBorder(.primary.opacity(0.6), lineWidth: 2) }
-            }
-            .contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-struct PhaseBadge: View {
-    let phase: Subscription.Phase
-
-    var body: some View {
-        Text(phase.label)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(foreground)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(foreground.opacity(0.15), in: .rect(cornerRadius: 7))
-    }
-
-    private var foreground: Color {
-        switch phase {
-        case .active: Color(light: "2F7A2B", dark: "7FCF83")
-        case .trial: Color(light: "5B4BD6", dark: "B3A8FF")
-        case .ended, .canceled, .archived: .secondary
         }
     }
 }

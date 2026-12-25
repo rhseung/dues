@@ -196,5 +196,10 @@ extension DuesTool {
         "reminder": ["type": "string", "description": "default, off, 또는 며칠 전인지 숫자"],
         "notes": ["type": "string", "description": "none이면 지운다"],
         "cancel_url": ["type": "string", "description": "해지 페이지 주소. none이면 지운다"],
+        "people": [
+            "type": "integer", "minimum": 1, "maximum": 20,
+            "description":
+                "나를 포함해 나눠 내는 사람 수. amount는 나누기 전 금액이고, 결제 내역과 합계는 내 몫으로 계산한다",
+        ],
     ]
 }

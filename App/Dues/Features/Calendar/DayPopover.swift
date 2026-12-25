@@ -15,14 +15,15 @@ struct DayPopover: View {
                 Text(day.longText).font(.system(size: 12)).foregroundStyle(.secondary)
             }
             if charges.count > 4 {
-                ScrollView { rows }.frame(height: 262)
+                ScrollView { rows }.fadingScroll().frame(height: 262)
             } else {
                 rows
             }
             if !charges.isEmpty {
                 GroupPanel {
                     PanelRow(label: "합계") {
-                        Text(model.text(model.calculator.total(of: charges).money)).bold()
+                        Text(model.text(model.calculator.total(of: charges).money))
+                            .bold().fontDesign(.rounded)
                     }
                 }
             }
@@ -64,9 +65,12 @@ struct DayPopover: View {
                 ServiceIconView(icon: subscription.icon, name: subscription.name)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(subscription.name).fontWeight(.semibold).lineLimit(1)
-                    Text("\(subscription.cycle.label) · \(model.text(charge.price))")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Text(subscription.cycle.label)
+                        Text(priceText(charge))
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
@@ -76,6 +80,11 @@ struct DayPopover: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+
+    private func priceText(_ charge: Charge) -> String {
+        let converted = model.convertedText(charge.price).map { " (\($0))" } ?? ""
+        return "\(model.text(charge.price))\(converted)"
     }
 
     private func open(_ next: Sheet) {

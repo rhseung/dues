@@ -42,7 +42,7 @@ struct ImportReviewView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 14)
             }
-            Divider()
+            .fadingScroll()
             footer
         }
         .frame(width: 440, height: 520)
@@ -99,7 +99,11 @@ struct ImportReviewView: View {
             ServiceIconView(icon: draft.icon, name: draft.name, size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(draft.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text(detail(candidate)).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    if !candidate.isExisting { Text(candidate.draft.cycle.label) }
+                    if let note = note(candidate) { Text(note) }
+                }
+                .font(.system(size: 11.5)).foregroundStyle(.secondary)
             }
             Spacer()
             if candidate.needsPrice, !candidate.isExisting {
@@ -115,12 +119,11 @@ struct ImportReviewView: View {
         .opacity(candidate.isExisting ? 0.5 : 1)
     }
 
-    private func detail(_ candidate: ImportCandidate) -> String {
+    private func note(_ candidate: ImportCandidate) -> String? {
         if candidate.isExisting { return "이미 추가됨" }
-        let cycle = candidate.draft.cycle.label
-        if candidate.assumesToday { return "\(cycle), 결제일이 없어 오늘로 넣어요" }
+        if candidate.assumesToday { return "결제일이 없어 오늘로 넣어요" }
         let next = candidate.draft.makeSubscription(id: candidate.id).nextCharge(from: model.today)
-        return next.map { "\(cycle), 다음 결제 \($0.day.shortText)" } ?? cycle
+        return next.map { "다음 결제 \($0.day.shortText)" }
     }
 
     private func price(_ candidate: ImportCandidate) -> Binding<String> {

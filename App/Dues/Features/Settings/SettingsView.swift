@@ -32,12 +32,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(Tab.allCases, selection: $tab) { Label($0.rawValue, systemImage: $0.symbol) }
+                .scrollIndicators(.never)
                 .frame(minWidth: 214)
                 .navigationSplitViewColumnWidth(min: 214, ideal: 214, max: 214)
                 .toolbar(removing: .sidebarToggle)
         } detail: {
             page
                 .formStyle(.grouped)
+                // 위쪽은 도구 막대가 이미 흐리게 한다.
+                .fadingScroll(.bottom)
                 .navigationTitle((tab ?? .general).rawValue)
         }
         .frame(width: 760, height: 540)

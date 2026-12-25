@@ -17,6 +17,8 @@ public struct Subscription: Identifiable, Hashable, Sendable {
     public var reminder: Reminder
     public var notes: String
     public var cancelURL: URL?
+    /// 나를 포함해 요금을 나눠 내는 사람 수. 가격은 나누기 전 금액이다.
+    public var people: Int
 
     /// 해지와 보관은 그날까지의 결제만 남긴다.
     public enum Status: Hashable, Sendable {
@@ -30,7 +32,7 @@ public struct Subscription: Identifiable, Hashable, Sendable {
         trialEndDay: CalendarDay? = nil, endDay: CalendarDay? = nil, status: Status = .active,
         listID: UUID? = nil, categoryID: UUID? = nil, paymentMethodID: UUID? = nil,
         icon: ServiceIcon = .init(symbol: nil, colorHex: nil), reminder: Reminder = .standard,
-        notes: String = "", cancelURL: URL? = nil
+        notes: String = "", cancelURL: URL? = nil, people: Int = 1
     ) {
         self.id = id
         self.name = name
@@ -47,6 +49,7 @@ public struct Subscription: Identifiable, Hashable, Sendable {
         self.reminder = reminder
         self.notes = notes
         self.cancelURL = cancelURL
+        self.people = people
     }
 
     public enum Phase: String, CaseIterable, Sendable, Codable {
@@ -74,9 +77,12 @@ public struct ServiceIcon: Hashable, Sendable {
     /// SF Symbol 이름이나 이모지, 글자 하나. 없으면 이름의 첫 글자를 쓴다.
     public var symbol: String?
     public var colorHex: String?
+    /// 직접 고른 그림. 있으면 기호와 로고 대신 쓴다.
+    public var image: Data?
 
-    public init(symbol: String?, colorHex: String?) {
+    public init(symbol: String?, colorHex: String?, image: Data? = nil) {
         self.symbol = symbol
         self.colorHex = colorHex
+        self.image = image
     }
 }

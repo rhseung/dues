@@ -6,6 +6,7 @@ public enum SheetExport {
         let header = [
             "이름", "금액", "통화", "주기", "시작일", "체험 종료일", "종료일", "상태", "상태 변경일", "카테고리",
             "목록", "결제 수단", "알림", "해지 페이지", "메모",
+            "인원",
         ]
         let rows = library.subscriptions.map { subscription -> [String] in
             let price = subscription.prices.price(on: today)
@@ -29,6 +30,7 @@ public enum SheetExport {
                 library.list(subscription.listID)?.name ?? "",
                 library.paymentMethod(subscription.paymentMethodID)?.name ?? "", reminder,
                 subscription.cancelURL?.absoluteString ?? "", subscription.notes,
+                String(subscription.people),
             ]
         }
         // Excel은 BOM이 없으면 한글을 깨뜨린다.
