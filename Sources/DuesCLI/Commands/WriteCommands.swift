@@ -12,11 +12,13 @@ struct DetailOptions: ParsableArguments {
     @Option(help: "default, off, 또는 며칠 전에 알릴지.") var reminder: String?
     @Option(help: "메모. 지우려면 none.") var notes: String?
     @Option(help: "해지 페이지 주소. 지우려면 none.") var cancelUrl: String?
+    @Option(help: "함께 내는 인원. 1부터 20. 금액은 나누기 전 금액으로 적습니다.") var people: Int?
 
     var fields: SubscriptionFields {
         SubscriptionFields(
             every: every, trialEnd: trialEnd, end: end, list: list, category: category,
-            paymentMethod: paymentMethod, reminder: reminder, notes: notes, cancelUrl: cancelUrl)
+            paymentMethod: paymentMethod, reminder: reminder, notes: notes, cancelUrl: cancelUrl,
+            people: people)
     }
 }
 

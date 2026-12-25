@@ -4,7 +4,7 @@ import Foundation
 public enum SheetImport {
     private enum Column: CaseIterable {
         case name, amount, currency, cycle, start, trialEnd, end, next, status, statusDay
-        case category, list, paymentMethod, reminder, cancelURL, notes
+        case category, list, paymentMethod, reminder, cancelURL, notes, people
 
         var titles: [String] {
             switch self {
@@ -28,6 +28,7 @@ public enum SheetImport {
             case .reminder: ["알림"]
             case .cancelURL: ["해지페이지", "cancelurl"]
             case .notes: ["메모", "비고", "notes", "note", "memo"]
+            case .people: ["인원", "인원수", "people"]
             }
         }
     }
@@ -117,6 +118,12 @@ public enum SheetImport {
         draft.notes = values[.notes] ?? ""
         draft.cancelURL = values[.cancelURL].flatMap(URL.init(string:))
         draft.reminder = values[.reminder].flatMap(reminder) ?? .standard
+        if let text = values[.people] {
+            guard let people = Int(text), SubscriptionDraft.allowedPeople.contains(people) else {
+                throw RowError(reason: "\(name): 인원을 읽을 수 없어요 (\(text))")
+            }
+            draft.people = people
+        }
         guard draft.problems.isEmpty else { throw RowError(reason: "\(name): 날짜 순서가 맞지 않아요") }
 
         var candidate = ImportCandidate(draft: draft)

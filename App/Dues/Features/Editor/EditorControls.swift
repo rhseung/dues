@@ -1,4 +1,3 @@
-import AppKit
 import DuesData
 import SwiftUI
 
@@ -153,21 +152,5 @@ struct OptionalDayRows: View {
                 }
             }
         }
-    }
-}
-
-struct IconEditor: View {
-    @Binding var icon: ServiceIcon
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TextField(
-                "글자나 이모지 (비우면 로고)",
-                text: Binding(
-                    get: { icon.symbol ?? "" },
-                    set: { icon.symbol = $0.isEmpty ? nil : String($0.prefix(2)) }))
-            ColorPalette(hex: Binding(get: { icon.tint }, set: { icon.colorHex = $0 }))
-        }
-        .padding(14)
     }
 }

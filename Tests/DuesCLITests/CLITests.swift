@@ -91,6 +91,22 @@ import Testing
         #expect(!(try sandbox.run("show", netflix, "--json").stdout.contains("엔터테인먼트")))
     }
 
+    @Test func sharedPlansReportMyPart() throws {
+        let sandbox = try Sandbox()
+        let id = try sandbox.add(
+            "YouTube", "20000", "--start", "2026-01-26", "--people", "4")
+        let shown = try sandbox.run("show", id, "--json").json()
+        let subscription = try #require(shown["subscription"] as? [String: Any])
+        #expect(subscription["amount"] as? String == "20000")
+        #expect(subscription["my_amount"] as? String == "5000")
+        #expect(subscription["people"] as? Int == 4)
+        let upcoming = try sandbox.run("upcoming", "--days", "7", "--json").json()
+        #expect((upcoming["total"] as? [String: Any])?["amount"] as? String == "5000")
+        #expect(try sandbox.run("update", id, "--people", "21").status == 64)
+        #expect(try sandbox.run("update", id, "--people", "1").status == 0)
+        #expect(!(try sandbox.run("show", id, "--json").stdout.contains("my_amount")))
+    }
+
     @Test func processesWritingAtOnceLoseNothing() throws {
         let sandbox = try Sandbox()
         let processes = (0..<16).map { index in

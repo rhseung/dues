@@ -69,6 +69,7 @@ extension SubscriptionDraft.Problem {
         case .trialEndsBeforeStart: "체험 종료일이 시작일보다 빠릅니다."
         case .endsBeforeStart: "종료일이 시작일보다 빠릅니다."
         case .badReminder: "알림은 0일 전부터 30일 전까지 정할 수 있습니다."
+        case .badPeople: "인원은 1명부터 20명까지 정할 수 있습니다."
         }
     }
 }

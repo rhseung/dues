@@ -100,6 +100,9 @@ import Testing
     @Test func backupRestoresEverything() throws {
         let store = try makeStore()
         let ids = try store.add(try sampleCandidates()).map(\.id)
+        var photo = SubscriptionDraft(try store.library().subscriptions[1], on: today)
+        photo.icon.image = Data([1, 2, 3])
+        try store.update(ids[1], with: photo, today: today)
         try store.setPrice(
             ids[0], Money(minorUnits: 19_000, currency: .krw), from: try day("2027-02-01"))
         var preferences = Preferences()
@@ -159,6 +162,7 @@ import Testing
                 cycle: .monthly, startDay: try day("2026-01-09")))
         netflix.categoryName = "엔터테인먼트"
         netflix.draft.reminder = .daysBefore(3)
+        netflix.draft.people = 4
         netflix.draft.notes = "쉼표, \"따옴표\"\n줄바꿈"
         var magazine = ImportCandidate(
             draft: SubscriptionDraft(

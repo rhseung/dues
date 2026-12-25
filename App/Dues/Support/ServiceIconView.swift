@@ -9,9 +9,12 @@ struct ServiceIconView: View {
 
     var body: some View {
         let color = NSColor(hex: icon.tint)
-        let preset = icon.symbol == nil ? ServicePreset.matching(name) : nil
+        let preset = icon.symbol == nil && icon.image == nil ? ServicePreset.matching(name) : nil
         ZStack {
-            if let preset, let logo = LogoLibrary.shared.logo(for: preset) {
+            if let image = icon.image.flatMap(NSImage.init(data:)) {
+                Circle().fill(.white)
+                Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+            } else if let preset, let logo = LogoLibrary.shared.logo(for: preset) {
                 if logo.image.isTemplate {
                     Circle().fill(Color(nsColor: color).gradient)
                     placed(logo).foregroundStyle(

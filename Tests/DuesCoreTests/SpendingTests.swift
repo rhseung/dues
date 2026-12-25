@@ -72,4 +72,16 @@ import Testing
         #expect(
             calculator([active, trial, canceled]).monthlyEquivalent(on: today).money == won(34_000))
     }
+
+    @Test func sharedSubscriptionsCountOnlyMyPart() throws {
+        let today = try day("2026-12-25")
+        var family = try makeSubscription(start: "2026-11-09")
+        family.people = 3
+        let calculator = calculator([family])
+        let charges = calculator.charges(in: try month("2026-12").days)
+        #expect(charges.map(\.price) == [won(5_667)])
+        #expect(calculator.spent(on: family, through: today).money == won(11_334))
+        #expect(calculator.monthlyEquivalent(on: today).money == won(5_667))
+        #expect(family.prices.price(on: today) == won(17_000))
+    }
 }
