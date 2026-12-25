@@ -60,7 +60,7 @@ struct OnboardingView: View {
     private var text: String {
         switch step {
         case .welcome: "구독 결제일과 금액을 달력에서 확인하세요."
-        case .reminders: "결제일 하루 전 오전 9시에 알려 줘요. 시각은 설정에서 바꿀 수 있어요."
+        case .reminders: "결제일 하루 전 오전 9시에 알려 줘요.\n시각은 설정에서 바꿀 수 있어요."
         case .sync:
             hasCloud
                 ? "iPhone, iPad, Mac에 같은 구독 목록이 보여요."
