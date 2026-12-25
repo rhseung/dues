@@ -6,13 +6,19 @@ struct StatsView: View {
     @State private var year: Int?
 
     var body: some View {
+        GeometryReader { proxy in
+            content(chartHeight: 290 + max(0, proxy.size.height - MainWindow.baseHeight))
+        }
+    }
+
+    private func content(chartHeight: CGFloat) -> some View {
         let selected = year ?? model.today.year
         let calculator = model.calculator
         let spending = calculator.year(selected)
         let growth = spending.growthPercent(over: calculator.year(selected - 1))
-        ZStack(alignment: .top) {
+        return ZStack(alignment: .top) {
             // 메뉴와 카드 사이가 아니라 창 가운데에 맞춰야 차트가 가장 크게 들어간다.
-            chart(spending).frame(height: 290).padding(.top, 38)
+            chart(spending, chartHeight).frame(height: chartHeight).padding(.top, 38)
             controls(spending)
             VStack(spacing: 6) {
                 Spacer()
@@ -33,10 +39,10 @@ struct StatsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    @ViewBuilder private func chart(_ spending: YearlySpending) -> some View {
+    @ViewBuilder private func chart(_ spending: YearlySpending, _ height: CGFloat) -> some View {
         switch model.navigation.chart {
-        case .year: YearRadar(spending: spending)
-        case .category: CategoryDonut(spending: spending)
+        case .year: YearRadar(spending: spending, height: height)
+        case .category: CategoryDonut(spending: spending, diameter: height - 80)
         }
     }
 
@@ -81,7 +87,8 @@ struct StatsView: View {
             Text(label).font(.system(size: 11.5)).foregroundStyle(.secondary)
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
-                Text(model.compactText(money)).font(.system(size: 14, weight: .bold))
+                Text(model.compactText(money))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .help(model.text(money))
                 if let growth {
                     Text(growth > 0 ? "↑ \(growth)%" : growth < 0 ? "↓ \(-growth)%" : "변화 없음")

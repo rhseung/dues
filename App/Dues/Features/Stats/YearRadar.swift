@@ -4,10 +4,11 @@ import SwiftUI
 struct YearRadar: View {
     @Environment(AppModel.self) private var model
     let spending: YearlySpending
+    let height: CGFloat
     @State private var hovered: Int?
 
-    private let radius: CGFloat = 112
-    private let size = CGSize(width: 440, height: 290)
+    private var radius: CGFloat { height / 2 - 33 }
+    private var size: CGSize { CGSize(width: 440, height: height) }
 
     var body: some View {
         ZStack {
@@ -101,14 +102,14 @@ struct YearRadar: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text("\(index + 1)월").font(.system(size: 12, weight: .bold))
             Text(model.compactText(month.total.money))
-                .font(.system(size: 15)).foregroundStyle(.secondary)
+                .font(.system(size: 15, design: .rounded)).foregroundStyle(.secondary)
             if let largest = month.largest,
                 let subscription = model.library.subscription(largest.subscriptionID)
             {
                 HStack(spacing: 6) {
                     ServiceIconView(icon: subscription.icon, name: subscription.name, size: 16)
                     Text(subscription.name).bold().lineLimit(1)
-                    Text("· \(model.compactText(largest.price))").foregroundStyle(.secondary)
+                    Text(model.compactText(largest.price)).foregroundStyle(.secondary)
                 }
                 .font(.system(size: 11))
                 .padding(.top, 5)

@@ -31,8 +31,11 @@ struct PriceHistoryView: View {
                 ServiceIconView(icon: subscription.icon, name: subscription.name, size: 34)
                 VStack(alignment: .leading) {
                     Text("가격 기록").font(.system(size: 16, weight: .bold))
-                    Text("\(subscription.name) · \(subscription.cycle.label)")
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Text(subscription.name).lineLimit(1)
+                        Text(subscription.cycle.label)
+                    }
+                    .font(.system(size: 12)).foregroundStyle(.secondary)
                 }
                 Spacer()
             }
@@ -71,7 +74,7 @@ struct PriceHistoryView: View {
         let current = subscription.prices.price(on: model.today)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(model.text(current)).font(.system(size: 22, weight: .bold))
+                Text(model.text(current)).font(.system(size: 22, weight: .bold, design: .rounded))
                 Spacer()
                 if let percent = growth(from: subscription.prices.initial, to: current) {
                     Text("처음보다").foregroundStyle(.secondary)

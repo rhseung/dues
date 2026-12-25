@@ -19,7 +19,7 @@ struct MonthHeader: View {
             }
             .foregroundStyle(.secondary)
             Text(model.text(total.money))
-                .font(.system(size: 35, weight: .bold))
+                .font(.system(size: 35, weight: .bold, design: .rounded))
                 .contentTransition(.numericText())
                 .animation(.snappy, value: total)
                 .accessibilityLabel("\(month.title) 합계 \(model.text(total.money))")
@@ -42,7 +42,6 @@ struct MonthHeader: View {
             HStack(spacing: 8) {
                 Circle().fill(Color(hex: subscription.icon.tint)).frame(width: 7, height: 7)
                 Text(subscription.name).lineLimit(1)
-                Text("·").foregroundStyle(.secondary)
                 Text(model.text(largest.price))
             }
             .font(.system(size: 13, weight: .semibold))
