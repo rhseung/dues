@@ -142,16 +142,47 @@ enum SchemaV2: VersionedSchema {
     }
 }
 
+enum SchemaV3: VersionedSchema {
+    static let versionIdentifier = Schema.Version(3, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [
+            SchemaV2.SubscriptionRecord.self, SchemaV1.PriceChangeRecord.self,
+            SchemaV1.ListRecord.self, SchemaV1.CategoryRecord.self, PaymentMethodRecord.self,
+            SchemaV1.PreferenceRecord.self,
+        ]
+    }
+
+    @Model final class PaymentMethodRecord {
+        var id = UUID()
+        var name = ""
+        var last4: String?
+        /// `nil`이면 순서에 따라 정한 색과 무늬를 쓴다.
+        var colorHex: String?
+        var pattern: String?
+        var order = 0
+        var isRemoved = false
+        var updatedAt = Date.distantPast
+
+        init(id: UUID) { self.id = id }
+    }
+}
+
 typealias SubscriptionRecord = SchemaV2.SubscriptionRecord
 typealias PriceChangeRecord = SchemaV1.PriceChangeRecord
 typealias ListRecord = SchemaV1.ListRecord
 typealias CategoryRecord = SchemaV1.CategoryRecord
-typealias PaymentMethodRecord = SchemaV1.PaymentMethodRecord
+typealias PaymentMethodRecord = SchemaV3.PaymentMethodRecord
 typealias PreferenceRecord = SchemaV1.PreferenceRecord
 
 enum MigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+    static var schemas: [any VersionedSchema.Type] {
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self]
+    }
     static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)]
+        [
+            .lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
+            .lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self),
+        ]
     }
 }
