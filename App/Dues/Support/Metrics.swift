@@ -34,7 +34,6 @@ enum Metrics {
     /// 한 줄에 다 들어가지 않는 입력 칸을 다음 줄로 나눌지.
     static let splitsWideRows = false
     static let menuInset: CGFloat = 0
-    static let paymentCard: CGFloat = 252
     static let radarInset: CGFloat = 33
 }
 
