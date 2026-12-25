@@ -43,8 +43,11 @@ struct ReminderSections: View {
                 }
                 .disabled(!settings.reminders.isEnabled)
                 LabeledContent("테스트 알림") {
-                    if let testResult { Text(testResult) }
-                    Button("보내기", action: sendTest).disabled(status != .authorized)
+                    // 묶지 않으면 iOS에서 위아래로 쌓인다.
+                    HStack(spacing: 8) {
+                        if let testResult { Text(testResult) }
+                        Button("보내기", action: sendTest).disabled(status != .authorized)
+                    }
                 }
             } footer: {
                 Text("집중 모드가 켜져 있으면 알림이 나타나지 않을 수 있어요.")
