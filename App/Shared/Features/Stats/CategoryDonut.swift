@@ -46,6 +46,12 @@ struct CategoryDonut: View {
         }
         .chartAngleSelection(value: $angle)
         .onChange(of: angle) { select(at: angle) }
+        // 내비게이션 페이지 안에서는 위의 선택이 짧은 탭에 반응하지 않는다.
+        .simultaneousGesture(
+            SpatialTapGesture().onEnded { tap in
+                if let angle = value(at: tap.location) { select(at: angle) }
+            }
+        )
         .chartLegend(.hidden)
         .chartBackground { _ in
             if let selected {
@@ -65,6 +71,16 @@ struct CategoryDonut: View {
     private var selection: CategorySpending? {
         let categories = spending.categories
         return categories.indices.contains(selected) ? categories[selected] : categories.first
+    }
+
+    /// 가운데 글자를 누르면 `nil`.
+    private func value(at point: CGPoint) -> Double? {
+        let x = point.x - diameter / 2
+        let y = point.y - diameter / 2
+        guard hypot(x, y) > diameter / 4 else { return nil }
+        let turn = atan2(x, -y) / (2 * .pi)
+        let total = spending.categories.reduce(0) { $0 + Double($1.total.money.minorUnits) }
+        return (turn < 0 ? turn + 1 : turn) * total
     }
 
     private func select(at angle: Double?) {
