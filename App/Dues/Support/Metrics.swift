@@ -60,7 +60,6 @@ extension Font {
     static let capsule = Font.system(size: 12, weight: .semibold)
     static let monthTitle = Font.system(size: 16, weight: .medium)
     static let monthTotal = Font.system(size: 35, weight: .bold, design: .rounded)
-    static let monthPill = Font.system(size: 13, weight: .semibold)
     static let detailTitle = Font.system(size: 24, weight: .heavy)
     static let chartLabel = Font.system(size: 10.5)
     static let chartTitle = Font.system(size: 17, weight: .bold)
