@@ -58,6 +58,19 @@ private struct IconEditorSheet: ViewModifier {
     }
 }
 
+/// `.fitted`는 시트를 연 뒤 내용이 바뀌면 줄기만 하고 커지지 않아, 작은 시트에서 넘어간 화면이 잘린다.
+private struct SheetSizing: PresentationSizing {
+    let width: CGFloat
+    let height: CGFloat?
+
+    func proposedSize(
+        for root: PresentationSizingRoot, context: PresentationSizingContext
+    ) -> ProposedViewSize {
+        let fitting = root.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return ProposedViewSize(width: width, height: height ?? fitting.height)
+    }
+}
+
 struct SheetContent: View {
     @Environment(AppModel.self) private var model
     @Environment(\.isWide) private var isWide
@@ -78,7 +91,7 @@ struct SheetContent: View {
                     minWidth: 0, idealWidth: size.width, maxWidth: .infinity,
                     minHeight: 0, idealHeight: size.height, maxHeight: .infinity
                 )
-                .presentationSizing(.fitted)
+                .presentationSizing(SheetSizing(width: size.width, height: size.height))
         } else {
             sized
                 .presentationDetents(detents)
