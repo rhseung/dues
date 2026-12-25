@@ -8,7 +8,7 @@ struct PriceHistoryView: View {
     @State private var isAdding = false
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Spacing.between) {
             HStack(spacing: 10) {
                 ServiceIconView(icon: subscription.icon, name: subscription.name, size: 34)
                 VStack(alignment: .leading) {
@@ -36,7 +36,7 @@ struct PriceHistoryView: View {
                 }
                 .popover(isPresented: $isAdding) {
                     PriceChangeForm(subscription: subscription, isPresented: $isAdding)
-                        .padding(16)
+                        .padding(Spacing.edge)
                         .frame(width: 260)
                 }
                 Button {
@@ -50,7 +50,7 @@ struct PriceHistoryView: View {
             .controlSize(.large)
         }
         .font(.system(size: 13))
-        .padding(16)
+        .padding(Spacing.edge)
         .frame(width: 400, height: 470)
     }
 
@@ -66,6 +66,6 @@ struct PriceHistoryView: View {
                 .help("이 변경 지우기")
             }
         }
-        .frame(height: 46)
+        .tallPanelRow()
     }
 }

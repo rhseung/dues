@@ -26,7 +26,9 @@ struct AboutSettings: View {
 
     @ViewBuilder private func link(_ label: String, _ address: String) -> some View {
         if let url = URL(string: address) {
-            LabeledContent(label) { Link("GitHub에서 열기", destination: url) }
+            LabeledContent(label) {
+                Link("GitHub에서 열기", destination: url).foregroundStyle(.link)
+            }
         }
     }
 }

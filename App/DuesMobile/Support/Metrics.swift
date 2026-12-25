@@ -16,12 +16,11 @@ enum Metrics {
     static let capsulePadding: CGFloat = 14
     static let monthStep: CGFloat = 44
     static let monthPillHeight: CGFloat = 32
-    static let chargeRow: CGFloat = 62
+    static let tallRow: CGFloat = 62
     static let chargeIcon: CGFloat = 36
     static let detailIcon: CGFloat = 76
     static let editorIcon: CGFloat = 60
     static let customRow: CGFloat = 54
-    static let importButton: CGFloat = 62
     static let presetTile: CGFloat = 98
     static let presetIcon: CGFloat = 42
     static let tileSpacing: CGFloat = 9

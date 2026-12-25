@@ -174,7 +174,7 @@ struct SubscriptionEditor: View {
         TextField("메모", text: $draft.notes, axis: .vertical)
             .textFieldStyle(.plain)
             .lineLimit(2...5)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Spacing.card)
             .padding(.vertical, 12)
             .panelBackground()
     }

@@ -78,7 +78,7 @@ struct PriceChart: View {
             .frame(height: 86)
             .accessibilityLabel("가격 변화 그래프")
         }
-        .padding(14)
+        .padding(Spacing.card)
         .background(Color.group, in: .rect(cornerRadius: Metrics.panelRadius))
     }
 

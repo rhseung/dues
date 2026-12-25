@@ -13,7 +13,7 @@ struct PresetList: View {
     var body: some View {
         let results =
             query.isEmpty ? ServicePreset.inCategory(category) : ServicePreset.search(query)
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: Metrics.tileSpacing) {
             customRow
             if query.isEmpty { importRow }
             Text(query.isEmpty ? "서비스" : "검색 결과")
@@ -44,7 +44,7 @@ struct PresetList: View {
     }
 
     private var importRow: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: Metrics.tileSpacing) {
             Text("가져오기").font(.panelNote.weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: Metrics.tileSpacing) {
                 ForEach(ImportSource.allCases) { source in
@@ -63,9 +63,9 @@ struct PresetList: View {
                             }
                             .lineLimit(1)
                         }
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, Spacing.card)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: Metrics.importButton)
+                        .tallPanelRow()
                         .panelBackground()
                         .contentShape(.rect)
                     }
@@ -74,7 +74,7 @@ struct PresetList: View {
                 }
             }
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 
     private var categoryRow: some View {
@@ -87,7 +87,6 @@ struct PresetList: View {
         .scrollIndicators(.never)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .scrollClipDisabled()
-        .padding(.bottom, 2)
     }
 
     private func categoryChip(_ title: String, _ value: String?) -> some View {
@@ -109,13 +108,13 @@ struct PresetList: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Spacing.card)
             .frame(height: Metrics.customRow)
             .panelBackground()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 
     private func tile(
