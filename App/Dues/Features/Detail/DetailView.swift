@@ -20,7 +20,7 @@ struct DetailView: View {
                 }
                 .padding(.bottom, 12)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .fadingScroll()
             footer
         }
         .font(.system(size: 13))

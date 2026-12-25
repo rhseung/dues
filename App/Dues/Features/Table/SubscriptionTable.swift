@@ -107,7 +107,7 @@ struct SubscriptionTable: View {
                     }
                 }
             }
-            .scrollIndicators(.never)
+            .fadingScroll()
             .clipShape(.rect(cornerRadius: DayCell.radius))
             .focusable()
             .focusEffectDisabled()
@@ -129,7 +129,8 @@ struct SubscriptionTable: View {
         let next = current.map { $0 + step } ?? (step > 0 ? 0 : rows.count - 1)
         guard rows.indices.contains(next) else { return .handled }
         selection = rows[next].id
-        proxy.scrollTo(rows[next].id)
+        // 고른 줄이 흐린 가장자리에 걸리지 않게 그 다음 줄까지 보이게 한다.
+        proxy.scrollTo(rows[min(max(next + step, 0), rows.count - 1)].id)
         return .handled
     }
 

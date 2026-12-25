@@ -42,7 +42,7 @@ struct ImportReviewView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 14)
             }
-            Divider()
+            .fadingScroll()
             footer
         }
         .frame(width: 440, height: 520)

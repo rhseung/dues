@@ -15,7 +15,7 @@ struct DayPopover: View {
                 Text(day.longText).font(.system(size: 12)).foregroundStyle(.secondary)
             }
             if charges.count > 4 {
-                ScrollView { rows }.frame(height: 262)
+                ScrollView { rows }.fadingScroll().frame(height: 262)
             } else {
                 rows
             }
