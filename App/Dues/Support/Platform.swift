@@ -16,6 +16,8 @@ extension NSColor {
 }
 
 extension Color {
+    static let settingsPanel = Color.primary.opacity(0.035)
+
     init(platform color: NSColor) { self.init(nsColor: color) }
 
     init(light: String, dark: String) {
@@ -87,6 +89,9 @@ extension View {
     func compactMenu() -> some View { labelsHidden().pickerStyle(.menu).fixedSize() }
     func checkToggle() -> some View { toggleStyle(.checkbox) }
     func settingsRows() -> some View { self }
+    func pageActions(@ViewBuilder _ actions: () -> some View) -> some View {
+        toolbar { ToolbarItemGroup(placement: .primaryAction, content: actions) }
+    }
     func amountKeyboard() -> some View { self }
     func addressKeyboard() -> some View { self }
     func iconEditorSheet() -> some View { self }

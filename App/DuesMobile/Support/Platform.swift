@@ -17,6 +17,8 @@ extension UIColor {
 }
 
 extension Color {
+    static let settingsPanel = Color.group
+
     init(platform color: UIColor) { self.init(uiColor: color) }
 
     init(light: String, dark: String) {
@@ -99,6 +101,10 @@ extension View {
     /// 묶음 상자를 시트 바탕보다 밝게 칠한다. 시스템 색은 어두운 화면에서 바탕보다 어둡다.
     func settingsRows() -> some View { listRowBackground(Color.group) }
 
+    func pageActions(@ViewBuilder _ actions: () -> some View) -> some View {
+        modifier(PageActions(actions: actions()))
+    }
+
     func amountKeyboard() -> some View { keyboardType(.decimalPad) }
 
     func addressKeyboard() -> some View {
@@ -111,6 +117,25 @@ extension View {
             .padding(.horizontal, Metrics.capsulePadding)
             .frame(height: Metrics.capsuleHeight + 4)
             .background(Color.control, in: .capsule)
+    }
+}
+
+// iPad 설정은 내비게이션 막대가 없어서 화면 안에 버튼을 놓는다.
+private struct PageActions<Actions: View>: ViewModifier {
+    @Environment(\.isWide) private var isWide
+    let actions: Actions
+
+    func body(content: Content) -> some View {
+        if isWide {
+            content.overlay(alignment: .topTrailing) {
+                VStack(spacing: 8) { actions }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(CircleButtonStyle())
+                    .padding(.trailing, Spacing.edge)
+            }
+        } else {
+            content.toolbar { ToolbarItemGroup(placement: .topBarTrailing) { actions } }
+        }
     }
 }
 
