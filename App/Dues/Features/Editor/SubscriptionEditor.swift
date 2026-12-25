@@ -38,7 +38,7 @@ struct SubscriptionEditor: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
             }
-            Divider()
+            .fadingScroll()
             HStack {
                 Button("취소") { sheet = editing.map(Sheet.detail) }
                     .keyboardShortcut(.cancelAction)

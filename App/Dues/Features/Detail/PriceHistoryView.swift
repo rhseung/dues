@@ -42,7 +42,7 @@ struct PriceHistoryView: View {
                     ForEach(entries.reversed()) { row($0) }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .fadingScroll()
             HStack(spacing: 8) {
                 Button {
                     isAdding = true

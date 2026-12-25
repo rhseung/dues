@@ -31,7 +31,7 @@ struct PresetPicker: View {
                 }
                 .padding(14)
             }
-            Divider()
+            .fadingScroll()
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
