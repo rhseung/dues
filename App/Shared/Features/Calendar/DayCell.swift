@@ -21,17 +21,17 @@ struct DayCell: View {
                 if isHovered {
                     RoundedRectangle(cornerRadius: style.radius).fill(.primary.opacity(0.06))
                 }
+                // 로고가 커서 숫자와 겹치면 숫자가 아래에 깔려야 한다.
+                Text("\(day.day)")
+                    .font(.system(size: style.numberSize, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .padding(.trailing, style.numberInset + 3)
+                    .padding(.bottom, style.numberInset)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 GeometryReader { proxy in
                     icons(limit: proxy.size.width < 92 ? 2 : 3, in: proxy.size)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                Text("\(day.day)")
-                    .font(.system(size: style.numberSize, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.trailing, style.numberInset + 3)
-                    .padding(.bottom, style.numberInset)
             }
             .overlay {
                 if isToday {
@@ -55,7 +55,7 @@ struct DayCell: View {
                 }
                 if subscriptions.count > shown {
                     Text("+\(subscriptions.count - shown)")
-                        .font(.system(size: size * 0.4, weight: .bold))
+                        .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
                         .frame(width: size, height: size)
                         .background(Color.control, in: .circle)
                 }

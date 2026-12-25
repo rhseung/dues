@@ -44,7 +44,7 @@ struct MonthHeader: View {
             HStack(spacing: 8) {
                 Circle().fill(subscription.accent).frame(width: 7, height: 7)
                 Text(subscription.name).lineLimit(1)
-                Text(model.text(largest.price))
+                Text(model.text(largest.price)).fontDesign(.rounded)
             }
             .font(.monthPill)
             .padding(.horizontal, 14)

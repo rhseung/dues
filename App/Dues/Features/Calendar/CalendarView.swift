@@ -58,7 +58,7 @@ struct CalendarView: View {
 extension CalendarStyle {
     fileprivate static let window = CalendarStyle(
         spacing: 4, radius: 12, weekdaySize: 10.5, numberSize: 10.5, numberInset: 5
-    ) { cell, _ in
-        24 * min(max(1, min(cell.width / 76, cell.height / 42)), 4 / 3)
+    ) { cell, count in
+        fitted(max(26, min(cell.width, cell.height) * 0.55), count: count, in: cell.width - 28)
     }
 }
