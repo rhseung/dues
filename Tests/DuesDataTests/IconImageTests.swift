@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
             context.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
             context.fill(CGRect(x: 0, y: 0, width: 300, height: 800))
         }
-        let icon = try #require(IconImage(contentsOf: file))
+        let icon = try #require(IconImage(data: try Data(contentsOf: file)))
         let source = try #require(CGImageSourceCreateWithData(icon.png as CFData, nil))
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(max(image.width, image.height) == 256)
@@ -28,7 +28,7 @@ import UniformTypeIdentifiers
         try FileManager.default.createDirectory(
             at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("그림이 아님".utf8).write(to: file)
-        #expect(IconImage(contentsOf: file) == nil)
+        #expect(IconImage(data: try Data(contentsOf: file)) == nil)
     }
 
     private func save(width: Int, height: Int, _ draw: (CGContext) -> Void) throws -> URL {

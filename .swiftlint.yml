@@ -1,4 +1,4 @@
-included: [Sources, Tests, App/Dues]
+included: [Sources, Tests, App]
 excluded: [.build, build]
 
 # 모양은 swift-format이 맡는다. 두 도구가 서로 다른 모양을 요구하지 않게 여기서는 모두 끈다.
@@ -58,7 +58,7 @@ custom_rules:
     severity: error
   swiftdata_stays_in_dues_data:
     name: SwiftData는 DuesData 안에서만
-    included: (Sources/DuesCore|Sources/DuesCLI|App/Dues)/.*\.swift
+    included: (Sources/DuesCore|Sources/DuesCLI|App)/.*\.swift
     regex: 'import\s+(SwiftData|CoreData)\b'
     message: 저장소 객체를 DuesData 밖으로 내보내지 않는다.
     severity: error

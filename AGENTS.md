@@ -1,12 +1,12 @@
 # Dues 작업 규칙
 
-macOS용 구독 관리 앱과 CLI, MCP 서버. 계산과 저장은 Swift 패키지에 있고 앱은 화면만 맡는다.
+Mac, 아이폰, 아이패드용 구독 관리 앱과 CLI, MCP 서버. 계산과 저장은 Swift 패키지에 있고 앱은 화면만 맡는다.
 
 ## 명령
 
 - `make setup`: Git 훅과 SwiftLint 설치
 - `make format`: 형식 맞추기
-- `make check`: CI와 같은 검사 (형식, 린트, 테스트, 앱 빌드)
+- `make check`: CI와 같은 검사 (형식, 린트, 테스트, 두 앱 빌드)
 - `swift test --filter <이름>`: 테스트 일부만 실행
 
 ## 구조
@@ -16,7 +16,10 @@ macOS용 구독 관리 앱과 CLI, MCP 서버. 계산과 저장은 Swift 패키�
 - `Sources/DuesCore`: 순수 계산. Foundation만 import하고 현재 시각, 달력, 환율은 인자로 받는다.
 - `Sources/DuesData`: SwiftData, 환율, 가져오기. `@Model` 객체는 이 모듈 밖으로 나가지 않는다.
 - `Sources/DuesCLI`: `dues` 명령과 `dues mcp`.
-- `App/Dues/Features/<화면>`: 화면별 폴더. 화면은 계산하지 않는다.
+- `App/Shared`: 두 앱이 함께 쓰는 모델과 화면. AppKit과 UIKit을 import하지 않는다.
+- `App/Dues`: Mac 앱. `App/DuesMobile`: 아이폰과 아이패드 앱.
+- 두 앱은 `Support/Metrics.swift`(크기)와 `Support/Platform.swift`(기기 기능)에 같은 이름을 따로 정의하고, `App/Shared`는 그 이름만 쓴다.
+- 각 폴더의 `Features/<화면>`: 화면별 폴더. 화면은 계산하지 않는다.
 
 ## 규칙
 
