@@ -86,7 +86,7 @@ import UniformTypeIdentifiers
     }
 
     private func parts(of file: URL) throws -> (red: Int, green: Int, blue: Int) {
-        let hex = try #require(IconImage(contentsOf: file)?.colorHex)
+        let hex = try #require(IconImage(data: try Data(contentsOf: file))?.colorHex)
         let value = try #require(Int(hex, radix: 16))
         return (value >> 16 & 0xFF, value >> 8 & 0xFF, value & 0xFF)
     }
