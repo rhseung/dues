@@ -16,6 +16,7 @@ struct MoneyLabel: View {
                     .help("마지막으로 받은 환율로 계산했어요")
             }
         }
+        .fontDesign(.rounded)
         .monospacedDigit()
         .lineLimit(1)
     }

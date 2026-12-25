@@ -109,7 +109,9 @@ struct DetailView: View {
                     next.map { "\($0.day.longText) (\($0.day.relativeText(from: model.today)))" }
                         ?? "없음")
             }
-            PanelRow(label: "총 지출") { Text(model.text(spent.money)).fontWeight(.semibold) }
+            PanelRow(label: "총 지출") {
+                Text(model.text(spent.money)).fontWeight(.semibold).fontDesign(.rounded)
+            }
             PanelRow(label: "알림") { Text(subscription.reminder.label) }
         }
     }
