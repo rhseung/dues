@@ -28,7 +28,7 @@ struct DayCell: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 Text("\(day.day)")
-                    .font(.system(size: style.numberSize, weight: .semibold))
+                    .font(.system(size: style.numberSize, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                     .padding(.trailing, style.numberInset + 3)
                     .padding(.bottom, style.numberInset)
@@ -55,7 +55,7 @@ struct DayCell: View {
                 }
                 if subscriptions.count > shown {
                     Text("+\(subscriptions.count - shown)")
-                        .font(.system(size: size * 0.4, weight: .bold))
+                        .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
                         .frame(width: size, height: size)
                         .background(Color.control, in: .circle)
                 }
