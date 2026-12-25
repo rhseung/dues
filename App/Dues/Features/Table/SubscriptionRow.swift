@@ -37,7 +37,10 @@ struct SubscriptionRow: View {
                     }
                 }
                 .column(.name)
-                MoneyLabel(money: row.price).fontWeight(.medium).column(.amount)
+                Text(model.text(row.price))
+                    .fontWeight(.medium).fontDesign(.rounded).monospacedDigit()
+                    .lineLimit(1)
+                    .column(.amount)
                 Text(row.cycle).foregroundStyle(.secondary).column(.cycle)
                 Text(row.next?.longText ?? "없음")
                     .foregroundStyle(row.next == nil ? .secondary : .primary)

@@ -80,6 +80,7 @@ struct DetailView: View {
     }
 
     private var facts: some View {
+        let share = subscription.share(on: model.today)
         let next = subscription.nextCharge(from: model.today)
         let spent = model.calculator(for: [subscription])
             .spent(on: subscription, through: model.today)
@@ -89,8 +90,8 @@ struct DetailView: View {
                     sheet = .priceHistory(subscription.id)
                 } label: {
                     HStack(spacing: 6) {
-                        MoneyLabel(money: subscription.prices.price(on: model.today))
-                            .fontWeight(.semibold)
+                        Text(model.text(subscription.prices.price(on: model.today)))
+                            .fontWeight(.semibold).fontDesign(.rounded)
                         Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary)
                     }
                     .contentShape(.rect)
@@ -101,7 +102,13 @@ struct DetailView: View {
             }
             if subscription.people > 1 {
                 PanelRow(label: "내 부담 (\(subscription.people)명)") {
-                    MoneyLabel(money: subscription.share(on: model.today)).fontWeight(.semibold)
+                    Text(model.text(share)).fontWeight(.semibold).fontDesign(.rounded)
+                }
+            }
+            if let converted = model.convertedText(share) {
+                PanelRow(label: "환산 금액") {
+                    Text(converted).fontDesign(.rounded)
+                        .help("마지막으로 받은 환율로 계산했어요")
                 }
             }
             PanelRow(label: nextLabel) {
