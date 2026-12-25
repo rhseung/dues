@@ -39,16 +39,19 @@ struct RootView: View {
 
     @ViewBuilder private var wideContent: some View {
         switch model.navigation.mode {
-        case .calendar: CalendarView()
+        case .calendar: calendar
         case .table: SubscriptionTable()
         case .stats: StatsView()
         }
     }
 
+    // 시트의 키보드가 올라와도 뒤의 칸 높이가 줄지 않게 한다.
+    private var calendar: some View { CalendarView().ignoresSafeArea(.keyboard) }
+
     private var phoneContent: some View {
         VStack(spacing: 0) {
             TopBar()
-            CalendarView()
+            calendar
         }
         .background(Color.window)
         .navigationTitle(Device.mainScreen)

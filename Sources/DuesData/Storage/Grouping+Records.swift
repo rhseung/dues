@@ -46,11 +46,17 @@ extension CategoryRecord: GroupingRecord {
 }
 
 extension PaymentMethodRecord: GroupingRecord {
-    var value: PaymentMethod { PaymentMethod(id: id, name: name, last4: last4, order: order) }
+    var value: PaymentMethod {
+        PaymentMethod(
+            id: id, name: name, last4: last4, colorHex: colorHex,
+            pattern: pattern.flatMap(PaymentMethod.Pattern.init), order: order)
+    }
 
     func apply(_ value: PaymentMethod) {
         name = value.name
         last4 = value.last4
+        colorHex = value.colorHex
+        pattern = value.pattern.rawValue
         order = value.order
     }
 

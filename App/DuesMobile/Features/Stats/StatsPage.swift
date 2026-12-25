@@ -37,7 +37,8 @@ struct StatsPage: View {
         switch model.navigation.chart {
         case .year:
             MonthlyChart(
-                spending: spending, size: CGSize(width: size.width, height: size.height - 28))
+                spending: spending,
+                size: CGSize(width: size.width, height: min(size.width, size.height - 28)))
         case .category:
             VStack(spacing: 14) {
                 CategoryDonut(
