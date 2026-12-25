@@ -80,7 +80,7 @@ private struct ListRow: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(model.text(row.price)).fontWeight(.semibold).lineLimit(1)
+                Text(model.text(row.price)).fontWeight(.semibold).fontDesign(.rounded).lineLimit(1)
                 HStack(spacing: 7) {
                     Text(row.cycle)
                     if let next = row.next { Text(next.relativeText(from: model.today)) }

@@ -55,7 +55,7 @@ struct CategoryDonut: View {
                         Text(model.compactText(selected.total.money))
                         Text("\(selected.percent(of: spending))%")
                     }
-                    .font(.panelNote).foregroundStyle(.secondary)
+                    .font(.panelNote).fontDesign(.rounded).foregroundStyle(.secondary)
                 }
             }
         }
