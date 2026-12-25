@@ -65,9 +65,12 @@ struct DayPopover: View {
                 ServiceIconView(icon: subscription.icon, name: subscription.name)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(subscription.name).fontWeight(.semibold).lineLimit(1)
-                    Text(detail(charge, subscription))
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Text(subscription.cycle.label)
+                        Text(priceText(charge))
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
@@ -79,9 +82,9 @@ struct DayPopover: View {
         .buttonStyle(.plain)
     }
 
-    private func detail(_ charge: Charge, _ subscription: Subscription) -> String {
+    private func priceText(_ charge: Charge) -> String {
         let converted = model.convertedText(charge.price).map { " (\($0))" } ?? ""
-        return "\(subscription.cycle.label) · \(model.text(charge.price))\(converted)"
+        return "\(model.text(charge.price))\(converted)"
     }
 
     private func open(_ next: Sheet) {
