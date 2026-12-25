@@ -29,14 +29,15 @@ struct SubscriptionEditor: View {
         EditorChrome(
             title: editing == nil ? "구독 추가" : "구독 편집", saveLabel: editing == nil ? "추가" : "저장",
             problem: problem, canSave: ready != nil, cancel: cancel,
-            save: { save(allowDuplicate: false) }
-        ) {
-            iconButton
-            basics
-            amount
-            options
-            notes
-        }
+            save: { save(allowDuplicate: false) },
+            fields: {
+                iconButton
+                basics
+                amount
+                options
+                notes
+            }
+        )
         .onAppear { focus = draft.name.isEmpty ? .name : (amountText.isEmpty ? .amount : nil) }
         .confirmationDialog("이미 있는 구독이에요", isPresented: $isConfirmingDuplicate) {
             Button("그래도 추가") { save(allowDuplicate: true) }
@@ -50,7 +51,9 @@ struct SubscriptionEditor: View {
         Button {
             isChoosingIcon = true
         } label: {
-            ServiceIconView(icon: draft.icon, name: draft.name.isEmpty ? "?" : draft.name, size: Metrics.editorIcon)
+            ServiceIconView(
+                icon: draft.icon, name: draft.name.isEmpty ? "?" : draft.name,
+                size: Metrics.editorIcon)
         }
         .buttonStyle(.plain)
         .help("아이콘 바꾸기")
@@ -114,7 +117,7 @@ struct SubscriptionEditor: View {
                 CurrencyPicker(currency: currency)
             }
             PanelRow(label: "나눠 내는 인원") {
-                if draft.people > 1, let share = parsedPrice?.divided(by: draft.people) {
+                if let share, !Metrics.splitsWideRows {
                     Text("내 부담 \(model.text(share))").foregroundStyle(.secondary)
                 }
                 Stepper(
@@ -123,7 +126,14 @@ struct SubscriptionEditor: View {
                 )
                 .fixedSize()
             }
+            if let share, Metrics.splitsWideRows {
+                PanelRow(label: "내 부담") { Text(model.text(share)) }
+            }
         }
+    }
+
+    private var share: Money? {
+        draft.people > 1 ? parsedPrice?.divided(by: draft.people) : nil
     }
 
     private var options: some View {
@@ -149,7 +159,7 @@ struct SubscriptionEditor: View {
                         Text($0 == .standard ? standardReminder : $0.label).tag($0)
                     }
                 }
-                .compactMenu()
+                .panelMenu()
             }
             PanelRow(label: "해지 페이지", icon: "link") {
                 TextField("해지 페이지", text: $cancelText, prompt: Text("웹 주소"))

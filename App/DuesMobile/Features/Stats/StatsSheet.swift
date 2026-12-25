@@ -19,12 +19,13 @@ struct StatsSheet: View {
             }
             if !spending.total.missingRates.isEmpty { MissingRatesLabel(total: spending.total) }
             StatsCards(
-                spending: spending, growth: spending.growthPercent(over: calculator.year(selected - 1))
+                spending: spending,
+                growth: spending.growthPercent(over: calculator.year(selected - 1))
             )
             .padding(.top, 8)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 24)
+        .padding(.top, 21)
         .padding(.bottom, 16)
     }
 

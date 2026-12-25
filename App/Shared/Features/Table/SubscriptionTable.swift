@@ -104,7 +104,9 @@ struct SubscriptionTable: View {
         }
     }
 
-    private func move(_ step: Int, _ rows: [SubscriptionItem], _ proxy: ScrollViewProxy) -> KeyPress.Result {
+    private func move(_ step: Int, _ rows: [SubscriptionItem], _ proxy: ScrollViewProxy)
+        -> KeyPress.Result
+    {
         let current = rows.firstIndex { $0.id == selection }
         let next = current.map { $0 + step } ?? (step > 0 ? 0 : rows.count - 1)
         guard rows.indices.contains(next) else { return .handled }

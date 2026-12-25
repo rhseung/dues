@@ -52,6 +52,8 @@ private struct NarrowSettings: View {
                 .listRowBackground(Color.group)
             }
             .settingsForm()
+            .contentMargins(.top, 12, for: .scrollContent)
+            .scrollIndicators(.never)
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -69,6 +71,8 @@ private struct NarrowSettings: View {
         NavigationLink {
             page()
                 .settingsForm()
+                .contentMargins(.top, 12, for: .scrollContent)
+                .scrollIndicators(.never)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
         } label: {

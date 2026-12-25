@@ -17,8 +17,8 @@ enum ImportSource: String, CaseIterable, Identifiable {
     /// 누르기 전에 준비할 것.
     var needs: String {
         switch self {
-        case .appStore: "구독 화면을 캡처한 이미지"
-        case .file: "구글 시트 등에서 내보낸 CSV"
+        case .appStore: "구독 화면 캡처"
+        case .file: "구글 시트나 CSV"
         }
     }
 
@@ -55,7 +55,8 @@ extension AppModel {
 
     var csvExport: ExportFile {
         ExportFile(
-            name: "Dues.csv", type: .commaSeparatedText, data: SheetExport.csv(library, today: today))
+            name: "Dues.csv", type: .commaSeparatedText,
+            data: SheetExport.csv(library, today: today))
     }
 
     func backupExport() throws -> ExportFile {

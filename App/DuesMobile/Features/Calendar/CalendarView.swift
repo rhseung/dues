@@ -30,18 +30,19 @@ struct CalendarView: View {
                     // 제목, 요일 줄, 추가 버튼이 쓰는 높이를 뺀다.
                     let height = (size.height - 280) / CGFloat(weeks) - style.spacing
                     return min(max(height, 36), isWide ? 122 : 61)
-                }, openDay: isWide ? $openDay : daySheet
-            ) { day, charges in
-                DayPopover(day: day, charges: charges) {
-                    next = $0
-                    openDay = nil
+                }, openDay: isWide ? $openDay : daySheet,
+                popover: { day, charges in
+                    DayPopover(day: day, charges: charges) {
+                        next = $0
+                        openDay = nil
+                    }
+                    // 팝오버가 닫히는 중에는 시트를 띄울 수 없다.
+                    .onDisappear {
+                        if let next { navigation.sheet = next }
+                        next = nil
+                    }
                 }
-                // 팝오버가 닫히는 중에는 시트를 띄울 수 없다.
-                .onDisappear {
-                    if let next { navigation.sheet = next }
-                    next = nil
-                }
-            }
+            )
             Button("구독 추가", systemImage: "plus") { navigation.sheet = .presets(startDay: nil) }
                 .buttonStyle(PillButtonStyle(height: 46))
                 .keyboardShortcut("n")

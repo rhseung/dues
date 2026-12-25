@@ -7,12 +7,13 @@ enum Metrics {
     static let panelRadius: CGFloat = 22
     static let detailRadius: CGFloat = 22
     static let rowIcon: CGFloat = 24
-    static let swatch: CGFloat = 40
+    static let swatch: CGFloat = 48
     static let swatchSpacing: CGFloat = 8
     static let chipHeight: CGFloat = 34
     static let chipPadding: CGFloat = 13
     static let chipSpacing: CGFloat = 7
     static let capsuleHeight: CGFloat = 34
+    static let capsulePadding: CGFloat = 14
     static let monthStep: CGFloat = 44
     static let monthPillHeight: CGFloat = 32
     static let chargeRow: CGFloat = 62
@@ -30,9 +31,11 @@ enum Metrics {
     static let tableIcon: CGFloat = 32
     static let tableRadius: CGFloat = 16
     static let tableSpacing: CGFloat = 6
-    static let tablePadding: CGFloat = 40
-    /// 결제 주기를 직접 정하는 칸을 다음 줄에 둘지.
-    static let stacksCycle = true
+    static let tablePadding: CGFloat = 32
+    /// 한 줄에 다 들어가지 않는 입력 칸을 다음 줄로 나눌지.
+    static let splitsWideRows = true
+    /// 메뉴 버튼이 오른쪽에 품은 여백. Form 밖에서는 빼야 다른 줄의 값과 끝이 맞는다.
+    static let menuInset: CGFloat = 12
     static let radarInset: CGFloat = 32
 }
 

@@ -27,16 +27,11 @@ struct DaySheet: View {
                     if !charges.isEmpty { DayTotal(charges: charges) }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 12)
+                .padding(.bottom, 16)
+                .measuresSheet(adding: SheetBarMetrics.height)
             }
             .fadingScroll()
         }
-    }
-
-    static func height(for charges: Int) -> CGFloat {
-        let rows = CGFloat(charges + 1) * (Metrics.chargeRow + 1)
-        let total = charges > 0 ? Metrics.rowHeight + 10 : 0
-        return min(72 + rows + total + 40, 640)
     }
 }
 

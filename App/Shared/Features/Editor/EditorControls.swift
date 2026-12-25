@@ -15,7 +15,7 @@ struct GroupPicker: View {
             Text("없음").tag(UUID?.none)
             ForEach(choices, id: \.id) { Text($0.name).tag(Optional($0.id)) }
         }
-        .compactMenu()
+        .panelMenu()
     }
 
     // 지운 항목을 가리키던 구독은 "없음"으로 보인다.
@@ -69,11 +69,13 @@ struct CyclePicker: View {
     @State private var isCustom = false
 
     var body: some View {
-        if Metrics.stacksCycle {
+        if Metrics.splitsWideRows {
             VStack(alignment: .trailing, spacing: 4) {
                 choices
-                HStack(spacing: 8) { custom }
+                // 빈 HStack도 간격을 차지해 주기가 가운데에서 밀린다.
+                if isCustom { HStack(spacing: 8) { custom } }
             }
+            .padding(.vertical, isCustom ? 8 : 0)
         } else {
             custom
             choices
@@ -90,8 +92,8 @@ struct CyclePicker: View {
             Picker("단위", selection: Binding(get: { unit }, set: { cycle = .every(count, $0) })) {
                 ForEach(BillingCycle.Unit.allCases, id: \.self) { Text($0.counter).tag($0) }
             }
-            .compactMenu()
-            Text("마다").foregroundStyle(.secondary)
+            .panelMenu()
+            Text("마다").foregroundStyle(.secondary).fixedSize()
         }
     }
 
@@ -103,7 +105,7 @@ struct CyclePicker: View {
             Divider()
             Text("사용자 설정").tag(Choice.custom)
         }
-        .compactMenu()
+        .panelMenu()
         .onAppear { isCustom = ![.monthly, .yearly, .once].contains(cycle) }
     }
 

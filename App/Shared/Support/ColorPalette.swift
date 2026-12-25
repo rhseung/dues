@@ -24,7 +24,7 @@ struct ColorPalette: View {
                     .font(.panelNote.monospaced())
                     .onSubmit { typed = nil }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Metrics.capsulePadding)
             .frame(height: Metrics.capsuleHeight + 4)
             .background(Color.control, in: .capsule)
         }

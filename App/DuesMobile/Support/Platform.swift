@@ -53,7 +53,8 @@ extension LogoLibrary {
 
     /// 로고에 맞춰 선을 굵게 그린다.
     static func symbol(_ name: String) -> CGImage? {
-        let configuration = UIImage.SymbolConfiguration(pointSize: CGFloat(glyphSide), weight: .bold)
+        let configuration = UIImage.SymbolConfiguration(
+            pointSize: CGFloat(glyphSide), weight: .bold)
         guard let image = UIImage(systemName: name, withConfiguration: configuration) else {
             return nil
         }
@@ -70,8 +71,9 @@ extension AppAlert {
     // 시트가 열리거나 닫히는 중에도 보여야 해서 따로 만든 창에 띄운다.
     func show() {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
-            ?? scenes.first
+        guard
+            let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+                ?? scenes.first
         else { return }
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert
@@ -103,13 +105,12 @@ extension View {
         keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
     }
 
-    /// 좁은 화면에서는 팝오버가 시트로 바뀐다.
-    func iconEditorSheet() -> some View {
-        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.top, 14)
-            .presentationDetents([.height(580)])
-            .presentationDragIndicator(.visible)
-            .presentationBackground(Color.sheet)
+    // 시스템 테두리는 어두운 시트에서 검은 네모로 보인다.
+    func boxedField() -> some View {
+        textFieldStyle(.plain)
+            .padding(.horizontal, Metrics.capsulePadding)
+            .frame(height: Metrics.capsuleHeight + 4)
+            .background(Color.control, in: .capsule)
     }
 }
 

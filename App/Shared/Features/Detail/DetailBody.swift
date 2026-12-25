@@ -17,8 +17,10 @@ struct DetailBody: View {
 
     private var title: some View {
         VStack(spacing: 2) {
-            ServiceIconView(icon: subscription.icon, name: subscription.name, size: Metrics.detailIcon)
-                .padding(.bottom, 10)
+            ServiceIconView(
+                icon: subscription.icon, name: subscription.name, size: Metrics.detailIcon
+            )
+            .padding(.bottom, 10)
             Text(subscription.name).font(.detailTitle)
                 .multilineTextAlignment(.center)
             Text(subscription.cycle.label).font(.panelNote).foregroundStyle(.secondary)
@@ -98,7 +100,7 @@ struct DetailBody: View {
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(Color.group, in: .rect(cornerRadius: Metrics.detailRadius))
+            .panelBackground(radius: Metrics.detailRadius)
     }
 }
 

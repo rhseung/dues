@@ -24,7 +24,8 @@ struct SubscriptionRow: View {
         Button(action: open) {
             HStack(spacing: SubscriptionColumn.spacing) {
                 HStack(spacing: 10) {
-                    ServiceIconView(icon: row.subscription.icon, name: row.name, size: Metrics.tableIcon)
+                    ServiceIconView(
+                        icon: row.subscription.icon, name: row.name, size: Metrics.tableIcon)
                     Text(row.name).fontWeight(.semibold).lineLimit(1)
                     if row.subscription.people > 1 {
                         Label("\(row.subscription.people)명", systemImage: "person.2.fill")

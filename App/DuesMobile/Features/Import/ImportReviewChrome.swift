@@ -20,7 +20,6 @@ struct ImportReviewChrome<Content: View>: View {
                     content
                     Text("가져온 뒤에 결제일과 카테고리를 고칠 수 있어요.")
                         .font(.panelNote).foregroundStyle(.secondary)
-                        .padding(.leading, 14)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

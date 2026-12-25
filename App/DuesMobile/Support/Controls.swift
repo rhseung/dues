@@ -1,5 +1,12 @@
 import SwiftUI
 
+enum SheetBarMetrics {
+    static let content: CGFloat = 44
+    static let top: CGFloat = 16
+    static let bottom: CGFloat = 12
+    static let height = content + top + bottom
+}
+
 /// 시트 맨 위의 제목과 양쪽 버튼.
 struct SheetBar<Leading: View, Trailing: View>: View {
     let title: String
@@ -26,10 +33,10 @@ struct SheetBar<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: SheetBarMetrics.content)
         .padding(.horizontal, 16)
-        .padding(.top, 16)
-        .padding(.bottom, 12)
+        .padding(.top, SheetBarMetrics.top)
+        .padding(.bottom, SheetBarMetrics.bottom)
     }
 }
 
