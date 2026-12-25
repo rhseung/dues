@@ -109,7 +109,7 @@ struct DetailBackground: View {
 
     var body: some View {
         EllipticalGradient(
-            colors: [Color(hex: subscription.icon.tint).opacity(0.28), .clear],
+            colors: [subscription.accent.opacity(0.28), .clear],
             center: .top, endRadiusFraction: 0.7)
     }
 }
