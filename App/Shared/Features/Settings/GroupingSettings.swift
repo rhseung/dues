@@ -29,7 +29,8 @@ struct ListSettings: View {
     var body: some View {
         let lists = model.library.lists
         GroupingPage(
-            items: lists, addLabel: "목록 추가", footer: "목록은 캘린더 왼쪽 위 메뉴에서 바꿔 볼 수 있어요.",
+            items: lists, addLabel: "목록 추가",
+            footer: "목록은 \(Device.mainScreen) 왼쪽 위 메뉴에서 바꿔 볼 수 있어요.",
             count: { id in model.library.subscriptions.count { $0.listID == id } },
             add: {
                 SubscriptionList(id: UUID(), name: "새 목록", order: (lists.last?.order ?? 0) + 1)

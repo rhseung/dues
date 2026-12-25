@@ -12,7 +12,7 @@ struct ColorPalette: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            LazyVGrid(columns: Metrics.swatchColumns, spacing: Metrics.swatchSpacing) {
+            LazyVGrid(columns: Metrics.swatchColumns, spacing: 8) {
                 ForEach(Self.colors, id: \.1) { name, value in chip(name, value) }
             }
             HStack(spacing: 8) {

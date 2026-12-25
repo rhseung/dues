@@ -31,6 +31,7 @@ extension Color {
 enum Device {
     /// 화면 글에 나오는 기기 이름.
     static let name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+    static let mainScreen = "캘린더"
     static let settingsApp = "설정"
     /// 백업 파일 이름에 넣어 기기를 구분하는 이름.
     static var uniqueName: String { UIDevice.current.name }
