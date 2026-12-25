@@ -28,11 +28,12 @@ struct PriceEntryRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
-                Text(model.text(entry.price)).fontWeight(.semibold)
+                Text(model.text(entry.price)).fontWeight(.semibold).fontDesign(.rounded)
                 Text("\(entry.day.longText)부터").font(.panelCaption).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(difference).font(.panelNote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(difference).font(.panelNote.weight(.semibold)).fontDesign(.rounded)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -57,7 +58,7 @@ struct PriceChart: View {
                 Spacer()
                 if let percent = growth(from: subscription.prices.initial, to: current) {
                     Text("처음보다").foregroundStyle(.secondary)
-                    Text(percent > 0 ? "+\(percent)%" : "\(percent)%").bold()
+                    Text(percent > 0 ? "+\(percent)%" : "\(percent)%").bold().fontDesign(.rounded)
                         .foregroundStyle(percent > 0 ? Color.increase : .primary)
                 }
             }
@@ -72,7 +73,9 @@ struct PriceChart: View {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine()
                     AxisValueLabel(
-                        format: .dateTime.year().month(.twoDigits), collisionResolution: .greedy)
+                        format: .dateTime.year().month(.twoDigits), collisionResolution: .greedy
+                    )
+                    .font(.chartDate)
                 }
             }
             .frame(height: 86)
@@ -119,7 +122,8 @@ struct PriceChangeForm: View {
         let price = Decimal(strict: amount.filter { $0 != "," }).flatMap { Money($0, currency) }
         Form {
             Group {
-                TextField("새 금액 (\(currency.rawValue))", text: $amount).amountKeyboard()
+                TextField("새 금액 (\(currency.rawValue))", text: $amount)
+                    .amountKeyboard().fontDesign(.rounded)
                 DatePicker(
                     "언제부터", selection: $date, in: subscription.startDay.date...,
                     displayedComponents: .date)

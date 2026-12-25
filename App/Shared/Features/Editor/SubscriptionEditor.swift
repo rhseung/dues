@@ -111,6 +111,7 @@ struct SubscriptionEditor: View {
                 TextField("0", text: $amountText)
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.trailing)
+                    .fontDesign(.rounded)
                     .monospacedDigit()
                     .amountKeyboard()
                     .focused($focus, equals: .amount)
@@ -127,7 +128,7 @@ struct SubscriptionEditor: View {
                 .fixedSize()
             }
             if let share, Metrics.splitsWideRows {
-                PanelRow(label: "내 부담") { Text(model.text(share)) }
+                PanelRow(label: "내 부담") { Text(model.text(share)).fontDesign(.rounded) }
             }
         }
     }

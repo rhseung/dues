@@ -79,7 +79,7 @@ private struct NarrowSettings: View {
                 .navigationBarTitleDisplayMode(.inline)
         } label: {
             LabeledContent {
-                Text(value)
+                Text(value).fontDesign(.rounded)
             } label: {
                 Label {
                     Text(title)

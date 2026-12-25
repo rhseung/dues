@@ -118,6 +118,7 @@ struct YearRadar: View {
                         ServiceIconView(icon: subscription.icon, name: subscription.name, size: 16)
                         Text(subscription.name).bold().lineLimit(1)
                         Text(model.compactText(largest.price)).foregroundStyle(.secondary)
+                            .fontDesign(.rounded)
                     }
                     .font(.system(size: 11))
                     .padding(.top, 5)
