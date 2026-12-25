@@ -109,7 +109,7 @@ struct YearRadar: View {
                 HStack(spacing: 6) {
                     ServiceIconView(icon: subscription.icon, name: subscription.name, size: 16)
                     Text(subscription.name).bold().lineLimit(1)
-                    Text("· \(model.compactText(largest.price))").foregroundStyle(.secondary)
+                    Text(model.compactText(largest.price)).foregroundStyle(.secondary)
                 }
                 .font(.system(size: 11))
                 .padding(.top, 5)

@@ -33,7 +33,7 @@ struct ImportReviewView: View {
                     }
                     ForEach(skipped, id: \.self) { skip in
                         Label(
-                            "\(skip.line)번째 줄 · \(skip.reason)",
+                            "\(skip.line)번째 줄: \(skip.reason)",
                             systemImage: "exclamationmark.triangle"
                         )
                         .font(.system(size: 12)).foregroundStyle(Color.increase)
@@ -118,9 +118,9 @@ struct ImportReviewView: View {
     private func detail(_ candidate: ImportCandidate) -> String {
         if candidate.isExisting { return "이미 추가됨" }
         let cycle = candidate.draft.cycle.label
-        if candidate.assumesToday { return "\(cycle) · 결제일이 없어 오늘로 넣어요" }
+        if candidate.assumesToday { return "\(cycle), 결제일이 없어 오늘로 넣어요" }
         let next = candidate.draft.makeSubscription(id: candidate.id).nextCharge(from: model.today)
-        return next.map { "\(cycle) · 다음 결제 \($0.day.shortText)" } ?? cycle
+        return next.map { "\(cycle), 다음 결제 \($0.day.shortText)" } ?? cycle
     }
 
     private func price(_ candidate: ImportCandidate) -> Binding<String> {
