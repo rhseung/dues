@@ -5,11 +5,13 @@ import SwiftUI
 struct CategoryDonut: View {
     @Environment(AppModel.self) private var model
     let spending: YearlySpending
+    let diameter: CGFloat
     @State private var angle: Double?
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(.primary.opacity(0.08)).frame(width: 236, height: 236)
+            Circle().strokeBorder(.primary.opacity(0.08)).frame(
+                width: diameter + 26, height: diameter + 26)
             if spending.categories.isEmpty { placeholder } else { chart }
         }
         .frame(maxHeight: .infinity)
@@ -25,7 +27,7 @@ struct CategoryDonut: View {
                 .fill(.primary.opacity(0.07))
             NoPaymentsPill()
         }
-        .frame(width: 210, height: 210)
+        .frame(width: diameter, height: diameter)
     }
 
     private var chart: some View {
@@ -47,7 +49,7 @@ struct CategoryDonut: View {
             if let selected {
                 VStack(spacing: 3) {
                     Text(name(selected)).font(.system(size: 17, weight: .bold))
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Text(model.compactText(selected.total.money))
                         Text("\(selected.percent(of: spending))%")
                     }
@@ -55,7 +57,7 @@ struct CategoryDonut: View {
                 }
             }
         }
-        .frame(width: 210, height: 210)
+        .frame(width: diameter, height: diameter)
     }
 
     private var selection: CategorySpending? {

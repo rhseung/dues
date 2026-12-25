@@ -9,16 +9,22 @@ struct CalendarView: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
+        GeometryReader { proxy in
+            content(extraHeight: max(0, proxy.size.height - MainWindow.baseHeight))
+        }
+    }
+
+    private func content(extraHeight: CGFloat) -> some View {
         let calculator = model.calculator
         let charges = calculator.charges(in: month.days)
         let byDay = Dictionary(grouping: charges, by: \.day)
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             MonthHeader(
                 month: $month, total: calculator.total(of: charges),
                 largest: calculator.largest(of: charges))
             Spacer(minLength: 8)
             weekdays
-            grid(byDay).padding(.bottom, 14)
+            grid(byDay, extraHeight).padding(.bottom, 14)
             Button("구독 추가", systemImage: "plus") { sheet = .presets(startDay: nil) }
                 .buttonStyle(.glass)
                 .controlSize(.large)
@@ -50,7 +56,7 @@ struct CalendarView: View {
         .accessibilityHidden(true)
     }
 
-    private func grid(_ charges: [CalendarDay: [Charge]]) -> some View {
+    private func grid(_ charges: [CalendarDay: [Charge]], _ extraHeight: CGFloat) -> some View {
         let leading = month.firstDay.weekdayFromMonday
         let weeks = (leading + month.dayCount + 6) / 7
         let first = month.firstDay.adding(days: -leading)
@@ -61,7 +67,7 @@ struct CalendarView: View {
                         cell(first.adding(days: week * 7 + column), charges)
                     }
                 }
-                .frame(height: weeks > 5 ? 34 : 42)
+                .frame(height: (weeks > 5 ? 34 : 42) + extraHeight / CGFloat(weeks))
             }
         }
     }

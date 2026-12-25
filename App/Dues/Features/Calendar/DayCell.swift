@@ -22,7 +22,12 @@ struct DayCell: View {
                 if isHovered {
                     RoundedRectangle(cornerRadius: Self.radius).fill(.primary.opacity(0.06))
                 }
-                icons
+                GeometryReader { proxy in
+                    icons(
+                        limit: proxy.size.width < 92 ? 2 : 3, size: Self.iconSize(in: proxy.size)
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
             .overlay(alignment: .bottomTrailing) {
                 Text("\(day.day)")
@@ -43,20 +48,25 @@ struct DayCell: View {
         .accessibilityLabel(label)
     }
 
-    @ViewBuilder private var icons: some View {
+    @ViewBuilder private func icons(limit: Int, size: CGFloat) -> some View {
+        let shown = subscriptions.count > limit ? limit - 1 : limit
         if !subscriptions.isEmpty {
-            HStack(spacing: -9) {
-                ForEach(subscriptions.prefix(subscriptions.count > 2 ? 1 : 2)) {
-                    ServiceIconView(icon: $0.icon, name: $0.name, size: 24)
+            HStack(spacing: -size * 0.375) {
+                ForEach(subscriptions.prefix(shown)) {
+                    ServiceIconView(icon: $0.icon, name: $0.name, size: size)
                 }
-                if subscriptions.count > 2 {
-                    Text("+\(subscriptions.count - 1)")
-                        .font(.system(size: 9.5, weight: .bold))
-                        .frame(width: 24, height: 24)
+                if subscriptions.count > shown {
+                    Text("+\(subscriptions.count - shown)")
+                        .font(.system(size: size * 0.4, weight: .bold))
+                        .frame(width: size, height: size)
                         .background(Color.control, in: .circle)
                 }
             }
         }
+    }
+
+    private static func iconSize(in cell: CGSize) -> CGFloat {
+        24 * min(max(1, min(cell.width / 76, cell.height / 42)), 4 / 3)
     }
 
     private var label: String {
