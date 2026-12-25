@@ -20,11 +20,14 @@ extension Color {
 
     init(platform color: NSColor) { self.init(nsColor: color) }
 
-    init(light: String, dark: String) {
+    init(
+        light: String, dark: String, opacity: (light: CGFloat, dark: CGFloat) = (1, 1)
+    ) {
         self.init(
             nsColor: NSColor(name: nil) { appearance in
                 let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
                 return NSColor(hex: isDark ? dark : light)
+                    .withAlphaComponent(isDark ? opacity.dark : opacity.light)
             })
     }
 }
@@ -95,6 +98,19 @@ extension View {
     }
     func amountKeyboard() -> some View { self }
     func addressKeyboard() -> some View { self }
-    func iconEditorSheet() -> some View { self }
-    func boxedField() -> some View { textFieldStyle(.roundedBorder) }
+    func iconEditorSheet() -> some View { frame(width: 380).glassSheet() }
+    /// macOS의 시트는 따로 뜨는 창이라 SwiftUI 재질로는 뒤의 달력이 비치지 않는다.
+    func glassSheet() -> some View { presentationBackground { WindowBlur().ignoresSafeArea() } }
+}
+
+private struct WindowBlur: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }

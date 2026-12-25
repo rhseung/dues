@@ -35,7 +35,7 @@ struct CurrencyPicker: View {
         let favorites = [preferences.baseCurrency] + preferences.favoriteCurrencies
         let top = Set(favorites + [currency]).sorted()
         // Picker는 가장 긴 항목만큼 넓어져서 코드만 보이는 Menu를 쓴다.
-        Menu(currency.rawValue) {
+        Menu {
             Picker("통화", selection: $currency) {
                 ForEach(top, id: \.self) { Text($0.menuLabel).tag($0) }
                 Divider()
@@ -45,7 +45,16 @@ struct CurrencyPicker: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+        } label: {
+            HStack(spacing: 4) {
+                Text(currency.rawValue)
+                // Mac의 Menu는 화살표를 스스로 붙인다.
+                if Metrics.splitsWideRows {
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                }
+            }
         }
+        .tint(.primary)
         .fixedSize()
         .accessibilityLabel("통화 \(currency.rawValue)")
     }

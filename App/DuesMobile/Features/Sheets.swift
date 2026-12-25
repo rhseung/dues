@@ -38,8 +38,10 @@ extension View {
         }
     }
 
-    /// 좁은 화면에서는 팝오버가 시트로 바뀐다.
     func iconEditorSheet() -> some View { modifier(IconEditorSheet()) }
+
+    /// 아이패드 가운데에 뜨는 시트는 시스템이 불투명하게 칠한다.
+    fileprivate func glassDialog() -> some View { presentationBackground(.ultraThinMaterial) }
 }
 
 private struct IconEditorSheet: ViewModifier {
@@ -47,14 +49,17 @@ private struct IconEditorSheet: ViewModifier {
     @State private var measured: CGFloat = 0
 
     func body(content: Content) -> some View {
-        content
-            .padding(.top, isWide ? 0 : 14)
-            .measuresSheet()
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .onPreferenceChange(SheetHeight.self) { [$measured] in $measured.wrappedValue = $0 }
-            .presentationDetents([.height(measured > 0 ? measured : 548)])
-            .presentationDragIndicator(.visible)
-            .presentationBackground(Color.sheet)
+        if isWide {
+            content.presentationSizing(SheetSizing(width: 480, height: nil)).glassDialog()
+        } else {
+            // 키보드가 올라와도 글자 칸까지 밀어 올릴 수 있어야 한다.
+            ScrollView { content.measuresSheet() }
+                .scrollIndicators(.never)
+                .scrollBounceBehavior(.basedOnSize)
+                .onPreferenceChange(SheetHeight.self) { [$measured] in $measured.wrappedValue = $0 }
+                .presentationDetents([.height(measured > 0 ? measured : 580)])
+                .presentationDragIndicator(.visible)
+        }
     }
 }
 
@@ -92,7 +97,14 @@ struct SheetContent: View {
                     minHeight: 0, idealHeight: size.height, maxHeight: .infinity
                 )
                 .presentationSizing(SheetSizing(width: size.width, height: size.height))
+                .glassDialog()
+        } else if detents == [.large] {
+            sized
+                .presentationDetents(detents)
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.sheet)
         } else {
+            // 배경을 칠하면 화면 일부만 덮는 시트의 유리가 사라진다.
             sized
                 .presentationDetents(detents)
                 .presentationDragIndicator(.visible)
@@ -103,7 +115,6 @@ struct SheetContent: View {
         content
             .font(.panel)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .presentationBackground(Color.sheet)
             .interactiveDismissDisabled(current.holdsInput)
     }
 
@@ -141,7 +152,7 @@ struct SheetContent: View {
     private var detents: Set<PresentationDetent> {
         switch current {
         case .day: [.height(measured > 0 ? measured : 300)]
-        case .detail: [.height(measured > 0 ? measured : 664), .large]
+        case .detail: [.height(measured > 0 ? measured : 664)]
         case .priceHistory: [.height(500), .large]
         case .importReview: [.height(590), .large]
         case .importing: [.height(200)]

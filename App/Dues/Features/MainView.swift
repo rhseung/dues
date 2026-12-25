@@ -62,23 +62,29 @@ struct MainToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarSpacer(.flexible)
-        ToolbarItem(placement: .primaryAction) {
-            HStack(spacing: 4) {
-                if model.navigation.mode == .table {
+        if model.navigation.mode == .table {
+            ToolbarItem(placement: .primaryAction) {
+                HStack(spacing: 4) {
                     SearchField(navigation: model.navigation)
                     Button("구독 추가", systemImage: "plus") {
                         model.navigation.sheet = .presets(startDay: nil)
                     }
                     .help("구독 추가")
                 }
+                .buttonStyle(ToolbarIconStyle())
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
+        ToolbarItem(placement: .primaryAction) {
+            HStack(spacing: 4) {
                 mode(.calendar, "캘린더", "calendar")
                 mode(.table, "표", "list.bullet")
                 mode(.stats, "통계", "chart.bar")
                 SettingsLink { Label("설정", systemImage: "gearshape") }.help("설정")
             }
             .buttonStyle(ToolbarIconStyle())
+            .padding(.horizontal, 4)
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
