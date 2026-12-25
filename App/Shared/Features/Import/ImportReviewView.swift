@@ -83,7 +83,7 @@ struct ImportReviewView: View {
                     if !candidate.isExisting { Text(candidate.draft.cycle.label) }
                     if let note = note(candidate) { Text(note) }
                 }
-                .font(.panelCaption).foregroundStyle(.secondary).lineLimit(1)
+                .font(.rowCaption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
             if candidate.needsPrice, !candidate.isExisting {
