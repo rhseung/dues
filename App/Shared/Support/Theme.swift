@@ -34,9 +34,21 @@ extension PlatformColor {
     }
 }
 
+/// 카드가 있는 화면이 함께 쓰는 간격.
+enum Spacing {
+    /// 시트와 팝오버의 바깥 여백.
+    static let edge: CGFloat = 16
+    /// 카드 안쪽의 좌우 여백.
+    static let card: CGFloat = 14
+    /// 카드와 카드 사이.
+    static let between: CGFloat = 10
+}
+
 /// 디자인의 둥근 묶음 상자.
 struct GroupPanel<Content: View>: View {
     var radius: CGFloat = Metrics.panelRadius
+    var fill = Color.group
+    var border = Color.hairline
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -50,16 +62,26 @@ struct GroupPanel<Content: View>: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .panelBackground(radius: radius)
+        .padding(.horizontal, Spacing.card)
+        .panelBackground(radius: radius, fill: fill, border: border)
     }
 }
 
 extension View {
-    func panelBackground(radius: CGFloat = Metrics.panelRadius) -> some View {
-        background(Color.group, in: .rect(cornerRadius: radius))
-            .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(Color.hairline) }
+    func panelBackground(
+        radius: CGFloat = Metrics.panelRadius, fill: Color = .group, border: Color = .hairline
+    ) -> some View {
+        background(fill, in: .rect(cornerRadius: radius))
+            .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(border) }
     }
+
+    /// 카드의 한 줄. 버튼이나 설명이 있어 줄이 커져도 위아래 여백은 같다.
+    func panelRow() -> some View {
+        padding(.vertical, 8).frame(minHeight: Metrics.rowHeight)
+    }
+
+    /// 아이콘과 두 줄 글이 있는 카드의 한 줄.
+    func tallPanelRow() -> some View { frame(height: Metrics.tallRow) }
 }
 
 extension View {
@@ -70,7 +92,6 @@ extension View {
 struct PanelRow<Content: View>: View {
     let label: String
     var icon: String?
-    var height: CGFloat = Metrics.rowHeight
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -83,7 +104,7 @@ struct PanelRow<Content: View>: View {
             Spacer(minLength: 12)
             content
         }
-        .frame(minHeight: height)
+        .panelRow()
     }
 }
 

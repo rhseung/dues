@@ -38,7 +38,7 @@ struct SettingsView: View {
                 .toolbar(removing: .sidebarToggle)
         } detail: {
             page
-                .formStyle(.grouped)
+                .formStyle(.cards)
                 // 위쪽은 도구 막대가 이미 흐리게 한다.
                 .fadingScroll(.bottom)
                 .navigationTitle((tab ?? .general).rawValue)

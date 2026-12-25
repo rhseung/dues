@@ -25,7 +25,7 @@ struct DayCharges: View {
                     Text("구독 추가").fontWeight(.semibold)
                     Spacer()
                 }
-                .frame(height: Metrics.chargeRow - 4)
+                .tallPanelRow()
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
@@ -52,7 +52,7 @@ struct DayCharges: View {
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .frame(height: Metrics.chargeRow)
+            .tallPanelRow()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

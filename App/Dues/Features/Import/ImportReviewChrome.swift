@@ -13,8 +13,8 @@ struct ImportReviewChrome<Content: View>: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) { content }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 14)
+                    .padding(.horizontal, Spacing.edge)
+                    .padding(.bottom, Spacing.edge)
             }
             .fadingScroll()
             footer
@@ -33,7 +33,7 @@ struct ImportReviewChrome<Content: View>: View {
             Text("\(summary). 추가할 항목을 고르세요.")
                 .font(.system(size: 13)).foregroundStyle(.secondary)
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, Spacing.edge)
     }
 
     private var footer: some View {
@@ -50,6 +50,6 @@ struct ImportReviewChrome<Content: View>: View {
             }
             .controlSize(.large)
         }
-        .padding(14)
+        .padding(Spacing.edge)
     }
 }

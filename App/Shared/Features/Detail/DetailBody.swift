@@ -99,7 +99,8 @@ struct DetailBody: View {
         Text(subscription.notes)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
+            .padding(.horizontal, Spacing.card)
+            .padding(.vertical, 12)
             .panelBackground(radius: Metrics.detailRadius)
     }
 }

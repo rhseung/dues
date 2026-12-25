@@ -12,9 +12,7 @@ struct EditorChrome<Fields: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: 10) { fields }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
+                VStack(spacing: Spacing.between) { fields }.padding(Spacing.edge)
             }
             .fadingScroll()
             HStack {
@@ -29,8 +27,7 @@ struct EditorChrome<Fields: View>: View {
                     .disabled(!canSave)
             }
             .controlSize(.large)
-            .padding(.horizontal, 16)
-            .frame(height: 56)
+            .padding(Spacing.edge)
         }
         .font(.system(size: 13))
         .frame(width: 490, height: 573)

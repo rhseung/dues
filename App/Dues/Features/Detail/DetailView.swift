@@ -10,14 +10,13 @@ struct DetailView: View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                DetailBody(subscription: subscription, sheet: $sheet).padding(.bottom, 12)
+                DetailBody(subscription: subscription, sheet: $sheet).padding(.bottom, Spacing.edge)
             }
             .fadingScroll()
             footer
         }
         .font(.system(size: 13))
-        .padding(.horizontal, 22)
-        .padding(.vertical, 18)
+        .padding(Spacing.edge)
         .frame(width: 441, height: 567)
         .background { DetailBackground(subscription: subscription) }
     }

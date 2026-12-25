@@ -27,7 +27,7 @@ struct ImportReviewView: View {
             title: "\(title)에서 가져오기", summary: "구독 \(candidates.count)개를 찾았어요",
             chosen: selected.count, cancel: { sheet = nil }, add: add,
             content: {
-                if !fresh.isEmpty { listHeader }
+                if !fresh.isEmpty { listHeader.padding(.horizontal, Spacing.card) }
                 GroupPanel {
                     ForEach(candidates) { row($0) }
                 }

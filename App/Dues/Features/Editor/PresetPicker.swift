@@ -15,7 +15,7 @@ struct PresetPicker: View {
                     query: query, startDay: startDay, columns: 2, sheet: $sheet,
                     importFrom: model.chooseImport
                 )
-                .padding(14)
+                .padding(Spacing.edge)
             }
             .fadingScroll()
             HStack(spacing: 10) {
@@ -30,9 +30,11 @@ struct PresetPicker: View {
                 .padding(.horizontal, 12)
                 .frame(height: 32)
                 .background(Color.group, in: .capsule)
-                Button("취소") { sheet = nil }.keyboardShortcut(.cancelAction)
+                Button("취소") { sheet = nil }
+                    .keyboardShortcut(.cancelAction)
+                    .controlSize(.large)
             }
-            .padding(12)
+            .padding(Spacing.edge)
         }
         .frame(width: 428, height: 456)
         .onAppear { isSearching = true }

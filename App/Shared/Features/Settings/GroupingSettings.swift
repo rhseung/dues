@@ -103,7 +103,15 @@ struct GroupingPage<Item: NamedGrouping, Extra: View>: View {
                             if count(item.id) == 0 { remove(item.id) } else { removing = item }
                         }, extra: extra)
                 }
-                Button(addLabel, systemImage: "plus") { save(add()) }.buttonStyle(.borderless)
+                Button {
+                    save(add())
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "plus").frame(width: 18)
+                        Text(addLabel)
+                    }
+                }
+                .buttonStyle(.borderless)
             } footer: {
                 Text(footer)
             }
