@@ -16,5 +16,12 @@ final class Navigation {
 
     enum Chart { case year, category }
 
+    #if os(iOS)
+        /// 아이폰에서 캘린더 위로 넘어가는 화면.
+        var page: Page?
+
+        enum Page: Hashable { case list, stats, settings }
+    #endif
+
     init(month: YearMonth) { self.month = month }
 }
