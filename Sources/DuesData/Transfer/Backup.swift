@@ -88,6 +88,7 @@ struct BackupFile: Codable {
         let order: Int
         var color: String?
         var last4: String?
+        var pattern: String?
     }
 
     let version: Int
@@ -111,7 +112,9 @@ extension BackupFile {
             Group(id: $0.id, name: $0.name, order: $0.order, color: $0.colorHex)
         }
         paymentMethods = library.paymentMethods.map {
-            Group(id: $0.id, name: $0.name, order: $0.order, last4: $0.last4)
+            Group(
+                id: $0.id, name: $0.name, order: $0.order, color: $0.colorHex, last4: $0.last4,
+                pattern: $0.pattern.rawValue)
         }
         subscriptions = library.subscriptions.map(Entry.init)
     }
@@ -129,7 +132,9 @@ extension BackupFile {
                     id: $0.id, name: $0.name, colorHex: $0.color ?? "8E8E93", order: $0.order)
             }
             library.paymentMethods = paymentMethods.map {
-                PaymentMethod(id: $0.id, name: $0.name, last4: $0.last4, order: $0.order)
+                PaymentMethod(
+                    id: $0.id, name: $0.name, last4: $0.last4, colorHex: $0.color,
+                    pattern: $0.pattern.flatMap(PaymentMethod.Pattern.init), order: $0.order)
             }
             library.subscriptions = try subscriptions.map { try $0.subscription }
             return library
