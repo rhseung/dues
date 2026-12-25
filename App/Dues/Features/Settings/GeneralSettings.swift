@@ -85,6 +85,8 @@ struct GeneralSettings: View {
                             }
                         }))
             }
+            // 폼의 스위치 모양이 메뉴 항목까지 내려오면 체크 표시가 사라진다.
+            .toggleStyle(.automatic)
         }
         .fixedSize()
     }

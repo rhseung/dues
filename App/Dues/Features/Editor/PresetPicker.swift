@@ -14,14 +14,14 @@ struct PresetPicker: View {
             query.isEmpty ? ServicePreset.inCategory(category) : ServicePreset.search(query)
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: 8) {
                     customRow
                     if query.isEmpty { importRow }
                     Text(query.isEmpty ? "서비스" : "검색 결과")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                     if query.isEmpty { categoryRow }
-                    LazyVGrid(columns: [GridItem(spacing: 7), GridItem()], spacing: 7) {
+                    LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) {
                         ForEach(results) { preset in
                             tile(preset.name, preset.icon) {
                                 sheet = .add(EditorSeed(preset: preset, startDay: startDay))
@@ -29,7 +29,7 @@ struct PresetPicker: View {
                         }
                     }
                 }
-                .padding(14)
+                .padding(Spacing.edge)
             }
             .fadingScroll()
             HStack(spacing: 10) {
@@ -49,18 +49,20 @@ struct PresetPicker: View {
                 .padding(.horizontal, 12)
                 .frame(height: 32)
                 .background(Color.group, in: .capsule)
-                Button("취소") { sheet = nil }.keyboardShortcut(.cancelAction)
+                Button("취소") { sheet = nil }
+                    .keyboardShortcut(.cancelAction)
+                    .controlSize(.large)
             }
-            .padding(12)
+            .padding(Spacing.edge)
         }
         .frame(width: 428, height: 456)
         .onAppear { isSearching = true }
     }
 
     private var importRow: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("가져오기").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-            HStack(spacing: 7) {
+            HStack(spacing: 8) {
                 ForEach(ImportSource.allCases) { source in
                     Button {
                         model.chooseImport(source)
@@ -77,9 +79,9 @@ struct PresetPicker: View {
                             }
                             .lineLimit(1)
                         }
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, Spacing.card)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: 52)
+                        .tallPanelRow()
                         .background(Color.group, in: .rect(cornerRadius: 14))
                         .overlay {
                             RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline)
@@ -91,7 +93,7 @@ struct PresetPicker: View {
                 }
             }
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 
     private var categoryRow: some View {
@@ -99,7 +101,6 @@ struct PresetPicker: View {
             categoryChip("전체", nil)
             ForEach(ServicePreset.categoryNames, id: \.self) { categoryChip($0, $0) }
         }
-        .padding(.bottom, 2)
     }
 
     private func categoryChip(_ title: String, _ value: String?) -> some View {
@@ -118,14 +119,14 @@ struct PresetPicker: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Spacing.card)
             .frame(height: 40)
             .background(Color.group, in: .rect(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline) }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 
     private var typedName: String { query.trimmingCharacters(in: .whitespaces) }

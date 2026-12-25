@@ -27,7 +27,7 @@ struct ImportReviewView: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if !fresh.isEmpty { listHeader }
+                    if !fresh.isEmpty { listHeader.padding(.horizontal, Spacing.card) }
                     GroupPanel {
                         ForEach(candidates) { row($0) }
                     }
@@ -39,8 +39,8 @@ struct ImportReviewView: View {
                         .font(.system(size: 12)).foregroundStyle(Color.increase)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
+                .padding(.horizontal, Spacing.edge)
+                .padding(.bottom, Spacing.edge)
             }
             .fadingScroll()
             footer
@@ -61,7 +61,7 @@ struct ImportReviewView: View {
             Text("구독 \(candidates.count)개를 찾았어요. 추가할 항목을 고르세요.")
                 .font(.system(size: 13)).foregroundStyle(.secondary)
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, Spacing.edge)
     }
 
     private var listHeader: some View {
@@ -115,7 +115,7 @@ struct ImportReviewView: View {
                 Text(model.text(draft.price)).font(.system(size: 13, weight: .semibold))
             }
         }
-        .frame(height: 54)
+        .tallPanelRow()
         .opacity(candidate.isExisting ? 0.5 : 1)
     }
 
@@ -159,7 +159,7 @@ struct ImportReviewView: View {
             }
             .controlSize(.large)
         }
-        .padding(14)
+        .padding(Spacing.edge)
     }
 
     private func add() {

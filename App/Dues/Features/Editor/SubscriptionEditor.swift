@@ -28,15 +28,14 @@ struct SubscriptionEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: 10) {
+                VStack(spacing: Spacing.between) {
                     iconButton
                     basics
                     amount
                     options
                     notes
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(Spacing.edge)
             }
             .fadingScroll()
             HStack {
@@ -52,8 +51,7 @@ struct SubscriptionEditor: View {
                     .disabled(ready == nil)
             }
             .controlSize(.large)
-            .padding(.horizontal, 16)
-            .frame(height: 56)
+            .padding(Spacing.edge)
         }
         .font(.system(size: 13))
         .frame(width: 490, height: 573)
@@ -180,7 +178,7 @@ struct SubscriptionEditor: View {
         TextField("메모", text: $draft.notes, axis: .vertical)
             .textFieldStyle(.plain)
             .lineLimit(2...5)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Spacing.card)
             .padding(.vertical, 12)
             .background(Color.group, in: .rect(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.hairline) }
