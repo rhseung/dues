@@ -50,7 +50,8 @@ struct MenuBarView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(month.month)월에 남은 결제")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
-                Text(model.text(remaining.money)).font(.system(size: 26, weight: .bold))
+                Text(model.text(remaining.money))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                 Text("이번 달 \(model.text(whole.money))")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 if !whole.missingRates.isEmpty { MissingRatesLabel(total: whole) }

@@ -19,7 +19,7 @@ struct MonthHeader: View {
             }
             .foregroundStyle(.secondary)
             Text(model.text(total.money))
-                .font(.system(size: 35, weight: .bold))
+                .font(.system(size: 35, weight: .bold, design: .rounded))
                 .contentTransition(.numericText())
                 .animation(.snappy, value: total)
                 .accessibilityLabel("\(month.title) 합계 \(model.text(total.money))")

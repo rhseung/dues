@@ -22,6 +22,7 @@ struct MainView: View {
         @Bindable var navigation = model.navigation
         return
             content
+            .background { MainWindowWidth(base: navigation.mode.baseWidth, settings: settings) }
             .toolbar { MainToolbar() }
             .sheet(item: $navigation.sheet) { SheetContent(current: $0, sheet: $navigation.sheet) }
             #if DEBUG
@@ -31,17 +32,18 @@ struct MainView: View {
 
     @ViewBuilder private var content: some View {
         @Bindable var navigation = model.navigation
-        switch navigation.mode {
-        case .calendar:
-            CalendarView(month: $navigation.month, sheet: $navigation.sheet)
-                .frame(width: 616, height: 426)
-        case .table:
-            SubscriptionTable()
-                .frame(width: 760, height: 426)
-        case .stats:
-            StatsView()
-                .frame(width: 616, height: 426)
+        let width = navigation.mode.baseWidth
+        Group {
+            switch navigation.mode {
+            case .calendar: CalendarView(month: $navigation.month, sheet: $navigation.sheet)
+            case .table: SubscriptionTable()
+            case .stats: StatsView()
+            }
         }
+        .frame(
+            minWidth: width, maxWidth: width + MainWindow.growth.width,
+            minHeight: MainWindow.baseHeight,
+            maxHeight: MainWindow.baseHeight + MainWindow.growth.height)
     }
 }
 

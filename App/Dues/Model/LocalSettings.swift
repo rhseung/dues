@@ -14,6 +14,8 @@ final class LocalSettings {
     var backsUpToICloudDrive: Bool {
         didSet { defaults.set(backsUpToICloudDrive, forKey: Key.backup) }
     }
+    /// 메인 창을 기본 너비에서 늘린 만큼.
+    var extraWidth: Double { didSet { defaults.set(extraWidth, forKey: Key.extraWidth) } }
     var reminders: ReminderSettings {
         didSet { defaults.set(try? JSONEncoder().encode(reminders), forKey: Key.reminders) }
     }
@@ -25,6 +27,7 @@ final class LocalSettings {
         static let hasOnboarded = "hasOnboarded"
         static let iCloud = "syncsWithICloud"
         static let backup = "backsUpToICloudDrive"
+        static let extraWidth = "mainWindowExtraWidth"
         static let reminders = "reminders"
     }
 
@@ -38,6 +41,7 @@ final class LocalSettings {
         hasOnboarded = defaults.bool(forKey: Key.hasOnboarded)
         syncsWithICloud = defaults.bool(forKey: Key.iCloud)
         backsUpToICloudDrive = defaults.bool(forKey: Key.backup)
+        extraWidth = defaults.double(forKey: Key.extraWidth)
         reminders =
             defaults.data(forKey: Key.reminders)
             .flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) }
