@@ -15,8 +15,10 @@
             case "import":
                 let url = URL(filePath: parts.last ?? "")
                 Task { await model.readImport(url, title: "App Store") }
-            default:
+            case "statspage", "donut":
                 if screen == "donut" { navigation.chart = .category }
+                navigation.showsStats = true
+            default:
                 navigation.sheet =
                     sheet(screen, day: parts.last.flatMap(CalendarDay.init(iso:)))
                     ?? sheet(screen, name: parts.last, in: model)
@@ -27,7 +29,6 @@
             switch screen {
             case "day": day.map(Sheet.day)
             case "list": .list
-            case "statsheet", "donut": .stats
             case "settings": .settings
             case "presets": .presets(startDay: nil)
             default: nil
