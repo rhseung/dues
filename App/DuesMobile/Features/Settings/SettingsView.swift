@@ -1,15 +1,6 @@
 import DuesData
 import SwiftUI
 
-struct SettingsView: View {
-    @Environment(\.isWide) private var isWide
-    @Binding var sheet: Sheet?
-
-    var body: some View {
-        if isWide { WideSettings(sheet: $sheet) } else { NarrowSettings(sheet: $sheet) }
-    }
-}
-
 extension View {
     func settingsForm() -> some View {
         formStyle(.grouped).scrollContentBackground(.hidden).background(Color.sheet)
@@ -17,53 +8,42 @@ extension View {
 }
 
 /// 아이폰은 자주 바꾸는 설정을 첫 화면에 펼치고 나머지는 안쪽 화면에 둔다.
-private struct NarrowSettings: View {
+struct SettingsPage: View {
     @Environment(AppModel.self) private var model
-    @Environment(LocalSettings.self) private var settings
-    @Binding var sheet: Sheet?
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Group {
-                    Section {
-                        link(
-                            "iCloud와 데이터", "icloud",
-                            value: Launch.shared.isSyncing ? "켬" : "끔"
-                        ) { DataSettings() }
-                    }
-                    CurrencySection()
-                    Section {
-                        let library = model.library
-                        link("카테고리", "tag", value: "\(library.categories.count)") {
-                            CategorySettings()
-                        }
-                        link("결제 수단", "creditcard", value: "\(library.paymentMethods.count)") {
-                            PaymentMethodSettings()
-                        }
-                        link("목록", "list.bullet", value: "\(library.lists.count)") {
-                            ListSettings()
-                        }
-                    }
-                    ReminderSections()
-                    RatesSection()
-                    Section { link("정보", "info.circle", value: "") { AboutSettings() } }
+        Form {
+            Group {
+                Section {
+                    link(
+                        "iCloud와 데이터", "icloud",
+                        value: Launch.shared.isSyncing ? "켬" : "끔"
+                    ) { DataSettings() }
                 }
-                .listRowBackground(Color.group)
-            }
-            .settingsForm()
-            .contentMargins(.top, 12, for: .scrollContent)
-            .scrollIndicators(.never)
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            .navigationTitle("설정")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    CircleButton.close { sheet = nil }
+                CurrencySection()
+                Section {
+                    let library = model.library
+                    link("카테고리", "tag", value: "\(library.categories.count)") {
+                        CategorySettings()
+                    }
+                    link("결제 수단", "creditcard", value: "\(library.paymentMethods.count)") {
+                        PaymentMethodSettings()
+                    }
+                    link("목록", "list.bullet", value: "\(library.lists.count)") {
+                        ListSettings()
+                    }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                ReminderSections()
+                RatesSection()
+                Section { link("정보", "info.circle", value: "") { AboutSettings() } }
             }
+            .listRowBackground(Color.group)
         }
+        .settingsForm()
+        .contentMargins(.top, 12, for: .scrollContent)
+        .scrollIndicators(.never)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .navigationTitle("설정")
     }
 
     private func link(
@@ -91,7 +71,8 @@ private struct NarrowSettings: View {
     }
 }
 
-private struct WideSettings: View {
+/// 아이패드의 설정.
+struct SettingsSheet: View {
     @Binding var sheet: Sheet?
     @State private var tab = Tab.general
 

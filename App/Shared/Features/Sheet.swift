@@ -12,8 +12,6 @@ enum Sheet: Identifiable, Hashable {
     #if os(iOS)
         // Mac에서는 창의 화면이거나 따로 열리는 창이다.
         case day(CalendarDay)
-        case list
-        case stats
         case settings
     #elseif DEBUG
         case logos

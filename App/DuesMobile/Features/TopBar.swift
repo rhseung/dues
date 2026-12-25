@@ -16,10 +16,12 @@ struct TopBar: View {
                 mode(.table, "표", "list.bullet")
                 mode(.stats, "통계", "chart.bar")
             } else {
-                icon("목록과 검색", "list.bullet") { navigation.sheet = .list }
-                icon("통계", "chart.bar") { navigation.sheet = .stats }
+                icon("목록과 검색", "list.bullet") { navigation.page = .list }
+                icon("통계", "chart.bar") { navigation.page = .stats }
             }
-            icon("설정", "gearshape") { navigation.sheet = .settings }
+            icon("설정", "gearshape") {
+                if isWide { navigation.sheet = .settings } else { navigation.page = .settings }
+            }
         }
         .frame(height: 44)
         .padding(.leading, isWide ? 32 : 20)
