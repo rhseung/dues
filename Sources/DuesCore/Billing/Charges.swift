@@ -3,11 +3,17 @@ import Foundation
 public struct Charge: Hashable, Sendable {
     public let subscriptionID: UUID
     public let day: CalendarDay
+    /// 나눠 내는 구독이면 내 몫이다.
     public let price: Money
 }
 
 extension Subscription {
     public var firstChargeDay: CalendarDay { trialEndDay ?? startDay }
+
+    /// 그날의 가격에서 내가 내는 몫.
+    public func share(on day: CalendarDay) -> Money {
+        prices.price(on: day).divided(by: people)
+    }
 
     /// 결제가 일어날 수 있는 마지막 날. `nil`이면 끝이 없다.
     var lastPossibleDay: CalendarDay? {
@@ -25,7 +31,7 @@ extension Subscription {
         var index = cycle.firstIndex(from: firstChargeDay, reaching: days.lowerBound)
         while let day = cycle.day(index, from: firstChargeDay), day <= upper {
             if day >= days.lowerBound {
-                result.append(Charge(subscriptionID: id, day: day, price: prices.price(on: day)))
+                result.append(Charge(subscriptionID: id, day: day, price: share(on: day)))
             }
             index += 1
         }
@@ -37,13 +43,13 @@ extension Subscription {
         guard let day = cycle.day(index, from: firstChargeDay), day >= today,
             day <= lastPossibleDay ?? day
         else { return nil }
-        return Charge(subscriptionID: id, day: day, price: prices.price(on: day))
+        return Charge(subscriptionID: id, day: day, price: share(on: day))
     }
 
     public func monthlyEquivalent(on day: CalendarDay) -> Money {
         let price = prices.price(on: day)
-        return Money(rounding: price.amount * cycle.chargesPerMonth, price.currency)
-            ?? .zero(price.currency)
+        let share = price.amount * cycle.chargesPerMonth / Decimal(max(people, 1))
+        return Money(rounding: share, price.currency) ?? .zero(price.currency)
     }
 }
 

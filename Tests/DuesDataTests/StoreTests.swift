@@ -12,10 +12,12 @@ import Testing
         input.listID = Defaults.lists[1].id
         input.categoryID = Defaults.categories[2].id
         input.paymentMethodID = UUID()
-        input.icon = ServiceIcon(symbol: "☁️", colorHex: "0A84FF")
+        input.icon = ServiceIcon(
+            symbol: "☁️", colorHex: "0A84FF", image: Data([1, 2, 3]))
         input.reminder = .daysBefore(3)
         input.notes = "가족과 나눠 씀"
         input.cancelURL = URL(string: "https://example.com/cancel")
+        input.people = 4
         let saved = try DuesStore(directory: directory).add(input)
         let library = try DuesStore(directory: directory).library()
         #expect(library.subscriptions == [saved])
@@ -85,7 +87,10 @@ import Testing
         let store = try makeStore()
         var bad = try draft("  ", won(-1))
         bad.endDay = try day("2025-01-01")
-        #expect(throws: StoreError.invalid([.emptyName, .negativePrice, .endsBeforeStart])) {
+        bad.people = 0
+        #expect(
+            throws: StoreError.invalid([.emptyName, .negativePrice, .endsBeforeStart, .badPeople])
+        ) {
             try store.add(bad)
         }
     }

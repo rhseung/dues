@@ -30,6 +30,11 @@ public struct Money: Hashable, Sendable {
         Decimal(minorUnits) / pow(Decimal(10), currency.minorUnitDigits)
     }
 
+    /// 똑같이 나눈 한 사람의 몫. 최소 단위에서 반올림한다.
+    public func divided(by people: Int) -> Money {
+        Money(rounding: amount / Decimal(max(people, 1)), currency) ?? self
+    }
+
     /// 지역 설정과 무관한 표기. JSON 출력과 CSV에 쓴다. 예: `120.00`, `17000`.
     public var plainText: String {
         let digits = currency.minorUnitDigits

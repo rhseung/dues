@@ -20,7 +20,7 @@ struct DetailView: View {
                 }
                 .padding(.bottom, 12)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .fadingScroll()
             footer
         }
         .font(.system(size: 13))
@@ -80,6 +80,7 @@ struct DetailView: View {
     }
 
     private var facts: some View {
+        let share = subscription.share(on: model.today)
         let next = subscription.nextCharge(from: model.today)
         let spent = model.calculator(for: [subscription])
             .spent(on: subscription, through: model.today)
@@ -90,7 +91,7 @@ struct DetailView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(model.text(subscription.prices.price(on: model.today)))
-                            .fontWeight(.semibold)
+                            .fontWeight(.semibold).fontDesign(.rounded)
                         Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary)
                     }
                     .contentShape(.rect)
@@ -99,12 +100,25 @@ struct DetailView: View {
                 .help("가격 기록 보기")
                 .accessibilityHint("가격 기록 보기")
             }
+            if subscription.people > 1 {
+                PanelRow(label: "내 부담 (\(subscription.people)명)") {
+                    Text(model.text(share)).fontWeight(.semibold).fontDesign(.rounded)
+                }
+            }
+            if let converted = model.convertedText(share) {
+                PanelRow(label: "환산 금액") {
+                    Text(converted).fontDesign(.rounded)
+                        .help("마지막으로 받은 환율로 계산했어요")
+                }
+            }
             PanelRow(label: nextLabel) {
                 Text(
                     next.map { "\($0.day.longText) (\($0.day.relativeText(from: model.today)))" }
                         ?? "없음")
             }
-            PanelRow(label: "총 지출") { Text(model.text(spent.money)).fontWeight(.semibold) }
+            PanelRow(label: "총 지출") {
+                Text(model.text(spent.money)).fontWeight(.semibold).fontDesign(.rounded)
+            }
             PanelRow(label: "알림") { Text(subscription.reminder.label) }
         }
     }

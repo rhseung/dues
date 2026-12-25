@@ -15,6 +15,9 @@ public struct SubscriptionDraft: Hashable, Sendable {
     public var reminder = Reminder.standard
     public var notes = ""
     public var cancelURL: URL?
+    public var people = 1
+
+    public static let allowedPeople = 1...20
 
     public init(name: String, price: Money, cycle: BillingCycle, startDay: CalendarDay) {
         self.name = name
@@ -36,10 +39,12 @@ public struct SubscriptionDraft: Hashable, Sendable {
         reminder = subscription.reminder
         notes = subscription.notes
         cancelURL = subscription.cancelURL
+        people = subscription.people
     }
 
     public enum Problem: Hashable, Sendable, CaseIterable {
         case emptyName, negativePrice, trialEndsBeforeStart, endsBeforeStart, badReminder
+        case badPeople
     }
 
     public var problems: [Problem] {
@@ -51,6 +56,7 @@ public struct SubscriptionDraft: Hashable, Sendable {
         if case .daysBefore(let days) = reminder, !(0...30).contains(days) {
             result.append(.badReminder)
         }
+        if !Self.allowedPeople.contains(people) { result.append(.badPeople) }
         return result
     }
 
@@ -73,6 +79,6 @@ public struct SubscriptionDraft: Hashable, Sendable {
             id: id, name: trimmedName, prices: prices, cycle: cycle, startDay: startDay,
             trialEndDay: trialEndDay, endDay: endDay, status: old?.status ?? .active,
             listID: listID, categoryID: categoryID, paymentMethodID: paymentMethodID, icon: icon,
-            reminder: reminder, notes: notes, cancelURL: cancelURL)
+            reminder: reminder, notes: notes, cancelURL: cancelURL, people: people)
     }
 }

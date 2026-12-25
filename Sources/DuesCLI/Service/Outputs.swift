@@ -60,6 +60,9 @@ struct SubscriptionOutput: Encodable {
     let reminder: String
     let notes: String?
     let cancelUrl: String?
+    /// 나눠 낼 때만 나온다. `amount`는 나누기 전 금액이고 `myAmount`가 내 몫이다.
+    let people: Int?
+    let myAmount: String?
 
     init(_ subscription: Subscription, in library: Library, today: CalendarDay) {
         id = subscription.id.uuidString
@@ -89,6 +92,9 @@ struct SubscriptionOutput: Encodable {
             }
         notes = subscription.notes.isEmpty ? nil : subscription.notes
         cancelUrl = subscription.cancelURL?.absoluteString
+        let isShared = subscription.people > 1
+        people = isShared ? subscription.people : nil
+        myAmount = isShared ? subscription.share(on: today).plainText : nil
     }
 
     var line: String {

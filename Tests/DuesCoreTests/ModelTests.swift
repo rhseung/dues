@@ -74,3 +74,45 @@ import Testing
         #expect(history.price(on: today.adding(days: -1)) == won(1))
     }
 }
+
+@Suite struct WebAddressTests {
+    @Test func acceptsWhatPeopleType() {
+        #expect(
+            URL(webAddress: " netflix.com/cancel ")?.absoluteString == "https://netflix.com/cancel")
+        #expect(URL(webAddress: "http://example.com")?.absoluteString == "http://example.com")
+        for bad in ["", "넷플릭스", "netflix", "ftp://example.com", "javascript:alert(1)"] {
+            #expect(URL(webAddress: bad) == nil, "\(bad)")
+        }
+    }
+}
+
+@Suite struct SubscriptionKindTests {
+    private func kinds(_ subscription: Subscription) throws -> [SubscriptionKind] {
+        let today = try day("2026-12-25")
+        return SubscriptionKind.allCases.filter {
+            $0.includes(subscription, on: today, base: .krw)
+        }
+    }
+
+    @Test func subscriptionsFallIntoEveryMatchingKind() throws {
+        #expect(try kinds(makeSubscription(start: "2026-01-09")) == [.thisMonth])
+        #expect(
+            try kinds(makeSubscription(start: "2026-12-20", trialEnd: "2027-01-05")) == [.trial])
+        var shared = try makeSubscription(
+            price: Money(minorUnits: 9_900, currency: .usd), cycle: .yearly, start: "2026-03-01")
+        shared.people = 4
+        #expect(try kinds(shared) == [.yearly, .foreign, .shared])
+        #expect(
+            try kinds(makeSubscription(cycle: .every(12, .month), start: "2026-03-01"))
+                == [.yearly])
+    }
+
+    @Test func stoppedSubscriptionsLeaveTheOtherKinds() throws {
+        let stopped = try makeSubscription(
+            cycle: .yearly, start: "2026-03-01", status: .canceled(on: day("2026-05-01")))
+        #expect(try kinds(stopped) == [.stopped])
+        let paidThisMonth = try makeSubscription(
+            start: "2026-01-09", status: .archived(on: day("2026-12-10")))
+        #expect(try kinds(paidThisMonth) == [.thisMonth, .stopped])
+    }
+}

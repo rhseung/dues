@@ -53,7 +53,9 @@ struct GroupPanel<Content: View>: View {
         VStack(spacing: 0) {
             Group(subviews: content) { rows in
                 ForEach(rows) { row in
-                    if row.id != rows.first?.id { Divider().overlay(Color.hairline) }
+                    if row.id != rows.first?.id {
+                        Rectangle().fill(Color.hairline).frame(height: 1)
+                    }
                     row
                 }
             }
