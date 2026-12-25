@@ -4,7 +4,7 @@ struct AboutSettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("버전", value: version)
+                LabeledContent("버전") { Text(version).fontDesign(.rounded) }
                 link("업데이트 확인", "https://github.com/rhseung/dues/releases")
             }
             .settingsRows()
