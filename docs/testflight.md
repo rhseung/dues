@@ -8,5 +8,16 @@ App Store Connect에 앱을 등록했다면 `make testflight`로 올릴 파일�
    필드를 만듭니다.
 2. CloudKit Console에서 개발 스키마에 남은 시험용 항목이 없는지 보고 운영 저장소에 배포합니다.
 
+아이폰과 아이패드 앱, Mac 앱을 차례로 올립니다. 하나만 올리려면 `PLATFORMS=macos`나 `PLATFORMS=ios`를 붙입니다.
+
 빌드 번호는 커밋 수라서 `main`에서만 올릴 수 있습니다. 올린 빌드는 내부 테스터만 받을 수 있고 App Store 심사에는 쓸 수
 없습니다.
+
+## Mac 앱
+
+TestFlight용 Mac 앱은 샌드박스를 켜고 빌드합니다. 데이터는 직접 빌드한 앱과 같은 `~/Library/Application Support/Dues`에
+저장하므로 `dues` 명령과 MCP도 그대로 쓸 수 있습니다. 이유는 [결정 기록](decisions/0006-mac-sandbox.md)에 있습니다.
+
+직접 빌드한 앱에서 iCloud 동기화를 켜면 개발 저장소에 연결됩니다. 한 데이터 폴더를 두 저장소에 번갈아 연결하지 않도록,
+TestFlight 앱으로 바꿀 때는 설정에서 백업 파일을 저장하고 데이터 폴더를 옮겨 둔 다음 새 앱에서 되돌립니다. 그 뒤에
+개발용 앱을 실행할 때는 `DUES_DATA_DIR`로 다른 폴더를 씁니다.
