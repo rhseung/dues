@@ -16,7 +16,8 @@ struct RootView: View {
         Group {
             if isWide {
                 VStack(spacing: 0) {
-                    TopBar()
+                    // 통계 바탕의 색이 막대 뒤까지 번져서 막대를 위에 둔다.
+                    TopBar().zIndex(1)
                     wideContent
                 }
             } else {

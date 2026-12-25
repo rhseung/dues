@@ -2,6 +2,8 @@ import DuesData
 import SwiftUI
 
 struct TopBar: View {
+    static let height: CGFloat = 44
+
     @Environment(AppModel.self) private var model
     @Environment(\.isWide) private var isWide
 
@@ -9,21 +11,25 @@ struct TopBar: View {
         let navigation = model.navigation
         HStack(spacing: isWide ? 6 : 0) {
             ListMenu()
+            if isWide, navigation.mode == .stats { YearMenu(isPlain: true).padding(.leading, 16) }
             Spacer()
-            if isWide {
-                if navigation.mode == .table { tableTools(navigation) }
-                mode(.calendar, "캘린더", "calendar")
-                mode(.table, "표", "list.bullet")
-                mode(.stats, "통계", "chart.bar")
-            } else {
-                icon("목록과 검색", "list.bullet") { navigation.sheet = .list }
-                icon("통계", "chart.bar") { navigation.showsStats = true }
+            if isWide, navigation.mode == .table { tableTools(navigation) }
+            HStack(spacing: 0) {
+                if isWide {
+                    mode(.calendar, "캘린더", "calendar")
+                    mode(.table, "표", "list.bullet")
+                    mode(.stats, "통계", "chart.bar")
+                } else {
+                    icon("목록과 검색", "list.bullet") { navigation.sheet = .list }
+                    icon("통계", "chart.bar") { navigation.showsStats = true }
+                }
+                icon("설정", "gearshape") { navigation.sheet = .settings }
             }
-            icon("설정", "gearshape") { navigation.sheet = .settings }
+            .padding(.horizontal, 6)
+            .glassEffect(.regular.interactive(), in: .capsule)
         }
-        .frame(height: 44)
-        .padding(.leading, isWide ? 32 : 20)
-        .padding(.trailing, isWide ? 24 : 10)
+        .frame(height: Self.height)
+        .padding(.horizontal, isWide ? Metrics.tablePadding : 18)
     }
 
     @ViewBuilder private func tableTools(_ navigation: Navigation) -> some View {
@@ -47,7 +53,7 @@ struct TopBar: View {
     ) -> some View {
         Button(label, systemImage: symbol, action: action)
             .labelStyle(.iconOnly)
-            .font(.system(size: 20))
+            .font(.system(size: 18))
             .foregroundStyle(style)
             .frame(width: 44, height: 44)
             .contentShape(.rect)
