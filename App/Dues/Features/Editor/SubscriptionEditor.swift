@@ -8,6 +8,7 @@ struct SubscriptionEditor: View {
     @Binding var sheet: Sheet?
 
     @State private var amountText: String
+    @State private var cancelText: String
     @State private var isChoosingIcon = false
     @State private var isConfirmingDuplicate = false
     @FocusState private var focus: Field?
@@ -19,6 +20,7 @@ struct SubscriptionEditor: View {
         _amountText = State(
             initialValue: editing == nil && draft.price.minorUnits == 0
                 ? "" : draft.price.plainText)
+        _cancelText = State(initialValue: draft.cancelURL?.absoluteString ?? "")
         self.editing = editing
         _sheet = sheet
     }
@@ -128,6 +130,14 @@ struct SubscriptionEditor: View {
                     .focused($focus, equals: .amount)
                 CurrencyPicker(currency: currency)
             }
+            PanelRow(label: "나눠 내는 인원") {
+                if draft.people > 1, let share = parsedPrice?.divided(by: draft.people) {
+                    Text("내 부담 \(model.text(share))").foregroundStyle(.secondary)
+                }
+                Stepper(
+                    draft.people == 1 ? "혼자" : "\(draft.people)명", value: $draft.people,
+                    in: SubscriptionDraft.allowedPeople)
+            }
         }
     }
 
@@ -155,6 +165,11 @@ struct SubscriptionEditor: View {
                     }
                 }
                 .compactMenu()
+            }
+            PanelRow(label: "해지 페이지", icon: "link") {
+                TextField("해지 페이지", text: $cancelText, prompt: Text("웹 주소"))
+                    .textFieldStyle(.plain)
+                    .multilineTextAlignment(.trailing)
             }
         }
     }
@@ -195,6 +210,8 @@ struct SubscriptionEditor: View {
         guard let price = parsedPrice else { return nil }
         var result = draft
         result.price = price
+        result.cancelURL = URL(webAddress: cancelText)
+        if result.cancelURL == nil, hasCancelText { return nil }
         return result.problems.isEmpty ? result : nil
     }
 
@@ -203,10 +220,13 @@ struct SubscriptionEditor: View {
         return Decimal(strict: text).flatMap { Money($0, draft.price.currency) }
     }
 
+    private var hasCancelText: Bool { !cancelText.allSatisfy(\.isWhitespace) }
+
     private var problem: String? {
         if !amountText.isEmpty, parsedPrice == nil { return "금액을 확인하세요" }
         if draft.problems.contains(.trialEndsBeforeStart) { return "체험이 시작 전에 끝나요" }
         if draft.problems.contains(.endsBeforeStart) { return "종료일이 \(startLabel)보다 빨라요" }
+        if hasCancelText, URL(webAddress: cancelText) == nil { return "해지 페이지 주소를 확인하세요" }
         return nil
     }
 

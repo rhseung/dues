@@ -11,6 +11,7 @@ final class Navigation {
     var sheet: Sheet?
     var query = ""
     var isSearching = false
+    var kind: SubscriptionKind?
     var chart = Chart.year
 
     enum Chart { case year, category }

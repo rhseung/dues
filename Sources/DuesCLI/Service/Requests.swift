@@ -16,6 +16,7 @@ struct SubscriptionFields: Decodable, Equatable {
     var reminder: String?
     var notes: String?
     var cancelUrl: String?
+    var people: Int?
 
     /// 값을 지우는 말.
     static let none = "none"
@@ -65,6 +66,7 @@ struct SubscriptionFields: Decodable, Equatable {
         if let reminder { draft.reminder = try Parse.reminder(reminder) }
         if let notes { draft.notes = notes == Self.none ? "" : notes }
         if let cancelUrl { draft.cancelURL = try Parse.url(cancelUrl) }
+        if let people { draft.people = people }
     }
 }
 

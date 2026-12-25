@@ -80,6 +80,13 @@ final class AppModel {
 
     func text(_ money: Money) -> String { format.string(money) }
 
+    /// 기본 통화로 바꾼 금액. 이미 기본 통화이거나 환율이 없으면 `nil`.
+    func convertedText(_ money: Money) -> String? {
+        let base = library.preferences.baseCurrency
+        guard money.currency != base else { return nil }
+        return rates?.exchangeRates.convert(money, to: base).map { "약 \(text($0))" }
+    }
+
     func compactText(_ money: Money) -> String {
         MoneyFormat(locale: .current, hidesDecimals: true, abbreviates: true).string(money)
     }

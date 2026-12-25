@@ -89,7 +89,7 @@ struct DetailView: View {
                     sheet = .priceHistory(subscription.id)
                 } label: {
                     HStack(spacing: 6) {
-                        Text(model.text(subscription.prices.price(on: model.today)))
+                        MoneyLabel(money: subscription.prices.price(on: model.today))
                             .fontWeight(.semibold)
                         Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary)
                     }
@@ -98,6 +98,11 @@ struct DetailView: View {
                 .buttonStyle(.plain)
                 .help("가격 기록 보기")
                 .accessibilityHint("가격 기록 보기")
+            }
+            if subscription.people > 1 {
+                PanelRow(label: "내 부담 (\(subscription.people)명)") {
+                    MoneyLabel(money: subscription.share(on: model.today)).fontWeight(.semibold)
+                }
             }
             PanelRow(label: nextLabel) {
                 Text(

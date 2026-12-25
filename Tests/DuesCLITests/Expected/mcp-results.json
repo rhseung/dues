@@ -62,7 +62,7 @@
   {
     "content" : [
       {
-        "text" : "{\n  \"error\" : {\n    \"code\" : \"invalid_input\",\n    \"hint\" : \"쓸 수 있는 인자: amount, cancel_url, category, currency, dry_run, end, every, id, list, name, notes, payment_method, reminder, start, trial_end\",\n    \"message\" : \"모르는 인자입니다: amonut\"\n  }\n}",
+        "text" : "{\n  \"error\" : {\n    \"code\" : \"invalid_input\",\n    \"hint\" : \"쓸 수 있는 인자: amount, cancel_url, category, currency, dry_run, end, every, id, list, name, notes, payment_method, people, reminder, start, trial_end\",\n    \"message\" : \"모르는 인자입니다: amonut\"\n  }\n}",
         "type" : "text"
       }
     ],
