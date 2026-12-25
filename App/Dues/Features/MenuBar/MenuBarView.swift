@@ -65,16 +65,17 @@ struct MenuBarView: View {
                     Text("Dues 열기").frame(maxWidth: .infinity)
                 }
                 Button("구독 추가", systemImage: "plus") { show(.presets(startDay: nil)) }
-                    .labelStyle(.iconOnly).help("구독 추가")
+                    .help("구독 추가")
                 Button("설정", systemImage: "gearshape") {
                     dismiss()
                     NSApp.activate()
                     openSettings()
                 }
-                .labelStyle(.iconOnly).help("설정")
+                .help("설정")
                 Button("종료", systemImage: "power") { NSApp.terminate(nil) }
-                    .labelStyle(.iconOnly).help("Dues 종료")
+                    .help("Dues 종료")
             }
+            .labelStyle(FixedIconLabelStyle())
             .controlSize(.large)
         }
         .font(.system(size: 13))
@@ -131,5 +132,12 @@ struct MenuBarView: View {
         model.navigation.sheet = sheet
         NSApp.activate()
         openWindow(id: "main")
+    }
+}
+
+/// 버튼은 아이콘 크기를 따라가서, 그대로 두면 낮은 "+" 버튼만 작아진다. 글 한 줄 높이로 맞춘다.
+private struct FixedIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Label(configuration).labelStyle(.iconOnly).frame(width: 18, height: 16)
     }
 }
