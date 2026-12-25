@@ -1,4 +1,5 @@
 import DuesData
+import Foundation
 import Testing
 
 @Suite struct PresetTests {
@@ -45,6 +46,27 @@ import Testing
         #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
         #expect(ServicePreset.matching("톡서랍 플러스")?.name == "톡클라우드")
         #expect(ServicePreset.matching("동네 헬스장") == nil)
+    }
+
+    @Test func accentUsesTheLogoColorWhenItsBackgroundIsGray() {
+        func accent(_ name: String) -> String? {
+            ServicePreset.icon(for: name).accentHex(for: name)
+        }
+        #expect(accent("Netflix Premium") == "E50914")
+        #expect(accent("Spotify") == "1ED760")
+        #expect(accent("GitHub") == ServicePreset.matching("GitHub")?.colorHex)
+        #expect(accent("동네 헬스장") == nil)
+    }
+
+    @Test func accentKeepsWhatThePersonChose() {
+        let background = ServicePreset.icon(for: "Netflix").colorHex
+        #expect(
+            ServiceIcon(symbol: nil, colorHex: "0A84FF").accentHex(for: "Netflix") == "0A84FF")
+        #expect(
+            ServiceIcon(symbol: "🍿", colorHex: background).accentHex(for: "Netflix") == background)
+        #expect(
+            ServiceIcon(symbol: nil, colorHex: background, image: Data([1]))
+                .accentHex(for: "Netflix") == background)
     }
 
     @Test func resettingAnIconBringsBackTheServiceColor() {
