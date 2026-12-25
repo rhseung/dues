@@ -19,7 +19,7 @@ struct CapsuleMenu<Value: Hashable>: View {
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
             }
             .font(.capsule)
-            .padding(.horizontal, Metrics.capsuleHeight * 0.45)
+            .padding(.horizontal, Metrics.capsulePadding + 1)
             .frame(height: Metrics.capsuleHeight)
             .background(Color.control, in: .capsule)
             .contentShape(.capsule)

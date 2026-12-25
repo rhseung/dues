@@ -55,6 +55,7 @@ extension Font {
     static let panel = Font.system(size: 13)
     static let panelNote = Font.system(size: 12)
     static let panelCaption = Font.system(size: 11)
+    static let rowCaption = Font.system(size: 11.5)
     static let chip = Font.system(size: 11.5, weight: .semibold)
     static let capsule = Font.system(size: 12, weight: .semibold)
     static let monthTitle = Font.system(size: 16, weight: .medium)

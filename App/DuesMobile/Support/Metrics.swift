@@ -56,6 +56,7 @@ extension Font {
     static let panel = Font.callout
     static let panelNote = Font.footnote
     static let panelCaption = Font.footnote
+    static let rowCaption = Font.footnote
     static let chip = Font.system(.subheadline, weight: .semibold)
     static let capsule = Font.system(.subheadline, weight: .semibold)
     static let monthTitle = Font.system(.body, weight: .medium)

@@ -32,6 +32,7 @@ extension Color {
 enum Device {
     /// 화면 글에 나오는 기기 이름.
     static let name = "Mac"
+    static let mainScreen = "메인 창"
     static let settingsApp = "시스템 설정"
     /// 백업 파일 이름에 넣어 기기를 구분하는 이름.
     static var uniqueName: String { Host.current().localizedName ?? name }

@@ -51,29 +51,28 @@ struct OnboardingView: View {
 
     private var title: String {
         switch step {
-        case .welcome: "Dues에 오신 걸 환영해요"
-        case .reminders: "결제 전에 알려 드릴게요"
-        case .sync: hasCloud ? "Mac과 같은 구독을 봐요" : "데이터는 이 \(Device.name)에만 저장돼요"
+        case .welcome: "Dues"
+        case .reminders: "결제 알림"
+        case .sync: hasCloud ? "iCloud 동기화" : "이 \(Device.name)에만 저장"
         }
     }
 
     private var text: String {
         switch step {
-        case .welcome: "매달 나가는 구독 결제를 달력 한 장으로 보여 드려요. 언제 얼마가 나가는지 한눈에 볼 수 있어요."
-        case .reminders:
-            "결제일 하루 전 오전 9시에 알림을 보내요. 무료 체험이 끝나기 전에도 알려 드려요. 시각은 설정에서 바꿀 수 있어요."
+        case .welcome: "구독 결제일과 금액을 달력에서 확인하세요."
+        case .reminders: "결제일 하루 전 오전 9시에 알려 줘요.\n시각은 설정에서 바꿀 수 있어요."
         case .sync:
             hasCloud
-                ? "같은 Apple 계정의 iPhone, iPad, Mac이 iCloud로 구독을 맞춰요. 계정을 새로 만들지 않아도 돼요."
-                : "계정도 서버도 없어요. 다른 기기로 옮기려면 설정에서 백업 파일을 저장하세요."
+                ? "iPhone, iPad, Mac에 같은 구독 목록이 보여요."
+                : "다른 기기로 옮기려면 설정에서 백업 파일을 저장하세요."
         }
     }
 
     private var action: String {
         switch step {
         case .welcome: "계속"
-        case .reminders: "알림 허용"
-        case .sync: hasCloud ? "iCloud로 맞추기" : "시작하기"
+        case .reminders: "알림 켜기"
+        case .sync: hasCloud ? "동기화 켜기" : "시작하기"
         }
     }
 

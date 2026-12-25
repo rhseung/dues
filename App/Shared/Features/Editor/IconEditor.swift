@@ -30,7 +30,7 @@ struct IconEditor: View {
                     .help("서비스 로고나 이름의 첫 글자로 되돌리기")
             }
             TextField("글자나 이모지", text: letters).boxedField()
-            LazyVGrid(columns: Metrics.swatchColumns, spacing: Metrics.swatchSpacing) {
+            LazyVGrid(columns: Metrics.swatchColumns, spacing: 8) {
                 ForEach(Self.symbols, id: \.1) { name, symbol in button(name, symbol) }
             }
             // 사진은 원을 가득 채워서, 색은 달력 칸과 상세 화면의 바탕에만 쓰인다.
