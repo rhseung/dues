@@ -66,6 +66,7 @@ struct PriceChart: View {
                     .interpolationMethod(.stepEnd)
             }
             .foregroundStyle(.primary)
+            .chartYScale(domain: range)
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
@@ -86,6 +87,14 @@ struct PriceChart: View {
         let entries = PriceEntry.all(of: subscription)
         guard let last = entries.last, last.day < model.today else { return entries }
         return entries + [PriceEntry(day: model.today, price: last.price, previous: last.price)]
+    }
+
+    /// 가격이 바뀐 적이 없으면 선을 가운데에 둔다. 자동 범위에서는 금액 밑에 붙어 밑줄처럼 보인다.
+    private var range: ClosedRange<Decimal> {
+        let amounts = points.map(\.price.amount)
+        let (low, high) = (amounts.min() ?? 0, amounts.max() ?? 0)
+        let margin = low == high ? max(high / 2, 1) : (high - low) / 8
+        return low - margin...high + margin
     }
 
     private func growth(from first: Money, to last: Money) -> Int? {

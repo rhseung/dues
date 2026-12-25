@@ -54,6 +54,7 @@ private struct NarrowSettings: View {
             .settingsForm()
             .contentMargins(.top, 12, for: .scrollContent)
             .scrollIndicators(.never)
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -73,6 +74,7 @@ private struct NarrowSettings: View {
                 .settingsForm()
                 .contentMargins(.top, 12, for: .scrollContent)
                 .scrollIndicators(.never)
+                .scrollEdgeEffectStyle(.soft, for: .top)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
         } label: {

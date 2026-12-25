@@ -25,7 +25,7 @@ struct ReminderSections: View {
                         NotificationCenter.default.publisher(for: Device.didBecomeActive)
                     ) { _ in Task { await refresh() } }
                 if settings.reminders.isEnabled, status != .authorized {
-                    LabeledContent("알림이 막혀 있어요") {
+                    LabeledContent(status == .denied ? "알림이 막혀 있어요" : "알림을 아직 허용하지 않았어요") {
                         Button(
                             status == .denied ? "\(Device.settingsApp) 열기" : "알림 허용", action: allow)
                     }
