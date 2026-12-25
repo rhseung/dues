@@ -42,8 +42,11 @@ struct SettingsView: View {
                 // 위쪽은 도구 막대가 이미 흐리게 한다.
                 .fadingScroll(.bottom)
                 .navigationTitle((tab ?? .general).rawValue)
+                // 버튼이 없는 탭에서도 도구 막대를 남긴다. 없어지면 탭을 바꿀 때마다 창 높이가 달라진다.
+                .toolbar { ToolbarSpacer(.flexible) }
         }
         .frame(width: 760, height: 540)
+        .background { UnifiedToolbar() }
     }
 
     @ViewBuilder private var page: some View {
@@ -55,6 +58,19 @@ struct SettingsView: View {
         case .lists: ListSettings()
         case .data: DataSettings()
         case .about: AboutSettings()
+        }
+    }
+}
+
+/// 설정 창은 도구 막대 버튼을 제목 아래에 따로 놓고 창을 그만큼 키운다. `windowToolbarStyle`은 이 창에 듣지 않는다.
+private struct UnifiedToolbar: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Setter() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Setter: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.toolbarStyle = .unified
         }
     }
 }
