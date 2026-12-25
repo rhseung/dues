@@ -35,7 +35,7 @@ struct StatsView: View {
 
     private func charts(_ spending: YearlySpending, in size: CGSize) -> some View {
         let width = (size.width - 24) / 2
-        let legend = CGFloat(spending.categories.count) * CategoryLegend.rowHeight
+        let legend = CGFloat(spending.categories.count) * LegendRow.height
         return HStack(spacing: 24) {
             MonthlyChart(
                 spending: spending,
@@ -47,11 +47,46 @@ struct StatsView: View {
                     spending: spending,
                     diameter: max(min(width - 60, size.height - legend - 60, 300), 140),
                     selected: $category)
-                CategoryLegend(spending: spending, selected: $category)
-                    .frame(maxWidth: 320)
+                VStack(spacing: 0) {
+                    ForEach(Array(spending.categories.enumerated()), id: \.offset) { index, share in
+                        Button {
+                            category = index
+                        } label: {
+                            LegendRow(
+                                share: share, spending: spending, isSelected: index == category)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: 320)
             }
             .frame(width: width)
         }
         .frame(height: size.height)
+    }
+}
+
+private struct LegendRow: View {
+    static let height: CGFloat = 34
+
+    @Environment(AppModel.self) private var model
+    let share: CategorySpending
+    let spending: YearlySpending
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle().fill(model.categoryColor(share)).frame(width: 9, height: 9)
+            Text(model.categoryName(share)).fontWeight(isSelected ? .semibold : .regular)
+            Spacer()
+            Text(model.compactText(share.total.money)).fontWeight(.semibold).fontDesign(.rounded)
+            Text("\(share.percent(of: spending))%").foregroundStyle(.secondary).fontDesign(.rounded)
+                .frame(width: 42, alignment: .trailing)
+        }
+        .font(.subheadline)
+        .frame(height: Self.height)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

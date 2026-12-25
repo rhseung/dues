@@ -1,11 +1,13 @@
 import DuesData
 import SwiftUI
 
-/// 아이폰의 구독 목록.
-struct ListPage: View {
+/// 아이폰의 구독 목록. 상세 화면은 위에 겹쳐 띄워서, 닫으면 보던 자리로 돌아온다.
+struct ListSheet: View {
     @Environment(AppModel.self) private var model
+    @Binding var sheet: Sheet?
     @State private var column = SubscriptionColumn.next
     @State private var isDescending = false
+    @State private var opened: Sheet?
 
     var body: some View {
         @Bindable var navigation = model.navigation
@@ -13,7 +15,8 @@ struct ListPage: View {
         let sorted = model.tableRows(subscriptions, sortedBy: column)
         let rows = isDescending ? sorted.reversed() : sorted
         VStack(spacing: 0) {
-            KindChips().padding(.horizontal, 16).padding(.vertical, 10)
+            bar(subscriptions)
+            KindChips().padding(.horizontal, 16).padding(.bottom, 10)
             if rows.isEmpty {
                 Text(model.emptyListText).fontWeight(.semibold).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -22,7 +25,7 @@ struct ListPage: View {
                     LazyVStack(spacing: 5) {
                         ForEach(rows) { row in
                             Button {
-                                navigation.sheet = .detail(row.id)
+                                opened = .detail(row.id)
                             } label: {
                                 ListRow(row: row)
                             }
@@ -38,23 +41,25 @@ struct ListPage: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
         }
-        .navigationTitle("구독 \(subscriptions.count)개")
-        .navigationSubtitle(monthlyText(subscriptions))
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { sortMenu } }
+        .sheets($opened)
     }
 
-    private func monthlyText(_ subscriptions: [Subscription]) -> String {
+    private func bar(_ subscriptions: [Subscription]) -> some View {
         let monthly = model.calculator(for: subscriptions).monthlyEquivalent(on: model.today)
-        return "월 환산 \(model.text(monthly.money))"
-    }
-
-    private var sortMenu: some View {
-        Menu("정렬", systemImage: "arrow.up.arrow.down") {
-            Picker("정렬", selection: $column) {
-                ForEach(SubscriptionColumn.allCases, id: \.self) { Text($0.title).tag($0) }
+        return SheetBar(
+            title: "구독 \(subscriptions.count)개", subtitle: "월 환산 \(model.text(monthly.money))"
+        ) {
+            Menu("정렬", systemImage: "arrow.up.arrow.down") {
+                Picker("정렬", selection: $column) {
+                    ForEach(SubscriptionColumn.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.inline)
+                Toggle("거꾸로", isOn: $isDescending)
             }
-            .pickerStyle(.inline)
-            Toggle("거꾸로", isOn: $isDescending)
+            .labelStyle(.iconOnly)
+            .buttonStyle(CircleButtonStyle())
+        } trailing: {
+            CircleButton.close { sheet = nil }
         }
     }
 }
