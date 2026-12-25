@@ -128,7 +128,8 @@ private struct WideSettings: View {
                 }
                 page.settingsForm()
                     .contentMargins(.top, 0, for: .scrollContent)
-                    .fadingScroll()
+                    // 결제 수단은 카드만 스크롤되어서 화면 안에서 따로 흐리게 한다.
+                    .fadingScroll(tab == .paymentMethods ? [] : .vertical)
             }
         }
     }

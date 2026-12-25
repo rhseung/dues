@@ -40,7 +40,8 @@ struct SettingsView: View {
             page
                 .formStyle(.cards)
                 // 위쪽은 도구 막대가 이미 흐리게 한다.
-                .fadingScroll(.bottom)
+                // 결제 수단은 카드만 스크롤되어서 화면 안에서 따로 흐리게 한다.
+                .fadingScroll(tab == .paymentMethods ? [] : .bottom)
                 .navigationTitle((tab ?? .general).rawValue)
                 // 버튼이 없는 탭에서도 도구 막대를 남긴다. 없어지면 탭을 바꿀 때마다 창 높이가 달라진다.
                 .toolbar { ToolbarSpacer(.flexible) }
