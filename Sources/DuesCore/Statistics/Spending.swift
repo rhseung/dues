@@ -49,7 +49,7 @@ public struct SpendingCalculator: Sendable {
     /// 활성 구독과 체험 중인 구독을 한 달 기준으로 바꾼 합계.
     public func monthlyEquivalent(on today: CalendarDay) -> Total {
         total(
-            of: subscriptions.filter { [.active, .trial].contains($0.phase(on: today)) }
+            of: subscriptions.filter { $0.phase(on: today).isRunning }
                 .map { $0.monthlyEquivalent(on: today) })
     }
 
@@ -109,10 +109,7 @@ public struct YearlySpending: Hashable, Sendable {
 
     /// `previous` 대비 증감을 정수 퍼센트로. 비교할 지출이 없으면 `nil`.
     public func growthPercent(over previous: YearlySpending) -> Int? {
-        let before = previous.total.money.minorUnits
-        guard before > 0 else { return nil }
-        let ratio = Decimal(total.money.minorUnits - before) * 100 / Decimal(before)
-        return ratio.roundedToInteger.map(Int.init)
+        total.money.growthPercent(over: previous.total.money)
     }
 }
 
