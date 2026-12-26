@@ -206,7 +206,10 @@ private struct Pixels {
     }
 
     /// 네모나 원으로 채워진 앱 아이콘. 원은 네모의 79%를 채운다.
+    /// YouTube처럼 가로로 긴 도형은 바탕이 아니라 로고 자체다.
     func isTile(_ shape: CGRect) -> Bool {
+        let (short, long) = (min(shape.width, shape.height), max(shape.width, shape.height))
+        guard long <= short * 1.15 else { return false }
         var filled = 0
         for y in Int(shape.minY)..<Int(shape.maxY) {
             for x in Int(shape.minX)..<Int(shape.maxX) where color(x, y).alpha > 230 { filled += 1 }

@@ -79,6 +79,18 @@ import Testing
         #expect(result.frame == CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
+    /// YouTube의 빨간 재생 버튼은 바탕이 아니라 로고다.
+    @Test func wideLogoIsNotABackground() throws {
+        let whole = CGRect(x: 0, y: 30, width: 200, height: 140)
+        let result = try layout(isTemplate: false) { context in
+            context.fill(whole)
+            context.setFillColor(blue)
+            context.fill(CGRect(x: 80, y: 80, width: 40, height: 40))
+        }
+        #expect(result.backgroundHex == nil)
+        #expect(mark(whole, in: result).width < 0.9)
+    }
+
     @Test func pictureWithPaddingIsNotCropped() throws {
         let whole = CGRect(x: 20, y: 40, width: 160, height: 120)
         let result = try layout(isTemplate: false) { context in
