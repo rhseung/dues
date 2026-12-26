@@ -5,6 +5,13 @@
 
     /// 화면을 눌러 보지 않고 바로 연다. 예: `open --env DUES_SCREEN=detail:Netflix Dues.app`
     enum DebugScreen {
+        /// 명령줄 도구 설치를 시험할 때 `~/.local/bin` 대신 쓰는 폴더.
+        static var linkDirectory: URL? {
+            ProcessInfo.processInfo.environment["DUES_LINK_DIR"].map {
+                URL(filePath: $0, directoryHint: .isDirectory)
+            }
+        }
+
         static var window: AnyView? {
             let parts = (ProcessInfo.processInfo.environment["DUES_SCREEN"] ?? "")
                 .split(separator: ":", maxSplits: 1).map(String.init)

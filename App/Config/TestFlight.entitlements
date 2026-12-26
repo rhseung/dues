@@ -16,6 +16,7 @@
 	<true/>
 	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
 	<array>
+		<string>/.local/bin/</string>
 		<string>/Library/Application Support/Dues/</string>
 		<string>/Library/Mobile Documents/com~apple~CloudDocs/Dues/</string>
 	</array>
