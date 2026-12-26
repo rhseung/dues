@@ -22,7 +22,7 @@ struct ServiceIconView: View {
                     placed(logo).foregroundStyle(
                         preset.glyphColorHex.map { Color(hex: $0) } ?? color.readableForeground)
                 } else {
-                    let background = logo.backgroundHex ?? preset.logoBackgroundHex
+                    let background = logo.layout.backgroundHex ?? preset.logoBackgroundHex
                     Circle().fill(background.map { Color(hex: $0) } ?? .white)
                     placed(logo)
                 }
@@ -42,7 +42,7 @@ struct ServiceIconView: View {
     }
 
     private func placed(_ logo: LogoLibrary.Logo) -> some View {
-        let frame = logo.frame
+        let frame = logo.layout.frame
         return Image(decorative: logo.image, scale: 1)
             .renderingMode(logo.isTemplate ? .template : .original).resizable().interpolation(.high)
             .frame(width: frame.width * size, height: frame.height * size)
