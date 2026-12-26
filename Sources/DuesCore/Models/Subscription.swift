@@ -59,7 +59,7 @@ public struct Subscription: Identifiable, Hashable, Sendable {
     public enum Phase: String, CaseIterable, Sendable, Codable {
         case trial, active, ended, canceled, archived
 
-        /// 앞으로 결제할 것이 남아 있다.
+        /// 아직 쓰고 있다. 남은 결제가 없어도 이미 낸 기간이 지나지 않았으면 쓰는 중이다.
         public var isRunning: Bool { self == .trial || self == .active }
     }
 
@@ -70,7 +70,7 @@ public struct Subscription: Identifiable, Hashable, Sendable {
         case .active: break
         }
         if let trialEndDay, today < trialEndDay { return .trial }
-        return nextCharge(from: today) == nil ? .ended : .active
+        return nextCharge(from: today) != nil || isPaid(on: today) ? .active : .ended
     }
 }
 

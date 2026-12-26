@@ -59,7 +59,27 @@ import Testing
             try chargeDays(subscription, "2026-01-01", "2026-12-31") == [
                 "2026-01-15", "2026-02-15",
             ])
-        #expect(subscription.phase(on: try day("2026-02-16")) == .ended)
+    }
+
+    @Test func paidPeriodStaysActiveAfterTheLastCharge() throws {
+        let yearly = try makeSubscription(cycle: .yearly, start: "2026-05-29", end: "2026-12-26")
+        #expect(yearly.nextCharge(from: try day("2026-12-26")) == nil)
+        #expect(yearly.phase(on: try day("2026-12-26")) == .active)
+        #expect(yearly.phase(on: try day("2027-05-28")) == .active)
+        #expect(yearly.phase(on: try day("2027-05-29")) == .ended)
+        #expect(yearly.phase(on: try day("2028-01-01")) == .ended)
+
+        let monthEnd = try makeSubscription(start: "2026-01-31", end: "2026-02-28")
+        #expect(monthEnd.phase(on: try day("2026-03-30")) == .active)
+        #expect(monthEnd.phase(on: try day("2026-03-31")) == .ended)
+    }
+
+    @Test func trialEndingWithoutAChargeIsEnded() throws {
+        let subscription = try makeSubscription(
+            start: "2026-12-01", trialEnd: "2026-12-31", end: "2026-12-20")
+        #expect(subscription.phase(on: try day("2026-12-30")) == .trial)
+        #expect(subscription.phase(on: try day("2026-12-31")) == .ended)
+        #expect(subscription.phase(on: try day("2027-01-01")) == .ended)
     }
 
     @Test(arguments: [
