@@ -14,6 +14,7 @@ import Testing
         editor.amountText = "17,000"
         #expect(!editor.save())
         #expect(editor.isConfirmingDuplicate)
+        #expect(editor.twin?.name == "Netflix")
         #expect(workspace.library.subscriptions.count == 1)
         #expect(editor.save(allowDuplicate: true))
         #expect(workspace.library.subscriptions.map(\.name) == ["Netflix", "Netflix"])
