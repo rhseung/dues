@@ -48,10 +48,10 @@ public struct SpendingCalculator: Sendable {
 
     /// 활성 구독과 체험 중인 구독을 한 달 기준으로 바꾼 합계. 더 낼 돈이 없는 구독은 뺀다.
     public func monthlyEquivalent(on today: CalendarDay) -> Total {
-        total(
-            of: subscriptions
-                .filter { $0.phase(on: today).isRunning && $0.nextCharge(from: today) != nil }
-                .map { $0.monthlyEquivalent(on: today) })
+        let paying = subscriptions.filter {
+            $0.phase(on: today).isRunning && $0.nextCharge(from: today) != nil
+        }
+        return total(of: paying.map { $0.monthlyEquivalent(on: today) })
     }
 
     public func year(_ year: Int) -> YearlySpending {
