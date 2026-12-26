@@ -11,6 +11,8 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let systemGlyph: String?
     public let glyphColorHex: String?
     public let website: URL?
+    /// 사이트의 로고에 바탕이 없을 때 까는 색. 없으면 흰색이다.
+    public let logoBackgroundHex: String?
     /// 연간 결제가 기본인 서비스. 나머지는 월간으로 시작한다.
     public let billsYearly: Bool?
 

@@ -22,7 +22,8 @@ struct ServiceIconView: View {
                     placed(logo).foregroundStyle(
                         preset.glyphColorHex.map { Color(hex: $0) } ?? color.readableForeground)
                 } else {
-                    Circle().fill(logo.layout.backgroundHex.map { Color(hex: $0) } ?? .white)
+                    let background = logo.layout.backgroundHex ?? preset.logoBackgroundHex
+                    Circle().fill(background.map { Color(hex: $0) } ?? .white)
                     placed(logo)
                 }
             } else {
