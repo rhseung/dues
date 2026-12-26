@@ -42,7 +42,9 @@ struct TopBar: View {
     private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
         let isSelected = model.navigation.mode == mode
         return icon(label, symbol) { model.navigation.mode = mode }
-            .background { if isSelected { Capsule().fill(Color.chip).padding(.vertical, 5) } }
+            .background {
+                if isSelected { Capsule().fill(Color.selectedMode).padding(.vertical, 5) }
+            }
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

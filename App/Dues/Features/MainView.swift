@@ -90,7 +90,7 @@ struct MainToolbar: ToolbarContent {
     private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
         let isSelected = model.navigation.mode == mode
         return Button(label, systemImage: symbol) { model.navigation.mode = mode }
-            .background(isSelected ? Color.chip : .clear, in: .capsule)
+            .background(isSelected ? Color.selectedMode : .clear, in: .capsule)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .help(label)
     }
