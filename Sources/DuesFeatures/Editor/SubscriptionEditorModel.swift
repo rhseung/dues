@@ -76,6 +76,32 @@ public final class SubscriptionEditorModel {
     public var suggestedTrialEnd: CalendarDay { sameDay(after: 1) }
     public var suggestedEnd: CalendarDay { sameDay(after: 12) }
 
+    /// 해지 예정일을 켰을 때 처음 보이는 날. 다음 결제 하루 전이다.
+    public var suggestedPlannedCancel: CalendarDay {
+        let tomorrow = workspace.today.adding(days: 1)
+        let day = preview.nextCharge(from: tomorrow)?.day.adding(days: -1) ?? tomorrow
+        return max(day, draft.startDay)
+    }
+
+    /// 해지 예정일이 되기 전이나 그날에 돌아오는 결제일.
+    public var chargeBeforePlannedCancel: CalendarDay? {
+        guard let planned = draft.plannedCancelDay,
+            let charge = preview.nextCharge(from: workspace.today)?.day, charge <= planned
+        else { return nil }
+        return charge
+    }
+
+    /// 이미 해지하거나 보관한 구독은 해지할 날을 정하지 않는다.
+    public var canPlanCancel: Bool { preview.status == .active }
+
+    /// 지금 저장하면 해지 예정일 전에 올 알림.
+    public func plannedCancelReminders(
+        _ settings: ReminderSettings, now: Date, in timeZone: TimeZone
+    ) -> [PlannedReminder] {
+        ReminderPlan.reminders(for: [preview], settings: settings, now: now, in: timeZone)
+            .filter { if case .plannedCancel = $0.kind { true } else { false } }
+    }
+
     public var reminderChoices: [Reminder] {
         let common: [Reminder] = [.standard, .off] + [0, 1, 2, 3, 7, 14].map(Reminder.daysBefore)
         return common.contains(draft.reminder) ? common : common + [draft.reminder]
@@ -120,6 +146,12 @@ public final class SubscriptionEditorModel {
     }
 
     private var hasCancelText: Bool { !cancelText.allSatisfy(\.isWhitespace) }
+
+    /// 지금 적은 대로 저장했을 때의 구독.
+    private var preview: Subscription {
+        original.map { draft.updating($0, on: workspace.today) }
+            ?? draft.makeSubscription(id: UUID())
+    }
 
     private func sameDay(after months: Int) -> CalendarDay {
         draft.startDay.yearMonth.adding(months: months).day(draft.startDay.day)

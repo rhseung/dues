@@ -81,6 +81,7 @@ struct BackupFile: Codable {
         var iconImage: Data?
         /// 없으면 혼자 낸다.
         var people: Int?
+        var plannedCancelDay: CalendarDay?
     }
 
     struct Group: Codable {
@@ -180,7 +181,8 @@ extension BackupFile.Entry {
             categoryID: source.categoryID, paymentMethodID: source.paymentMethodID,
             iconSymbol: source.icon.symbol, iconColor: source.icon.colorHex,
             reminderDays: reminderDays, notes: source.notes, cancelURL: source.cancelURL,
-            iconImage: source.icon.image, people: source.people > 1 ? source.people : nil)
+            iconImage: source.icon.image, people: source.people > 1 ? source.people : nil,
+            plannedCancelDay: source.plannedCancelDay)
     }
 
     var subscription: Subscription {
@@ -203,7 +205,8 @@ extension BackupFile.Entry {
                 startDay: startDay, trialEndDay: trialEndDay, endDay: endDay, status: status,
                 listID: listID, categoryID: categoryID, paymentMethodID: paymentMethodID,
                 icon: ServiceIcon(symbol: iconSymbol, colorHex: iconColor, image: iconImage),
-                reminder: reminder, notes: notes, cancelURL: cancelURL, people: people ?? 1)
+                reminder: reminder, notes: notes, cancelURL: cancelURL, people: people ?? 1,
+                plannedCancelDay: plannedCancelDay)
         }
     }
 }

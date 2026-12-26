@@ -49,8 +49,8 @@ struct SubscriptionField: Sendable {
 extension SubscriptionField {
     /// 앞에서부터 차례로 적용한다.
     static let all: [Self] = [
-        name, amount, currency, start, every, trialEnd, end, list, category, paymentMethod,
-        reminder, notes, cancelUrl, people,
+        name, amount, currency, start, every, trialEnd, end, plannedCancel, list, category,
+        paymentMethod, reminder, notes, cancelUrl, people,
     ]
 
     /// 값을 지우는 말.
@@ -95,6 +95,13 @@ extension SubscriptionField {
         "end", help: "마지막으로 결제할 수 있는 날. 지우려면 none.",
         description: "마지막으로 결제할 수 있는 날. none이면 지운다"
     ) { text, draft, _ in draft.endDay = try Parse.optionalDay(text, "end") }
+
+    static let plannedCancel = Self(
+        "plannedCancel", help: "해지할 예정인 날. 앱이 이날 전에 알립니다. 지우려면 none.",
+        description: "해지할 예정인 날. 앱이 이날 전에 알리고, 결제는 해지할 때까지 이어진다. none이면 지운다"
+    ) { text, draft, _ in
+        draft.plannedCancelDay = try Parse.optionalDay(text, "planned_cancel")
+    }
 
     static let list = Self(
         "list", help: "목록 이름. 지우려면 none.", description: "목록 이름. none이면 지운다"
