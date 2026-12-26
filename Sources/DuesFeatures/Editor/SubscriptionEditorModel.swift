@@ -50,6 +50,9 @@ public final class SubscriptionEditorModel {
     /// 편집하는 사이에 다른 곳에서 지워졌으면 `nil`.
     public var original: Subscription? { editing.flatMap(library.subscription) }
 
+    /// 이름과 시작일이 같은 이미 있는 구독.
+    public var twin: Subscription? { draft.twin(in: library.subscriptions) }
+
     /// 적은 금액. 아직 읽을 수 없으면 `nil`.
     public var price: Money? { Money(typed: amountText, draft.price.currency) }
 
@@ -99,7 +102,7 @@ public final class SubscriptionEditorModel {
                 try $0.update(editing, with: ready, today: workspace.today)
             } != nil
         }
-        if !allowDuplicate, ready.twin(in: library.subscriptions) != nil {
+        if !allowDuplicate, twin != nil {
             isConfirmingDuplicate = true
             return false
         }

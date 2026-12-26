@@ -41,7 +41,7 @@ struct SubscriptionEditor: View {
             Button("그래도 추가") { save(allowDuplicate: true) }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("이름과 \(startLabel)이 같은 \(draft.name) 구독이 있어요.")
+            Text("이름과 \(startLabel)이 같은 \(editor.twin?.name ?? draft.name) 구독이 있어요.")
         }
         .background {
             if let subscription = editor.original {
