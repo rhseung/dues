@@ -78,6 +78,8 @@ private struct NarrowSettings: View {
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
+                // 안쪽 화면은 시트 바탕을 물려받지 않고 시스템 흰색을 칠해서 카드가 묻힌다.
+                .containerBackground(Color.sheet, for: .navigation)
         } label: {
             LabeledContent {
                 Text(value).fontDesign(.rounded)
