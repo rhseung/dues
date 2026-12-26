@@ -52,6 +52,8 @@ struct SubscriptionOutput: Encodable {
     let startDate: String
     let trialEndDate: String?
     let endDate: String?
+    /// 해지하려고 정해 둔 날. 아직 해지한 것은 아니다.
+    let plannedCancelDate: String?
     let statusDate: String?
     let nextChargeDate: String?
     let list: String?
@@ -75,6 +77,7 @@ struct SubscriptionOutput: Encodable {
         startDate = subscription.startDay.iso
         trialEndDate = subscription.trialEndDay?.iso
         endDate = subscription.endDay?.iso
+        plannedCancelDate = subscription.plannedCancelDay?.iso
         statusDate =
             switch subscription.status {
             case .active: nil

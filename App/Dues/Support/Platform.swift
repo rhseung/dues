@@ -48,6 +48,8 @@ enum Device {
 
     static let didBecomeActive = NSApplication.didBecomeActiveNotification
 
+    static func open(_ url: URL) async -> Bool { NSWorkspace.shared.open(url) }
+
     static var notificationSettings: URL? {
         let id = Bundle.main.bundleIdentifier ?? ""
         return URL(

@@ -103,6 +103,12 @@ struct SubscriptionEditor: View {
                 explanation: editor.draft.endDay.map {
                     "\(text($0))까지만 결제되고, 그 뒤로는 결제되지 않아요."
                 })
+            if editor.canPlanCancel {
+                OptionalDayRows(
+                    toggle: "해지할 예정", label: "해지 예정일", day: $editor.draft.plannedCancelDay,
+                    initial: editor.suggestedPlannedCancel, earliest: editor.draft.startDay,
+                    explanation: plannedCancelNote)
+            }
         }
     }
 
@@ -112,6 +118,22 @@ struct SubscriptionEditor: View {
     private func text(_ trial: SubscriptionEditorModel.Trial) -> String {
         let price = trial.price.map { " \(model.text($0))" } ?? ""
         return "\(text(trial.lastFreeDay))까지 무료, \(text(trial.firstCharge))에 첫 결제\(price)"
+    }
+
+    private var plannedCancelNote: String {
+        let settings = model.settings.reminders
+        let days = editor.plannedCancelReminders(settings, now: .now, in: .current)
+            .map { Reminder.daysBefore($0.time.daysBefore).label }
+        let reminder =
+            if settings.plannedCancel.isEmpty {
+                "설정에서 해지 예정 알림을 꺼 두어 알리지 않아요."
+            } else if days.isEmpty {
+                "알릴 때가 이미 지나서 알리지 않아요."
+            } else {
+                "\(days.joined(separator: ", "))에 알려 줘요."
+            }
+        let charge = editor.chargeBeforePlannedCancel.map { " \(text($0)) 결제가 먼저 있어요." } ?? ""
+        return reminder + charge
     }
 
     // 연도는 바로 위 날짜 칸에 보인다.
@@ -221,6 +243,7 @@ struct SubscriptionEditor: View {
     private func save(allowDuplicate: Bool = false) {
         if editor.save(allowDuplicate: allowDuplicate) {
             sheet = editor.editing.map(Sheet.detail)
+            if editor.draft.plannedCancelDay != nil { model.allowReminders() }
         }
     }
 }

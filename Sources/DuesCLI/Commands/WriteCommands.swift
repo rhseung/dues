@@ -18,6 +18,7 @@ struct DetailOptions: ParsableArguments {
     @Option(.every) var every: String?
     @Option(.trialEnd) var trialEnd: String?
     @Option(.end) var end: String?
+    @Option(.plannedCancel) var plannedCancel: String?
     @Option(.list) var list: String?
     @Option(.category) var category: String?
     @Option(.paymentMethod) var paymentMethod: String?
@@ -37,6 +38,7 @@ struct DetailOptions: ParsableArguments {
         fields[.every] = every
         fields[.trialEnd] = trialEnd
         fields[.end] = end
+        fields[.plannedCancel] = plannedCancel
         fields[.list] = list
         fields[.category] = category
         fields[.paymentMethod] = paymentMethod

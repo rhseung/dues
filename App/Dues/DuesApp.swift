@@ -31,6 +31,7 @@ struct DuesApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         if Launch.shared.startsHidden { NSApp.setActivationPolicy(.accessory) }
+        ReminderResponder.shared.start()
         Launch.shared.model?.start()
     }
 

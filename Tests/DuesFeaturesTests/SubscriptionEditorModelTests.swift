@@ -73,6 +73,33 @@ import Testing
         #expect(editor.share == Money(minorUnits: 500, currency: .usd))
     }
 
+    @Test func plannedCancelStartsTheDayBeforeTheNextCharge() throws {
+        let workspace = try makeWorkspace(draft())
+        let subscription = try #require(workspace.library.subscriptions.first)
+        let editor = SubscriptionEditorModel(editing: subscription, in: workspace)
+        let planned = editor.suggestedPlannedCancel
+        let next = try #require(
+            subscription.nextCharge(from: workspace.today.adding(days: 1))?.day)
+        #expect(planned == next.adding(days: -1))
+        editor.draft.plannedCancelDay = planned
+        #expect(editor.chargeBeforePlannedCancel == nil)
+        editor.draft.plannedCancelDay = next
+        #expect(editor.chargeBeforePlannedCancel == next)
+
+        let seoul = try #require(TimeZone(identifier: "Asia/Seoul"))
+        func days(on day: CalendarDay) -> [Int] {
+            editor.plannedCancelReminders(
+                .init(), now: day.date(hour: 12, minute: 0, in: seoul), in: seoul
+            ).map(\.time.daysBefore)
+        }
+        #expect(days(on: next.adding(days: -10)) == [3, 1])
+        #expect(days(on: next.adding(days: -2)) == [1])
+        #expect(days(on: next).isEmpty)
+
+        workspace.perform { try $0.setStatus(subscription.id, to: .canceled(on: workspace.today)) }
+        #expect(!editor.canPlanCancel)
+    }
+
     @Test func editingKeepsWhatWasSaved() throws {
         var saved = try draft()
         saved.reminder = .daysBefore(5)
