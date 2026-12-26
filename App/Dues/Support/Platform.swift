@@ -101,18 +101,37 @@ extension View {
     func amountKeyboard() -> some View { self }
     func addressKeyboard() -> some View { self }
     func iconEditorSheet() -> some View { frame(width: 380).glassSheet() }
-    /// macOS의 시트는 따로 뜨는 창이라 SwiftUI 재질로는 뒤의 달력이 비치지 않는다.
-    func glassSheet() -> some View { presentationBackground { WindowBlur().ignoresSafeArea() } }
+    func glassSheet() -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.sheetRadius)
+        // 창이 투명해지면 모서리를 잘라 주던 바탕도 없어져, 번진 색이 유리 밖으로 나간다.
+        return clipShape(shape)
+            .background { SheetWindow() }
+            .presentationBackground { Color.clear.glassEffect(.regular, in: shape) }
+    }
 }
 
-private struct WindowBlur: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
+/// 시트가 뜨는 창을 투명하게 한다.
+private struct SheetWindow: NSViewRepresentable {
+    final class Adjuster: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            // 창에 들어온 지금은 아직 시트로 붙기 전이고, 화면에 뜬 뒤에 고치면 깜빡인다.
+            for name in [NSWindow.willBeginSheetNotification, NSWindow.didResizeNotification] {
+                NotificationCenter.default.addObserver(
+                    self, selector: #selector(adjust), name: name, object: nil)
+            }
+        }
+
+        @objc private func adjust() {
+            guard let window, window.sheetParent != nil else { return }
+            // 시스템이 까는 불투명한 바탕이 남으면 유리에 뒤의 달력이 비치지 않는다.
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            let views = window.contentView?.superview?.subviews ?? []
+            for case let backing as NSVisualEffectView in views { backing.isHidden = true }
+        }
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    func makeNSView(context: Context) -> Adjuster { Adjuster() }
+    func updateNSView(_ view: Adjuster, context: Context) {}
 }
