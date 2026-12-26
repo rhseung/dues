@@ -41,20 +41,19 @@ struct TopBar: View {
 
     private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
         let isSelected = model.navigation.mode == mode
-        return icon(label, symbol, isSelected ? .primary : .secondary) {
-            model.navigation.mode = mode
-        }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        return icon(label, symbol) { model.navigation.mode = mode }
+            .background {
+                if isSelected { Capsule().fill(Color.selectedMode).padding(.vertical, 5) }
+            }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func icon(
-        _ label: String, _ symbol: String, _ style: HierarchicalShapeStyle = .secondary,
-        _ action: @escaping () -> Void
+        _ label: String, _ symbol: String, _ action: @escaping () -> Void
     ) -> some View {
         Button(label, systemImage: symbol, action: action)
             .labelStyle(.iconOnly)
             .font(.system(size: 18))
-            .foregroundStyle(style)
             .frame(width: 44, height: 44)
             .contentShape(.rect)
             .buttonStyle(.plain)

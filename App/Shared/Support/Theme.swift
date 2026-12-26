@@ -12,6 +12,8 @@ extension Color {
     static let hairline = Color.primary.opacity(0.08)
     /// 유리 위에 놓는 단추의 바탕.
     static let chip = Color.primary.opacity(0.1)
+    /// 유리 위에서 지금 고른 보기의 바탕. 다크 모드의 유리에서는 `chip`만큼 옅으면 보이지 않는다.
+    static let selectedMode = Color(light: "000000", dark: "FFFFFF", opacity: (0.1, 0.18))
     static let page = Color(light: "F1F1F5", dark: "262628")
     static let spending = Color(hex: "FF7A5C")
     static let increase = Color(light: "B85A12", dark: "E8893A")
