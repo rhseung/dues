@@ -5,12 +5,14 @@ public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {
     public let aliases: [String]
     public let colorHex: String
     public let categoryName: String
-    /// 앱에 담은 로고의 이름. 없으면 `systemGlyph`를 그리거나 `website`에서 받는다.
+    /// 앱에 담은 단색 로고의 이름. `website`도 있으면 실제 아이콘을 받기 전까지만 쓴다.
     public let glyph: String?
     /// 사이트에 작은 로고밖에 없을 때 대신 그리는, 모양이 같은 SF Symbol.
     public let systemGlyph: String?
     public let glyphColorHex: String?
     public let website: URL?
+    /// 사이트의 로고에 바탕이 없을 때 까는 색. 없으면 흰색이다.
+    public let logoBackgroundHex: String?
     /// 연간 결제가 기본인 서비스. 나머지는 월간으로 시작한다.
     public let billsYearly: Bool?
 
@@ -93,10 +95,22 @@ extension ServiceIcon {
     /// 달력 칸과 상세 화면의 바탕에 쓰는 색.
     ///
     /// 구독에는 로고의 바탕색이 저장되어 있다. 그 색이 서비스의 기본값일 때만 바꿔 보이고, 직접 고른 색은 그대로 둔다.
+    /// 서비스 목록에 없을 때 넣은 구독은 색이 비어 있고, 목록에 생기면 그 서비스의 색을 쓴다.
     public func accentHex(for name: String) -> String? {
         guard symbol == nil, image == nil, let preset = ServicePreset.matching(name),
-            colorHex == preset.colorHex
+            !hasChosenColor(for: preset)
         else { return colorHex }
         return preset.accentHex
+    }
+
+    /// 서비스의 기본색이 아닌 색을 직접 골랐는지.
+    public func hasChosenColor(for preset: ServicePreset) -> Bool {
+        colorHex != nil && colorHex != preset.colorHex
+    }
+
+    /// 로고의 바탕색. 색이 비어 있으면 서비스의 기본색을 쓴다.
+    public func backgroundHex(for name: String) -> String? {
+        guard symbol == nil, image == nil else { return colorHex }
+        return colorHex ?? ServicePreset.matching(name)?.colorHex
     }
 }

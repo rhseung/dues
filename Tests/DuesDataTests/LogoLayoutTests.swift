@@ -67,6 +67,8 @@ import Testing
         #expect(result.backgroundHex == "FF0000")
         let alone = try mark(inner, in: layout { $0.fill(inner) })
         #expect(abs(mark(inner, in: result).width - alone.width) < 0.02)
+        // 바탕의 가장자리는 그리지 않는다.
+        #expect(abs(result.visible.minX - 0.2) < 0.02 && abs(result.visible.maxY - 0.8) < 0.02)
     }
 
     @Test func pictureBackgroundCoversTheCircle() throws {
@@ -77,6 +79,18 @@ import Testing
         }
         #expect(result.backgroundHex == nil)
         #expect(result.frame == CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
+    /// YouTube의 빨간 재생 버튼은 바탕이 아니라 로고다.
+    @Test func wideLogoIsNotABackground() throws {
+        let whole = CGRect(x: 0, y: 30, width: 200, height: 140)
+        let result = try layout(isTemplate: false) { context in
+            context.fill(whole)
+            context.setFillColor(blue)
+            context.fill(CGRect(x: 80, y: 80, width: 40, height: 40))
+        }
+        #expect(result.backgroundHex == nil)
+        #expect(mark(whole, in: result).width < 0.9)
     }
 
     @Test func pictureWithPaddingIsNotCropped() throws {
