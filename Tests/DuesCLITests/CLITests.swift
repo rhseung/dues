@@ -54,7 +54,7 @@ import Testing
         #expect(usage.status == 64)
         #expect(usage.stderr.contains(#""code" : "invalid_input""#))
         #expect(try sandbox.run("--help").status == 0)
-        #expect(try sandbox.run("--version").stdout == "0.1.0\n")
+        #expect(try sandbox.run("--version").stdout == "0.2.0\n")
     }
 
     @Test func importSkipsWhatIsAlreadyThere() throws {
