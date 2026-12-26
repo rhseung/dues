@@ -40,8 +40,37 @@ extension View {
 
     func iconEditorSheet() -> some View { modifier(IconEditorSheet()) }
 
-    /// 아이패드 가운데에 뜨는 시트는 시스템이 불투명하게 칠한다.
-    fileprivate func glassDialog() -> some View { presentationBackground(.ultraThinMaterial) }
+    /// 아이패드 가운데에 뜨는 시트는 시스템이 불투명하게 칠해서, 유리를 깔아도 뒤가 비치지 않는다.
+    @ViewBuilder fileprivate func glassDialog() -> some View {
+        if #available(iOS 26.1, *) {
+            // `presentationBackground`를 쓰면 SwiftUI가 불투명한 바탕을 다시 깐다.
+            background {
+                Color.clear
+                    .glassEffect(
+                        .regular, in: .rect(corners: .concentric(minimum: 34), isUniform: true)
+                    )
+                    .ignoresSafeArea()
+            }
+            .background { ClearSheetBackground() }
+        } else {
+            presentationBackground(.ultraThinMaterial)
+        }
+    }
+}
+
+@available(iOS 26.1, *)
+private struct ClearSheetBackground: UIViewRepresentable {
+    final class Clearer: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            let responders = sequence(first: self as UIResponder, next: \.next)
+            let controller = responders.lazy.compactMap { $0 as? UIViewController }.first
+            controller?.presentationController?.backgroundEffect = UIVisualEffect()
+        }
+    }
+
+    func makeUIView(context: Context) -> Clearer { Clearer() }
+    func updateUIView(_ view: Clearer, context: Context) {}
 }
 
 private struct IconEditorSheet: ViewModifier {
