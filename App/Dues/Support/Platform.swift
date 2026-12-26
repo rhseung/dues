@@ -110,7 +110,7 @@ extension View {
     }
 }
 
-/// 시트가 뜨는 창을 투명하게 한다.
+/// 시트가 뜨는 창을 투명하게 하고 부모 창의 가운데에 둔다.
 private struct SheetWindow: NSViewRepresentable {
     final class Adjuster: NSView {
         override func viewDidMoveToWindow() {
@@ -123,15 +123,49 @@ private struct SheetWindow: NSViewRepresentable {
         }
 
         @objc private func adjust() {
-            guard let window, window.sheetParent != nil else { return }
+            guard let window, let parent = window.sheetParent else { return }
             // 시스템이 까는 불투명한 바탕이 남으면 유리에 뒤의 달력이 비치지 않는다.
             window.isOpaque = false
             window.backgroundColor = .clear
             let views = window.contentView?.superview?.subviews ?? []
             for case let backing as NSVisualEffectView in views { backing.isHidden = true }
+            SheetCentering.install(on: parent)
         }
     }
 
     func makeNSView(context: Context) -> Adjuster { Adjuster() }
     func updateNSView(_ view: Adjuster, context: Context) {}
+}
+
+/// 시스템은 시트를 도구 막대 아래에 붙여서, 창보다 긴 시트가 아래로 치우친다. 붙은 시트는 창을 직접 옮겨도
+/// 되돌아가서 위치를 정하는 대리자로 답해야 한다. 나머지 물음은 SwiftUI의 대리자에게 그대로 넘긴다.
+private final class SheetCentering: NSObject, NSWindowDelegate {
+    private static var key: UInt8 = 0
+    // AppKit은 대리자를 메인 스레드에서만 부른다.
+    nonisolated(unsafe) private weak var original: NSWindowDelegate?
+
+    static func install(on window: NSWindow) {
+        guard !(window.delegate is SheetCentering) else { return }
+        let centering = SheetCentering()
+        centering.original = window.delegate
+        // 창은 대리자를 붙잡아 두지 않는다.
+        objc_setAssociatedObject(window, &key, centering, .OBJC_ASSOCIATION_RETAIN)
+        window.delegate = centering
+    }
+
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect
+    {
+        var top = (window.frame.height + sheet.frame.height) / 2
+        if let screen = window.screen?.visibleFrame {
+            let bottom = screen.minY - window.frame.minY + sheet.frame.height
+            top = min(max(top, bottom), screen.maxY - window.frame.minY)
+        }
+        return NSRect(x: rect.minX, y: top, width: rect.width, height: rect.height)
+    }
+
+    nonisolated override func responds(to selector: Selector?) -> Bool {
+        super.responds(to: selector) || original?.responds(to: selector) == true
+    }
+
+    nonisolated override func forwardingTarget(for selector: Selector?) -> Any? { original }
 }
