@@ -1,4 +1,4 @@
-import DuesData
+import DuesFeatures
 import SwiftUI
 
 /// 직접 입력, 가져오기, 서비스 목록. 검색 칸은 각 앱이 둔다.

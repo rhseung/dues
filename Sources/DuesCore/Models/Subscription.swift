@@ -54,6 +54,9 @@ public struct Subscription: Identifiable, Hashable, Sendable {
 
     public enum Phase: String, CaseIterable, Sendable, Codable {
         case trial, active, ended, canceled, archived
+
+        /// 앞으로 결제할 것이 남아 있다.
+        public var isRunning: Bool { self == .trial || self == .active }
     }
 
     public func phase(on today: CalendarDay) -> Phase {

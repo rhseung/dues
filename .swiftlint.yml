@@ -56,9 +56,15 @@ custom_rules:
     regex: '^\s*(@\w+\s+)?import\s+(?!Foundation\b)'
     message: DuesCore는 Foundation 외의 모듈에 기대지 않는다.
     severity: error
+  features_have_no_views:
+    name: DuesFeatures에서 화면 라이브러리 금지
+    included: Sources/DuesFeatures/.*\.swift
+    regex: '^\s*(@\w+\s+)?import\s+(SwiftUI|AppKit|UIKit|Charts)\b'
+    message: 화면 모델은 상태와 동작만 갖는다. 모양은 App에 둔다.
+    severity: error
   swiftdata_stays_in_dues_data:
     name: SwiftData는 DuesData 안에서만
-    included: (Sources/DuesCore|Sources/DuesCLI|App)/.*\.swift
+    included: (Sources/DuesCore|Sources/DuesFeatures|Sources/DuesCLI|App)/.*\.swift
     regex: 'import\s+(SwiftData|CoreData)\b'
     message: 저장소 객체를 DuesData 밖으로 내보내지 않는다.
     severity: error

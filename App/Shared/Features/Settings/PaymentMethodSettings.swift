@@ -1,14 +1,12 @@
-import DuesData
+import DuesFeatures
 import SwiftUI
 
 struct PaymentMethodSettings: View {
     /// 위쪽에 도구 막대가 있으면 막대가 이미 흐리게 한다.
-    var fadingEdges = Edge.Set.bottom
+    let fadingEdges: Edge.Set
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// 없거나 지운 카드면 첫 카드를 고른 것으로 본다.
-    @State private var selected: UUID?
-    @State private var draft: PaymentMethod?
+    @State private var methods: PaymentMethodsModel
     @State private var removing: PaymentMethod?
     /// 스크롤하지 않고 모든 카드를 보여 주는 데 필요한 높이.
     @State private var gridHeight = CGFloat.infinity
@@ -19,13 +17,17 @@ struct PaymentMethodSettings: View {
 
     private enum Field { case name, last4 }
 
+    init(_ methods: PaymentMethodsModel, fadingEdges: Edge.Set = .bottom) {
+        _methods = State(initialValue: methods)
+        self.fadingEdges = fadingEdges
+    }
+
     var body: some View {
-        let methods = methods
-        let current = methods.first { $0.id == selected } ?? methods.first
+        let current = methods.current
         VStack(spacing: 0) {
             if let current {
                 ScrollViewReader { proxy in
-                    grid(methods, current: current.id, proxy: proxy)
+                    grid(current: current.id, proxy: proxy)
                 }
                 form(current)
                     .fixedSize(horizontal: false, vertical: true)
@@ -43,23 +45,25 @@ struct PaymentMethodSettings: View {
             Button("결제 수단 추가", systemImage: "plus", action: add).help("결제 수단 추가")
             Button("지우기", systemImage: "trash") {
                 guard let current else { return }
-                if count(current.id) == 0 { remove(current.id) } else { removing = current }
+                if methods.subscriptions(current.id).isEmpty {
+                    remove(current.id)
+                } else {
+                    removing = current
+                }
             }
             .help("지우기")
-            .disabled(methods.isEmpty)
+            .disabled(current == nil)
         }
-        .removalDialog($removing, count: count, remove: remove)
-        .onChange(of: focus) { if focus == nil { commit() } }
-        .onDisappear(perform: commit)
+        .removalDialog($removing, count: { methods.subscriptions($0).count }, remove: remove)
+        .onChange(of: focus) { if focus == nil { methods.commit() } }
+        .onDisappear { methods.commit() }
     }
 
     /// 카드가 많으면 카드만 스크롤된다. 편집 칸은 늘 보여야 고른 카드를 바로 고칠 수 있다.
-    private func grid(
-        _ methods: [PaymentMethod], current: UUID, proxy: ScrollViewProxy
-    ) -> some View {
+    private func grid(current: UUID, proxy: ScrollViewProxy) -> some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                ForEach(methods) { method in
+                ForEach(methods.methods) { method in
                     card(method, isSelected: method.id == current)
                         .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
@@ -85,26 +89,25 @@ struct PaymentMethodSettings: View {
     }
 
     private func card(_ method: PaymentMethod, isSelected: Bool) -> some View {
-        let current = subscriptions(method.id).filter {
-            [.active, .trial].contains($0.phase(on: model.today))
+        PaymentCard(
+            method: method, subscriptions: methods.running(method.id),
+            amount: methods.monthlyTotal(method.id).map(model.text), isSelected: isSelected
+        ) {
+            methods.select(method.id)
+            focus = nil
         }
-        let total = model.calculator(for: current).monthlyEquivalent(on: model.today).money
-        return PaymentCard(
-            method: method, subscriptions: current,
-            amount: total.minorUnits > 0 ? model.text(total) : nil, isSelected: isSelected
-        ) { select(method.id) }
     }
 
     private func form(_ method: PaymentMethod) -> some View {
-        let current = Binding(get: { draft ?? method }, set: { draft = $0 })
-        let names = subscriptions(method.id).map(\.name).joined(separator: ", ")
+        let current = Binding(get: { methods.form ?? method }, set: { methods.form = $0 })
+        let names = methods.subscriptions(method.id).map(\.name).joined(separator: ", ")
         return GroupPanel(fill: .settingsPanel, border: .clear) {
             PanelRow(label: "이름") {
                 TextField("이름", text: current.name, prompt: Text(method.name))
                     .focused($focus, equals: .name)
             }
             PanelRow(label: "끝 네 자리") {
-                TextField("끝 네 자리", text: current.lastDigits, prompt: Text("없음"))
+                TextField("끝 네 자리", text: current.typedLast4, prompt: Text("없음"))
                     .fontDesign(.rounded).monospacedDigit()
                     // 저장된 카드로 전체 번호가 채워져도 끝 네 자리만 남긴다.
                     .textContentType(.creditCardNumber)
@@ -120,7 +123,7 @@ struct PaymentMethodSettings: View {
                             isSelected: method.colorHex == hex
                         ) {
                             current.wrappedValue.colorHex = hex
-                            commit()
+                            methods.commit()
                         }
                     }
                 }
@@ -134,7 +137,7 @@ struct PaymentMethodSettings: View {
                             isSelected: method.pattern == pattern
                         ) {
                             current.wrappedValue.pattern = pattern
-                            commit()
+                            methods.commit()
                         }
                     }
                 }
@@ -146,72 +149,22 @@ struct PaymentMethodSettings: View {
         }
         .textFieldStyle(.plain)
         .multilineTextAlignment(.trailing)
-        .onSubmit(commit)
-    }
-
-    // MARK: - 읽기
-
-    /// 고치는 중인 값도 카드에 바로 보인다.
-    private var methods: [PaymentMethod] {
-        model.library.paymentMethods.map { $0.id == draft?.id ? edited(from: $0) : $0 }
-    }
-
-    /// 고치는 중인 값. 이름을 비웠으면 저장한 이름을 쓴다.
-    private func edited(from saved: PaymentMethod) -> PaymentMethod {
-        guard var edited = draft else { return saved }
-        if edited.name.trimmingCharacters(in: .whitespaces).isEmpty { edited.name = saved.name }
-        return edited
-    }
-
-    private func subscriptions(_ id: UUID) -> [Subscription] {
-        model.library.subscriptions.filter { $0.paymentMethodID == id }
-    }
-
-    private func count(_ id: UUID) -> Int { subscriptions(id).count }
-
-    // MARK: - 바꾸기
-
-    private func select(_ id: UUID) {
-        commit()
-        focus = nil
-        selected = id
+        .onSubmit { methods.commit() }
     }
 
     private func add() {
-        commit()
-        let order = (model.library.paymentMethods.map(\.order).max() ?? 0) + 1
-        let method = PaymentMethod(id: UUID(), name: "새 결제 수단", last4: nil, order: order)
+        let id = UUID()
         focus = nil
         withAnimation(animation) {
-            selected = method.id
-            model.perform { try $0.save(method) }
+            methods.add(id)
         } completion: {
-            // 그사이 다른 카드를 골랐으면 그 카드의 양식을 덮어쓰지 않는다.
-            guard selected == method.id else { return }
-            // 이름을 바로 쓸 수 있게 칸을 비운다. 쓰지 않으면 저장한 이름이 남는다.
-            var blank = method
-            blank.name = ""
-            draft = blank
             // 카드가 늘어나는 중에 포커스를 주면 iPhone에서 이름 칸이 키보드에 가린다.
-            focus = .name
+            if methods.startNaming(id) { focus = .name }
         }
     }
 
     private func remove(_ id: UUID) {
-        draft = nil
-        let ids = methods.map(\.id)
-        let index = ids.firstIndex(of: id) ?? 0
-        withAnimation(animation) {
-            selected = index > 0 ? ids[index - 1] : ids.dropFirst().first
-            _ = model.perform { try $0.removePaymentMethod(id) }
-        }
-    }
-
-    private func commit() {
-        let saved = model.library.paymentMethods.first { $0.id == draft?.id }
-        let edited = saved.map(edited)
-        draft = nil
-        if let edited, edited != saved { model.perform { try $0.save(edited) } }
+        withAnimation(animation) { methods.remove(id) }
     }
 
     private var animation: Animation? { reduceMotion ? nil : .smooth(duration: 0.3) }
@@ -249,16 +202,5 @@ private struct PatternChip: View {
         .help(pattern.label)
         .accessibilityLabel(pattern.label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-extension PaymentMethod {
-    /// 숫자가 아닌 글자는 버리고 끝 네 자리만 남긴다.
-    fileprivate var lastDigits: String {
-        get { last4 ?? "" }
-        set {
-            let digits = newValue.filter { ("0"..."9").contains($0) }.suffix(4)
-            last4 = digits.isEmpty ? nil : String(digits)
-        }
     }
 }

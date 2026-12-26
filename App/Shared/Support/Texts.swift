@@ -100,3 +100,12 @@ extension Reminder {
         }
     }
 }
+
+extension ReminderSettings {
+    /// 구독마다 따로 정하지 않았을 때 언제 알리는지.
+    var defaultLabel: String {
+        let times = [first, second].compactMap(\.self)
+        guard isEnabled, let first = times.first else { return "기본값 (없음)" }
+        return "기본값 (\(first.label)\(times.count > 1 ? " 외 1번" : ""))"
+    }
+}

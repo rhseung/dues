@@ -1,5 +1,5 @@
 #if DEBUG
-    import DuesData
+    import DuesFeatures
     import Foundation
 
     /// 화면을 눌러 보지 않고 바로 연다. 예: `SIMCTL_CHILD_DUES_SCREEN=detail:Netflix xcrun simctl launch …`

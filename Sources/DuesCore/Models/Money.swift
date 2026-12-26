@@ -22,6 +22,13 @@ public struct Money: Hashable, Sendable {
         self.init(minorUnits: units, currency: currency)
     }
 
+    /// 사람이 입력 칸에 적은 금액. 쉼표와 공백은 무시한다.
+    public init?(typed text: String, _ currency: CurrencyCode) {
+        let digits = text.filter { $0 != "," && !$0.isWhitespace }
+        guard let amount = Decimal(strict: digits) else { return nil }
+        self.init(amount, currency)
+    }
+
     public static func zero(_ currency: CurrencyCode) -> Money {
         Money(minorUnits: 0, currency: currency)
     }
@@ -33,6 +40,13 @@ public struct Money: Hashable, Sendable {
     /// 똑같이 나눈 한 사람의 몫. 최소 단위에서 반올림한다.
     public func divided(by people: Int) -> Money {
         Money(rounding: amount / Decimal(max(people, 1)), currency) ?? self
+    }
+
+    /// `before` 대비 증감을 정수 퍼센트로. 통화가 다르거나 비교할 금액이 없으면 `nil`.
+    public func growthPercent(over before: Money) -> Int? {
+        guard currency == before.currency, before.minorUnits > 0 else { return nil }
+        let ratio = Decimal(minorUnits - before.minorUnits) * 100 / Decimal(before.minorUnits)
+        return ratio.roundedToInteger.map(Int.init)
     }
 
     /// 지역 설정과 무관한 표기. JSON 출력과 CSV에 쓴다. 예: `120.00`, `17000`.

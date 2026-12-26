@@ -1,37 +1,35 @@
-import DuesData
+import DuesFeatures
 import Foundation
 import Observation
 
 @Observable
 final class AppModel {
-    let store: DuesStore
+    let workspace: Workspace
     let settings: LocalSettings
     let navigation: Navigation
-    private(set) var library = Library()
-    private(set) var rates: RateSnapshot?
-    private(set) var today: CalendarDay
     private(set) var lastSync: SyncEvent?
-    var listFilter: UUID?
 
     @ObservationIgnored private let scheduler = ReminderScheduler()
     @ObservationIgnored private var backupTask: Task<Void, Never>?
     @ObservationIgnored private var watchers: [Task<Void, Never>] = []
 
     init(store: DuesStore, settings: LocalSettings) {
-        self.store = store
         self.settings = settings
-        let today = CalendarDay(.now, in: .current)
-        self.today = today
-        navigation = Navigation(month: today.yearMonth)
-        rates = store.cachedRates()
-        reload()
+        workspace = Workspace(store: store, today: CalendarDay(.now, in: .current))
+        navigation = Navigation(month: workspace.today.yearMonth)
+        workspace.onError = { AppAlert($0).show() }
+        workspace.onChange = { [weak self] in
+            self?.rescheduleReminders()
+            self?.backUp()
+        }
+        workspace.reload()
     }
 
     func start() {
         guard watchers.isEmpty else { return }
         watchers = [
-            Task { [weak self, store] in
-                for await _ in store.changes { self?.reload() }
+            Task { [workspace] in
+                for await _ in workspace.store.changes { workspace.reload() }
             },
             Task { [weak self] in
                 for await event in CloudSync.events { self?.lastSync = event }
@@ -54,19 +52,20 @@ final class AppModel {
 
     // MARK: - 읽기
 
-    var visibleSubscriptions: [Subscription] {
-        guard let listFilter else { return library.subscriptions }
-        return library.subscriptions.filter { $0.listID == listFilter }
+    var library: Library { workspace.library }
+    var rates: RateSnapshot? { workspace.rates }
+    var today: CalendarDay { workspace.today }
+    var visibleSubscriptions: [Subscription] { workspace.visibleSubscriptions }
+
+    var listFilter: UUID? {
+        get { workspace.listFilter }
+        set { workspace.listFilter = newValue }
     }
 
     var calculator: SpendingCalculator { calculator(for: visibleSubscriptions) }
 
     func calculator(for subscriptions: [Subscription]) -> SpendingCalculator {
-        let currency = library.preferences.baseCurrency
-        return SpendingCalculator(
-            subscriptions: subscriptions,
-            rates: rates?.exchangeRates ?? ExchangeRates(base: currency, rates: [:]),
-            currency: currency)
+        workspace.calculator(for: subscriptions)
     }
 
     var format: MoneyFormat {
@@ -93,19 +92,12 @@ final class AppModel {
     /// 실패하면 경고를 띄우고 `nil`을 돌려준다.
     @discardableResult
     func perform<Result>(_ action: (DuesStore) throws -> Result) -> Result? {
-        do {
-            let result = try action(store)
-            reload()
-            return result
-        } catch {
-            AppAlert(error).show()
-            return nil
-        }
+        workspace.perform(action)
     }
 
     func refreshRates(force: Bool) async {
         do {
-            rates = try await store.refreshRates(force: force)
+            try await workspace.refreshRates(force: force)
         } catch {
             if force { AppAlert(title: "환율을 받지 못했어요", message: "마지막으로 받은 환율을 계속 써요.").show() }
         }
@@ -132,22 +124,8 @@ final class AppModel {
         }
     }
 
-    private func reload() {
-        do {
-            let fresh = try store.library()
-            // iCloud 동기화 중에는 알림이 몰려온다. 바뀐 것이 없으면 화면과 알림 예약을 건드리지 않는다.
-            guard fresh != library else { return }
-            library = fresh
-            if let listFilter, library.list(listFilter) == nil { self.listFilter = nil }
-            rescheduleReminders()
-            backUp()
-        } catch {
-            AppAlert(error).show()
-        }
-    }
-
     private func dayChanged() {
-        today = CalendarDay(.now, in: .current)
+        workspace.today = CalendarDay(.now, in: .current)
         rescheduleReminders()
         Task { await refreshRates(force: false) }
     }

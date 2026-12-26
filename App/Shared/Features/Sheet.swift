@@ -1,4 +1,4 @@
-import DuesData
+import DuesFeatures
 import SwiftUI
 
 enum Sheet: Identifiable, Hashable {
@@ -39,24 +39,5 @@ struct ExistingSubscription<Content: View>: View {
             }
             .frame(minWidth: 320, minHeight: 240)
         }
-    }
-}
-
-struct EditorSeed: Hashable {
-    var preset: ServicePreset?
-    var name = ""
-    var startDay: CalendarDay
-
-    func draft(in model: AppModel) -> SubscriptionDraft {
-        var draft = SubscriptionDraft(
-            name: preset?.name ?? name, price: .zero(model.library.preferences.baseCurrency),
-            cycle: preset?.billsYearly == true ? .yearly : .monthly, startDay: startDay)
-        draft.listID = model.listFilter ?? model.library.lists.first?.id
-        if let preset {
-            draft.icon = preset.icon
-            draft.categoryID =
-                model.library.categories.first { $0.name == preset.categoryName }?.id
-        }
-        return draft
     }
 }
