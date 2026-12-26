@@ -13,8 +13,9 @@ struct ServiceIconView: View {
             if let image = icon.image.flatMap(LogoLibrary.bitmap) {
                 Circle().fill(.white)
                 Image(decorative: image, scale: 1).resizable().interpolation(.high).scaledToFill()
-            } else if let preset, let logo = LogoLibrary.shared.logo(
-                for: preset, prefersGlyph: icon.hasChosenColor(for: preset))
+            } else if let preset,
+                let logo = LogoLibrary.shared.logo(
+                    for: preset, prefersGlyph: icon.hasChosenColor(for: preset))
             {
                 if logo.isTemplate {
                     Circle().fill(Color(platform: color).gradient)

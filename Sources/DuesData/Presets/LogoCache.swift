@@ -68,6 +68,10 @@ public actor LogoCache {
     }
 
     static func iconURLs(in html: String, base: URL) -> [URL] {
+        // icloud.com은 <base>를 기준으로 아이콘 주소를 적는다.
+        let baseHref = html.firstMatch(of: /<base\b[^>]*>/.ignoresCase())
+            .flatMap { attribute("href", in: String($0.output)) }
+        let base = baseHref.flatMap { URL(string: $0, relativeTo: base)?.absoluteURL } ?? base
         var found: [(score: Int, url: URL)] = []
         for match in html.matches(of: /<link\b[^>]*>/.ignoresCase()) {
             let tag = String(match.output)
