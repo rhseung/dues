@@ -14,6 +14,8 @@ INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.finance
 INFOPLIST_KEY_CFBundleDisplayName = Dues
 
 ENABLE_HARDENED_RUNTIME = YES
+// 앱에 담는 dues는 이미 서명되어 있어 복사할 때 다시 줄일 수 없다.
+COPY_PHASE_STRIP = NO
 // 직접 빌드한 Mac 앱은 샌드박스를 끄고, TestFlight용은 scripts/testflight.sh가 켠다.
 ENABLE_APP_SANDBOX = $(DUES_APP_SANDBOX:default=NO)
 
