@@ -7,6 +7,7 @@ enum Metrics {
     static let rowHeight: CGFloat = 40
     static let panelRadius: CGFloat = 14
     static let detailRadius: CGFloat = 18
+    static let sheetRadius: CGFloat = 26
     static let rowIcon: CGFloat = 18
     static let swatch: CGFloat = 26
     static let swatchSpacing: CGFloat = 6

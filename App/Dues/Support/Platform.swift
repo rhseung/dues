@@ -101,18 +101,71 @@ extension View {
     func amountKeyboard() -> some View { self }
     func addressKeyboard() -> some View { self }
     func iconEditorSheet() -> some View { frame(width: 380).glassSheet() }
-    /// macOS의 시트는 따로 뜨는 창이라 SwiftUI 재질로는 뒤의 달력이 비치지 않는다.
-    func glassSheet() -> some View { presentationBackground { WindowBlur().ignoresSafeArea() } }
+    func glassSheet() -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.sheetRadius)
+        // 창이 투명해지면 모서리를 잘라 주던 바탕도 없어져, 번진 색이 유리 밖으로 나간다.
+        return clipShape(shape)
+            .background { SheetWindow() }
+            .presentationBackground { Color.clear.glassEffect(.regular, in: shape) }
+    }
 }
 
-private struct WindowBlur: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
+/// 시트가 뜨는 창을 투명하게 하고 부모 창의 가운데에 둔다.
+private struct SheetWindow: NSViewRepresentable {
+    final class Adjuster: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            // 창에 들어온 지금은 아직 시트로 붙기 전이고, 화면에 뜬 뒤에 고치면 깜빡인다.
+            for name in [NSWindow.willBeginSheetNotification, NSWindow.didResizeNotification] {
+                NotificationCenter.default.addObserver(
+                    self, selector: #selector(adjust), name: name, object: nil)
+            }
+        }
+
+        @objc private func adjust() {
+            guard let window, let parent = window.sheetParent else { return }
+            // 시스템이 까는 불투명한 바탕이 남으면 유리에 뒤의 달력이 비치지 않는다.
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            let views = window.contentView?.superview?.subviews ?? []
+            for case let backing as NSVisualEffectView in views { backing.isHidden = true }
+            SheetCentering.install(on: parent)
+        }
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    func makeNSView(context: Context) -> Adjuster { Adjuster() }
+    func updateNSView(_ view: Adjuster, context: Context) {}
+}
+
+/// 시스템은 시트를 도구 막대 아래에 붙여서, 창보다 긴 시트가 아래로 치우친다. 붙은 시트는 창을 직접 옮겨도
+/// 되돌아가서 위치를 정하는 대리자로 답해야 한다. 나머지 물음은 SwiftUI의 대리자에게 그대로 넘긴다.
+private final class SheetCentering: NSObject, NSWindowDelegate {
+    private static var key: UInt8 = 0
+    // AppKit은 대리자를 메인 스레드에서만 부른다.
+    nonisolated(unsafe) private weak var original: NSWindowDelegate?
+
+    static func install(on window: NSWindow) {
+        guard !(window.delegate is SheetCentering) else { return }
+        let centering = SheetCentering()
+        centering.original = window.delegate
+        // 창은 대리자를 붙잡아 두지 않는다.
+        objc_setAssociatedObject(window, &key, centering, .OBJC_ASSOCIATION_RETAIN)
+        window.delegate = centering
+    }
+
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect
+    {
+        var top = (window.frame.height + sheet.frame.height) / 2
+        if let screen = window.screen?.visibleFrame {
+            let bottom = screen.minY - window.frame.minY + sheet.frame.height
+            top = min(max(top, bottom), screen.maxY - window.frame.minY)
+        }
+        return NSRect(x: rect.minX, y: top, width: rect.width, height: rect.height)
+    }
+
+    nonisolated override func responds(to selector: Selector?) -> Bool {
+        super.responds(to: selector) || original?.responds(to: selector) == true
+    }
+
+    nonisolated override func forwardingTarget(for selector: Selector?) -> Any? { original }
 }
