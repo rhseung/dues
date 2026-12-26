@@ -6,8 +6,10 @@ macOS 26.6 이상과 Xcode 27.2 이상이 필요합니다.
 make install
 ```
 
-앱은 `/Applications`에, `dues`는 `~/.local/bin`에 들어갑니다. 위치는 `APPLICATIONS`와 `PREFIX`로 바꿀 수
-있습니다.
+앱은 `/Applications`에 들어가고, 앱에 든 `dues`를 가리키는 링크가 `~/.local/bin`에 생깁니다. 위치는
+`APPLICATIONS`와 `PREFIX`로 바꿀 수 있습니다. 앱 없이 `dues`만 쓰려면 `make install-cli`를 실행합니다.
+
+TestFlight로 받은 앱에서는 설정 > 일반 > 명령줄 도구에서 `dues`를 설치합니다.
 
 ## 아이폰과 아이패드
 
