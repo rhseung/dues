@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
     @State private var tab: Tab? = .general
 
     enum Tab: String, CaseIterable, Identifiable {
@@ -55,7 +56,7 @@ struct SettingsView: View {
         case .general: GeneralSettings()
         case .reminders: ReminderSettingsPage()
         case .categories: CategorySettings()
-        case .paymentMethods: PaymentMethodSettings()
+        case .paymentMethods: PaymentMethodSettings(.init(in: model.workspace))
         case .lists: ListSettings()
         case .data: DataSettings()
         case .about: AboutSettings()

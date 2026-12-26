@@ -29,6 +29,8 @@ public struct ImportResult: Hashable, Sendable {
     public var candidates: [ImportCandidate] = []
     public var skipped: [Skipped] = []
 
+    public init(candidates: [ImportCandidate] = []) { self.candidates = candidates }
+
     mutating func markExisting(in library: Library) {
         let names = Set(library.subscriptions.map { $0.name.lowercased() })
         for index in candidates.indices {

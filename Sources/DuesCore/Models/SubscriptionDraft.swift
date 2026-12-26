@@ -62,6 +62,11 @@ public struct SubscriptionDraft: Hashable, Sendable {
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// 이름과 시작일이 같은 구독. 이름은 저장할 때처럼 앞뒤 공백을 빼고 비교한다.
+    public func twin(in subscriptions: [Subscription]) -> Subscription? {
+        subscriptions.first { $0.name == trimmedName && $0.startDay == startDay }
+    }
+
     public func makeSubscription(id: UUID) -> Subscription {
         apply(to: nil, id: id, today: startDay)
     }

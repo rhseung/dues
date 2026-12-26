@@ -62,6 +62,9 @@
         }, {
           "product-name": "DuesData",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "DuesFeatures",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
@@ -90,6 +93,9 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "DuesData",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "DuesFeatures",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

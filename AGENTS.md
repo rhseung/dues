@@ -11,19 +11,23 @@ Mac, 아이폰, 아이패드용 구독 관리 앱과 CLI, MCP 서버. 계산과 
 
 ## 구조
 
-`App → DuesData → DuesCore`, `DuesCLI → DuesData → DuesCore`. 앱과 CLI는 서로 모른다.
+`App → DuesFeatures → DuesData → DuesCore`, `DuesCLI → DuesData → DuesCore`. 앱과 CLI는 서로 모른다.
 
 - `Sources/DuesCore`: 순수 계산. Foundation만 import하고 현재 시각, 달력, 환율은 인자로 받는다.
 - `Sources/DuesData`: SwiftData, 환율, 가져오기. `@Model` 객체는 이 모듈 밖으로 나가지 않는다.
+- `Sources/DuesFeatures`: 화면 모델. 화면별 폴더에 상태와 동작을 두고 SwiftUI를 import하지 않는다.
 - `Sources/DuesCLI`: `dues` 명령과 `dues mcp`.
 - `App/Shared`: 두 앱이 함께 쓰는 모델과 화면. AppKit과 UIKit을 import하지 않는다.
 - `App/Dues`: Mac 앱. `App/DuesMobile`: 아이폰과 아이패드 앱.
 - 두 앱은 `Support/Metrics.swift`(크기)와 `Support/Platform.swift`(기기 기능)에 같은 이름을 따로 정의하고, `App/Shared`는 그 이름만 쓴다.
-- 각 폴더의 `Features/<화면>`: 화면별 폴더. 화면은 계산하지 않는다.
+- 각 폴더의 `Features/<화면>`: 화면별 폴더. 화면은 계산하지 않고 모양과 글자만 맡는다.
 
 ## 규칙
 
 - 금액은 `Money`, 결제일은 `CalendarDay`로 다룬다. 금액에 `Double`을 쓰지 않는다.
+- 데이터에 대한 규칙은 `DuesCore`에, 한 화면에서만 쓰는 상태와 동작은 `DuesFeatures`의 `<화면>Model`에 둔다. 화면의
+  `@State`는 시트, 포커스, 애니메이션처럼 보이는 것에만 쓴다. 이유는 `docs/decisions/0007-screen-models.md`.
+- 구독에서 입력받는 값은 `SubscriptionField`에 한 번만 선언하고 CLI 옵션과 MCP 스키마가 그것을 읽는다.
 - 저장소의 금액은 통화의 최소 단위 정수다. 이유는 `docs/decisions/0002-integer-amounts.md`.
 - 모델 필드는 추가만 한다. CloudKit 운영 스키마는 지우거나 바꿀 수 없다.
 - CLI의 JSON 출력과 MCP 도구 정의는 공개 약속이다. 바꾸면 비교 테스트의 기준 출력도 함께 바꾼다.

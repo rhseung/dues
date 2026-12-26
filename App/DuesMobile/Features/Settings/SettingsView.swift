@@ -40,7 +40,8 @@ private struct NarrowSettings: View {
                         }
                         link("결제 수단", "creditcard", value: "\(library.paymentMethods.count)") {
                             // 카드 영역이 위쪽 여백을 따로 정해서 아래 `contentMargins`가 듣지 않는다.
-                            PaymentMethodSettings().safeAreaPadding(.top, 12)
+                            PaymentMethodSettings(.init(in: model.workspace))
+                                .safeAreaPadding(.top, 12)
                         }
                         link("목록", "list.bullet", value: "\(library.lists.count)") {
                             ListSettings()
@@ -95,6 +96,7 @@ private struct NarrowSettings: View {
 }
 
 private struct WideSettings: View {
+    @Environment(AppModel.self) private var model
     @Binding var sheet: Sheet?
     @State private var tab = Tab.general
 
@@ -182,7 +184,8 @@ private struct WideSettings: View {
             }
         case .reminders: ReminderSettingsPage()
         case .categories: CategorySettings()
-        case .paymentMethods: PaymentMethodSettings(fadingEdges: .vertical)
+        case .paymentMethods:
+            PaymentMethodSettings(.init(in: model.workspace), fadingEdges: .vertical)
         case .lists: ListSettings()
         case .data: DataSettings()
         case .about: AboutSettings()

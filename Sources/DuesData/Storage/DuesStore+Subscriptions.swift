@@ -10,14 +10,9 @@ extension DuesStore {
         try Self.validate(draft)
         return try write { context in
             let subscription = draft.makeSubscription(id: id)
-            if !allowDuplicate {
-                let twin = try Self.subscriptions(in: context).first {
-                    $0.name == subscription.name && $0.startDay == subscription.startDay
-                }
-                if let twin {
-                    throw StoreError.duplicate(
-                        name: twin.name, startDay: twin.startDay, existing: twin.id)
-                }
+            if !allowDuplicate, let twin = draft.twin(in: try Self.subscriptions(in: context)) {
+                throw StoreError.duplicate(
+                    name: twin.name, startDay: twin.startDay, existing: twin.id)
             }
             if !dryRun { try Self.save(subscription, in: context, now: now) }
             return subscription
