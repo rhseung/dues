@@ -40,7 +40,9 @@ if [ "$action" = upload ] && [ "$(git branch --show-current)" != main ]; then
 fi
 
 source scripts/icloud-settings.sh "$entitlements"
-if [ "$platform" = macos ]; then icloud_settings+=(DUES_APP_SANDBOX=YES); fi
+if [ "$platform" = macos ]; then
+    icloud_settings+=(DUES_APP_SANDBOX=YES "DUES_CLI_ENTITLEMENTS=$PWD/App/Config/CLI.entitlements")
+fi
 # App Store Connect는 같은 번호를 두 번 받지 않는다.
 number="$(git rev-list --count HEAD)"
 output="build/TestFlight/$platform"
@@ -92,6 +94,20 @@ expect_production com.apple.developer.icloud-container-environment
 if [ "$platform" = macos ] && ! otool -L "$app/Contents/MacOS/Dues" | grep CloudKit.framework > /dev/null; then
     echo "error: 앱이 CloudKit을 링크하지 않아 샌드박스에서 동기화할 수 없습니다." >&2
     exit 1
+fi
+if [ "$platform" = macos ]; then
+    tool="$app/Contents/Helpers/dues"
+    if [ ! -x "$tool" ]; then
+        echo "error: 앱에 dues 명령이 없습니다." >&2
+        exit 1
+    fi
+    codesign -d --entitlements - --xml "$tool" > "$output/cli-entitlements.plist"
+    sandbox="$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.app-sandbox" \
+        "$output/cli-entitlements.plist" 2> /dev/null || true)"
+    if [ "$sandbox" != true ]; then
+        echo "error: dues 명령의 샌드박스가 꺼져 있습니다." >&2
+        exit 1
+    fi
 fi
 echo "$platform 빌드 $number: 운영 환경 권한을 확인했습니다."
 
