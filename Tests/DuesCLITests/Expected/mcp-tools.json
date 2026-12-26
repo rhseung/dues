@@ -61,6 +61,10 @@
           "minimum" : 1,
           "type" : "integer"
         },
+        "planned_cancel" : {
+          "description" : "해지할 예정인 날. 앱이 이날 전에 알리고, 결제는 해지할 때까지 이어진다. none이면 지운다",
+          "type" : "string"
+        },
         "reminder" : {
           "description" : "default, off, 또는 며칠 전인지 숫자",
           "type" : "string"
@@ -280,6 +284,10 @@
           "maximum" : 20,
           "minimum" : 1,
           "type" : "integer"
+        },
+        "planned_cancel" : {
+          "description" : "해지할 예정인 날. 앱이 이날 전에 알리고, 결제는 해지할 때까지 이어진다. none이면 지운다",
+          "type" : "string"
         },
         "reminder" : {
           "description" : "default, off, 또는 며칠 전인지 숫자",

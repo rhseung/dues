@@ -9,6 +9,8 @@ public struct Subscription: Identifiable, Hashable, Sendable {
     public var trialEndDay: CalendarDay?
     /// 이날까지 결제한다. 이날의 결제도 포함한다.
     public var endDay: CalendarDay?
+    /// 해지하려고 정해 둔 날. 이날 전에 알리기만 하고 결제는 그대로 이어진다.
+    public var plannedCancelDay: CalendarDay?
     public var status: Status
     public var listID: UUID?
     public var categoryID: UUID?
@@ -32,7 +34,8 @@ public struct Subscription: Identifiable, Hashable, Sendable {
         trialEndDay: CalendarDay? = nil, endDay: CalendarDay? = nil, status: Status = .active,
         listID: UUID? = nil, categoryID: UUID? = nil, paymentMethodID: UUID? = nil,
         icon: ServiceIcon = .init(symbol: nil, colorHex: nil), reminder: Reminder = .standard,
-        notes: String = "", cancelURL: URL? = nil, people: Int = 1
+        notes: String = "", cancelURL: URL? = nil, people: Int = 1,
+        plannedCancelDay: CalendarDay? = nil
     ) {
         self.id = id
         self.name = name
@@ -50,6 +53,7 @@ public struct Subscription: Identifiable, Hashable, Sendable {
         self.notes = notes
         self.cancelURL = cancelURL
         self.people = people
+        self.plannedCancelDay = plannedCancelDay
     }
 
     public enum Phase: String, CaseIterable, Sendable, Codable {

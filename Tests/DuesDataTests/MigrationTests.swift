@@ -38,6 +38,45 @@ import Testing
         #expect(try store.library().paymentMethods == methods)
     }
 
+    @Test func keepsSubscriptionsSavedByTheThirdVersion() throws {
+        let directory = temporaryDirectory()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let id = UUID()
+        try saveThirdVersion(id, in: directory)
+
+        let store = try DuesStore(directory: directory)
+        var subscription = try #require(try store.library().subscriptions.first)
+        #expect(subscription.id == id)
+        #expect(subscription.people == 4)
+        #expect(subscription.icon.image == Data([1, 2, 3]))
+        #expect(subscription.plannedCancelDay == nil)
+
+        let today = try day("2026-12-26")
+        var edit = SubscriptionDraft(subscription, on: today)
+        edit.plannedCancelDay = try day("2027-01-08")
+        subscription = try store.update(id, with: edit, today: today)
+        #expect(try DuesStore(directory: directory).library().subscriptions == [subscription])
+    }
+
+    private func saveThirdVersion(_ id: UUID, in directory: URL) throws {
+        let container = try ModelContainer(
+            for: Schema(versionedSchema: SchemaV3.self),
+            configurations: ModelConfiguration(
+                url: directory.appending(path: "Dues.store"), cloudKitDatabase: .none))
+        let context = ModelContext(container)
+        let record = SchemaV2.SubscriptionRecord(id: id, createdAt: .now)
+        context.insert(record)
+        record.name = "Netflix"
+        record.initialAmount = 17_000
+        record.currency = "KRW"
+        record.cycle = "1month"
+        record.startDay = "2026-01-09"
+        record.status = "active"
+        record.people = 4
+        record.iconImage = Data([1, 2, 3])
+        try context.save()
+    }
+
     private func saveSecondVersion(_ names: [String], in directory: URL) throws {
         let container = try ModelContainer(
             for: Schema(versionedSchema: SchemaV2.self),

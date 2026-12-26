@@ -182,6 +182,7 @@ import Testing
         netflix.categoryName = "엔터테인먼트"
         netflix.draft.reminder = .daysBefore(3)
         netflix.draft.people = 4
+        netflix.draft.plannedCancelDay = try day("2027-01-08")
         netflix.draft.notes = "쉼표, \"따옴표\"\n줄바꿈"
         var magazine = ImportCandidate(
             draft: SubscriptionDraft(

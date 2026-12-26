@@ -17,7 +17,8 @@ extension SubscriptionRecord {
             listID: listID, categoryID: categoryID, paymentMethodID: paymentMethodID,
             icon: ServiceIcon(symbol: iconSymbol, colorHex: iconColor, image: iconImage),
             reminder: reminder, notes: notes, cancelURL: cancelURL.flatMap(URL.init(string:)),
-            people: people)
+            people: people,
+            plannedCancelDay: plannedCancelDay.flatMap(CalendarDay.init(iso:)))
     }
 
     func apply(_ subscription: Subscription, now: Date) {
@@ -28,6 +29,7 @@ extension SubscriptionRecord {
         startDay = subscription.startDay.iso
         trialEndDay = subscription.trialEndDay?.iso
         endDay = subscription.endDay?.iso
+        plannedCancelDay = subscription.plannedCancelDay?.iso
         (status, statusDay) =
             switch subscription.status {
             case .active: ("active", nil)

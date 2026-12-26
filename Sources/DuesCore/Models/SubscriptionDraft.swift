@@ -8,6 +8,7 @@ public struct SubscriptionDraft: Hashable, Sendable {
     public var startDay: CalendarDay
     public var trialEndDay: CalendarDay?
     public var endDay: CalendarDay?
+    public var plannedCancelDay: CalendarDay?
     public var listID: UUID?
     public var categoryID: UUID?
     public var paymentMethodID: UUID?
@@ -32,6 +33,7 @@ public struct SubscriptionDraft: Hashable, Sendable {
             cycle: subscription.cycle, startDay: subscription.startDay)
         trialEndDay = subscription.trialEndDay
         endDay = subscription.endDay
+        plannedCancelDay = subscription.plannedCancelDay
         listID = subscription.listID
         categoryID = subscription.categoryID
         paymentMethodID = subscription.paymentMethodID
@@ -84,6 +86,7 @@ public struct SubscriptionDraft: Hashable, Sendable {
             id: id, name: trimmedName, prices: prices, cycle: cycle, startDay: startDay,
             trialEndDay: trialEndDay, endDay: endDay, status: old?.status ?? .active,
             listID: listID, categoryID: categoryID, paymentMethodID: paymentMethodID, icon: icon,
-            reminder: reminder, notes: notes, cancelURL: cancelURL, people: people)
+            reminder: reminder, notes: notes, cancelURL: cancelURL, people: people,
+            plannedCancelDay: plannedCancelDay)
     }
 }

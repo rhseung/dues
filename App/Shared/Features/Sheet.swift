@@ -19,6 +19,14 @@ enum Sheet: Identifiable, Hashable {
     #endif
 
     var id: Self { self }
+
+    /// 닫으면 적고 있던 내용이 사라진다.
+    var isEditing: Bool {
+        switch self {
+        case .add, .edit, .importing, .importReview, .priceHistory: true
+        default: false
+        }
+    }
 }
 
 /// 열어 둔 사이에 CLI나 다른 기기가 구독을 지울 수 있다.

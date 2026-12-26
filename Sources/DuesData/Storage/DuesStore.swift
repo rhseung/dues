@@ -14,7 +14,7 @@ public struct DuesStore: Sendable {
             url: directory.appending(path: "Dues.store"),
             cloudKitDatabase: cloudContainer.map { .private($0) } ?? .none)
         container = try ModelContainer(
-            for: Schema(versionedSchema: SchemaV3.self), migrationPlan: MigrationPlan.self,
+            for: Schema(versionedSchema: SchemaV4.self), migrationPlan: MigrationPlan.self,
             configurations: configuration)
     }
 

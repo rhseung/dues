@@ -18,6 +18,7 @@ import Testing
         input.notes = "가족과 나눠 씀"
         input.cancelURL = URL(string: "https://example.com/cancel")
         input.people = 4
+        input.plannedCancelDay = try day("2026-12-30")
         let saved = try DuesStore(directory: directory).add(input)
         let library = try DuesStore(directory: directory).library()
         #expect(library.subscriptions == [saved])

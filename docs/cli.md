@@ -9,6 +9,9 @@ dues import 구독.csv --dry-run
 `dues import`는 구글 시트 등에서 내보낸 CSV, App Store 구독 화면을 찍은 이미지를 읽습니다. 모든 명령은
 `--json`을 받습니다.
 
+해지할 날을 정해 두려면 `dues update <id> --planned-cancel 2027-01-08`처럼 적습니다. 앱이 그 전에 알려 주고,
+결제는 `dues status <id> canceled`로 해지할 때까지 이어집니다.
+
 Claude Code에는 이렇게 연결합니다.
 
 ```bash

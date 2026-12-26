@@ -108,6 +108,23 @@ final class AppModel {
             library.subscriptions, settings: settings.reminders, format: format)
     }
 
+    /// 아직 묻지 않았을 때만 알림을 허용할지 묻는다.
+    func allowReminders() {
+        Task {
+            _ = await ReminderScheduler.requestPermission()
+            rescheduleReminders()
+        }
+    }
+
+    /// 알림을 눌러 연 구독. 해지 페이지를 열 수 없으면 상세 화면을 연다.
+    func openCancelPage(of id: UUID) {
+        guard let subscription = library.subscription(id) else { return }
+        Task {
+            if let page = subscription.cancelURL, await Device.open(page) { return }
+            navigation.show(id)
+        }
+    }
+
     /// 여러 번 이어서 바꿔도 멈춘 뒤에 한 번만 쓴다.
     func backUp() {
         backupTask?.cancel()

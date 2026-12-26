@@ -23,5 +23,18 @@ final class Navigation {
         var showsStats = false
     #endif
 
+    #if os(macOS)
+        /// 메인 창을 열어 달라는 요청. 창을 여는 동작은 화면만 할 수 있어서 메뉴 막대의 아이콘이 받는다.
+        var wantsWindow = false
+    #endif
+
     init(month: YearMonth) { self.month = month }
+
+    /// 알림에서 구독을 연다. 적고 있던 내용이 사라지지 않게 편집 화면은 닫지 않는다.
+    func show(_ id: UUID) {
+        if sheet?.isEditing != true { sheet = .detail(id) }
+        #if os(macOS)
+            wantsWindow = true
+        #endif
+    }
 }
