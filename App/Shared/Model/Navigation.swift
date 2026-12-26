@@ -1,4 +1,5 @@
 import DuesData
+import Foundation
 import Observation
 
 /// 메뉴, 단축키, 메뉴 막대가 함께 움직이는 메인 창의 상태.
