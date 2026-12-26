@@ -77,7 +77,7 @@ struct Service: Sendable {
     }
 
     func update(_ id: String, _ fields: SubscriptionFields, dryRun: Bool) throws -> ChangeOutput {
-        guard fields != SubscriptionFields() else {
+        guard !fields.isEmpty else {
             throw ServiceError.invalid("바꿀 값이 없습니다.")
         }
         let library = try store.library()

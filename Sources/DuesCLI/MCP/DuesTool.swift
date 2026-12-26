@@ -140,7 +140,8 @@ extension DuesTool {
             "allow_duplicate": ["type": "boolean", "description": "같은 구독이 있어도 추가"],
             "dry_run": dryRunSchema,
         ]) { first, _ in first },
-        required: ["name", "amount", "start"], hints: [.nonDestructive, .closedWorld]
+        required: SubscriptionField.all.filter(\.isRequired).map(\.jsonName),
+        hints: [.nonDestructive, .closedWorld]
     ) { (arguments: AddArguments, service) in
         try service.add(
             arguments.fields, allowDuplicate: arguments.allowDuplicate, dryRun: arguments.dryRun)
@@ -179,27 +180,22 @@ extension DuesTool {
         "type": "boolean", "description": "저장하지 않고 결과만 본다",
     ]
 
-    private static let fieldSchema: [String: Value] = [
-        "name": ["type": "string"],
-        "amount": ["type": "string", "description": "한 번에 내는 금액. 쉼표 없이. 예: 17000, 9.99"],
-        "currency": ["type": "string", "description": "ISO 통화 코드. 추가할 때 없으면 기본 통화"],
-        "every": [
-            "type": "string",
-            "description": "once 또는 숫자와 단위. 예: 1month, 1year, 2week, 30day. 추가할 때 없으면 1month",
-        ],
-        "start": ["type": "string", "description": "시작일. yyyy-MM-dd"],
-        "trial_end": ["type": "string", "description": "체험 종료일. 이날 처음 결제한다. none이면 지운다"],
-        "end": ["type": "string", "description": "마지막으로 결제할 수 있는 날. none이면 지운다"],
-        "list": ["type": "string", "description": "목록 이름. none이면 지운다"],
-        "category": ["type": "string", "description": "카테고리 이름. none이면 지운다"],
-        "payment_method": ["type": "string", "description": "결제 수단 이름. none이면 지운다"],
-        "reminder": ["type": "string", "description": "default, off, 또는 며칠 전인지 숫자"],
-        "notes": ["type": "string", "description": "none이면 지운다"],
-        "cancel_url": ["type": "string", "description": "해지 페이지 주소. none이면 지운다"],
-        "people": [
-            "type": "integer", "minimum": 1, "maximum": 20,
-            "description":
-                "나를 포함해 나눠 내는 사람 수. amount는 나누기 전 금액이고, 결제 내역과 합계는 내 몫으로 계산한다",
-        ],
-    ]
+    private static let fieldSchema = Dictionary(
+        uniqueKeysWithValues: SubscriptionField.all.map { ($0.jsonName, $0.schema) })
+}
+
+extension SubscriptionField {
+    fileprivate var schema: Value {
+        var schema: [String: Value] =
+            switch kind {
+            case .text: ["type": "string"]
+            case .count(let range):
+                [
+                    "type": "integer", "minimum": .int(range.lowerBound),
+                    "maximum": .int(range.upperBound),
+                ]
+            }
+        schema["description"] = description.map { .string($0) }
+        return .object(schema)
+    }
 }

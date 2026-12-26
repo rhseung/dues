@@ -2,23 +2,49 @@ import ArgumentParser
 import DuesData
 import Foundation
 
-struct DetailOptions: ParsableArguments {
-    @Option(help: "결제 주기. once, 1month, 1year, 2week, 30day.") var every: String?
-    @Option(help: "체험 종료일. 이날 처음 결제합니다. 지우려면 none.") var trialEnd: String?
-    @Option(help: "마지막으로 결제할 수 있는 날. 지우려면 none.") var end: String?
-    @Option(help: "목록 이름. 지우려면 none.") var list: String?
-    @Option(help: "카테고리 이름. 지우려면 none.") var category: String?
-    @Option(help: "결제 수단 이름. 지우려면 none.") var paymentMethod: String?
-    @Option(help: "default, off, 또는 며칠 전에 알릴지.") var reminder: String?
-    @Option(help: "메모. 지우려면 none.") var notes: String?
-    @Option(help: "해지 페이지 주소. 지우려면 none.") var cancelUrl: String?
-    @Option(help: "함께 내는 인원. 1부터 20. 금액은 나누기 전 금액으로 적습니다.") var people: Int?
+extension Option {
+    /// 이름과 도움말을 `SubscriptionField`의 선언에서 가져온다.
+    init(_ field: SubscriptionField) where Value: ExpressibleByArgument {
+        self.init(name: .customLong(field.optionName), help: ArgumentHelp(field.help))
+    }
 
-    var fields: SubscriptionFields {
-        SubscriptionFields(
-            every: every, trialEnd: trialEnd, end: end, list: list, category: category,
-            paymentMethod: paymentMethod, reminder: reminder, notes: notes, cancelUrl: cancelUrl,
-            people: people)
+    init<Wrapped: ExpressibleByArgument>(_ field: SubscriptionField) where Value == Wrapped? {
+        self.init(name: .customLong(field.optionName), help: ArgumentHelp(field.help))
+    }
+}
+
+/// `add`와 `update`가 함께 받는 선택 항목.
+struct DetailOptions: ParsableArguments {
+    @Option(.every) var every: String?
+    @Option(.trialEnd) var trialEnd: String?
+    @Option(.end) var end: String?
+    @Option(.list) var list: String?
+    @Option(.category) var category: String?
+    @Option(.paymentMethod) var paymentMethod: String?
+    @Option(.reminder) var reminder: String?
+    @Option(.notes) var notes: String?
+    @Option(.cancelUrl) var cancelUrl: String?
+    @Option(.people) var people: Int?
+
+    func fields(
+        name: String?, amount: String?, currency: String?, start: String?
+    ) -> SubscriptionFields {
+        var fields = SubscriptionFields()
+        fields[.name] = name
+        fields[.amount] = amount
+        fields[.currency] = currency
+        fields[.start] = start
+        fields[.every] = every
+        fields[.trialEnd] = trialEnd
+        fields[.end] = end
+        fields[.list] = list
+        fields[.category] = category
+        fields[.paymentMethod] = paymentMethod
+        fields[.reminder] = reminder
+        fields[.notes] = notes
+        fields[.cancelUrl] = cancelUrl
+        fields[.people] = people.map(String.init)
+        return fields
     }
 }
 
@@ -36,20 +62,17 @@ struct WriteOptions: ParsableArguments {
 struct AddCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "add", abstract: "구독을 추가합니다.")
 
-    @Option(help: "서비스 이름.") var name: String
-    @Option(help: "한 번에 내는 금액. 쉼표 없이 적습니다.") var amount: String
-    @Option(help: "통화 코드. 없으면 기본 통화.") var currency: String?
-    @Option(help: "시작일. yyyy-MM-dd.") var start: String
+    @Option(.name) var name: String
+    @Option(.amount) var amount: String
+    @Option(.currency) var currency: String?
+    @Option(.start) var start: String
     @OptionGroup var details: DetailOptions
     @Flag(help: "이름과 시작일이 같은 구독이 있어도 추가합니다.") var allowDuplicate = false
     @OptionGroup var options: WriteOptions
 
     func run() throws {
-        var fields = details.fields
-        fields.name = name
-        fields.amount = amount
-        fields.currency = currency
-        fields.start = start
+        let fields = details.fields(
+            name: name, amount: amount, currency: currency, start: start)
         try options.write(
             try Service.open().add(fields, allowDuplicate: allowDuplicate, dryRun: options.dryRun),
             "추가함")
@@ -62,19 +85,16 @@ struct UpdateCommand: ParsableCommand {
         discussion: "금액을 바꾸면 오늘부터의 가격으로 기록하고, 지난 결제는 예전 금액으로 남깁니다.")
 
     @Argument(help: "구독 id.") var id: String
-    @Option(help: "서비스 이름.") var name: String?
-    @Option(help: "한 번에 내는 금액.") var amount: String?
-    @Option(help: "통화 코드.") var currency: String?
-    @Option(help: "시작일. yyyy-MM-dd.") var start: String?
+    @Option(.name) var name: String?
+    @Option(.amount) var amount: String?
+    @Option(.currency) var currency: String?
+    @Option(.start) var start: String?
     @OptionGroup var details: DetailOptions
     @OptionGroup var options: WriteOptions
 
     func run() throws {
-        var fields = details.fields
-        fields.name = name
-        fields.amount = amount
-        fields.currency = currency
-        fields.start = start
+        let fields = details.fields(
+            name: name, amount: amount, currency: currency, start: start)
         try options.write(
             try Service.open().update(id, fields, dryRun: options.dryRun), "고침")
     }
