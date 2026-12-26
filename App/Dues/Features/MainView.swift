@@ -76,7 +76,7 @@ struct MainToolbar: ToolbarContent {
             .sharedBackgroundVisibility(.hidden)
         }
         ToolbarItem(placement: .primaryAction) {
-            HStack(spacing: 4) {
+            HStack(spacing: 2) {
                 mode(.calendar, "캘린더", "calendar")
                 mode(.table, "표", "list.bullet")
                 mode(.stats, "통계", "chart.bar")
@@ -90,7 +90,7 @@ struct MainToolbar: ToolbarContent {
     private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
         let isSelected = model.navigation.mode == mode
         return Button(label, systemImage: symbol) { model.navigation.mode = mode }
-            .foregroundStyle(isSelected ? .primary : .secondary)
+            .background(isSelected ? Color.chip : .clear, in: .capsule)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .help(label)
     }
@@ -136,7 +136,7 @@ private struct ToolbarIconStyle: ButtonStyle {
         configuration.label
             .labelStyle(.iconOnly)
             .font(.system(size: 15, weight: .medium))
-            .frame(width: 30, height: 30)
+            .frame(width: 36, height: 28)
             .contentShape(.rect)
             .opacity(configuration.isPressed ? 0.5 : 1)
     }
