@@ -93,10 +93,17 @@ extension ServiceIcon {
     /// 달력 칸과 상세 화면의 바탕에 쓰는 색.
     ///
     /// 구독에는 로고의 바탕색이 저장되어 있다. 그 색이 서비스의 기본값일 때만 바꿔 보이고, 직접 고른 색은 그대로 둔다.
+    /// 서비스 목록에 없을 때 넣은 구독은 색이 비어 있고, 목록에 생기면 그 서비스의 색을 쓴다.
     public func accentHex(for name: String) -> String? {
         guard symbol == nil, image == nil, let preset = ServicePreset.matching(name),
-            colorHex == preset.colorHex
+            colorHex == nil || colorHex == preset.colorHex
         else { return colorHex }
         return preset.accentHex
+    }
+
+    /// 로고의 바탕색. 색이 비어 있으면 서비스의 기본색을 쓴다.
+    public func backgroundHex(for name: String) -> String? {
+        guard symbol == nil, image == nil else { return colorHex }
+        return colorHex ?? ServicePreset.matching(name)?.colorHex
     }
 }

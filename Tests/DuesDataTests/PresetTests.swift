@@ -48,6 +48,25 @@ import Testing
         #expect(ServicePreset.matching("동네 헬스장") == nil)
     }
 
+    @Test func everyGoogleAIPlanHasALogo() {
+        #expect(ServicePreset.matching("Google AI Plus")?.name == "Google AI Plus")
+        #expect(ServicePreset.matching("Google AI Pro")?.name == "Google AI Pro")
+        #expect(ServicePreset.matching("Google AI Ultra")?.website != nil)
+        #expect(ServicePreset.search("google ai").map(\.name).contains("Google AI Plus"))
+    }
+
+    /// 서비스 목록에 없을 때 넣은 구독에는 색이 없다.
+    @Test func subscriptionsAddedBeforeTheServiceGetItsColors() {
+        let empty = ServiceIcon(symbol: nil, colorHex: nil)
+        #expect(empty.accentHex(for: "Google AI Plus") == "4285F4")
+        #expect(empty.accentHex(for: "Netflix") == "E50914")
+        #expect(empty.backgroundHex(for: "Netflix") == "1A1A1A")
+        #expect(empty.backgroundHex(for: "동네 헬스장") == nil)
+        #expect(ServiceIcon(symbol: "🍿", colorHex: nil).backgroundHex(for: "Netflix") == nil)
+        #expect(
+            ServiceIcon(symbol: nil, colorHex: "8E8E93").backgroundHex(for: "Netflix") == "8E8E93")
+    }
+
     @Test func accentUsesTheLogoColorWhenItsBackgroundIsGray() {
         func accent(_ name: String) -> String? {
             ServicePreset.icon(for: name).accentHex(for: name)
