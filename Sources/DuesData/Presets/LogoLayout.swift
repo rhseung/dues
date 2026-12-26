@@ -9,6 +9,9 @@ public struct LogoLayout: Equatable, Sendable {
     public let frame: CGRect
     /// 로고 파일에 칠해진 바탕색. 원 전체를 이 색으로 채우면 파일의 네모난 바탕이 보이지 않는다.
     public let backgroundHex: String?
+    /// 이미지에서 그릴 부분. 이미지 전체가 1이고 왼쪽 위가 원점이다.
+    /// 바탕을 원 전체에 칠했으면 가장자리를 뺀다. 가장자리 색이 조금만 달라도 네모난 선이 보인다.
+    public let visible: CGRect
 
     /// `isTemplate`은 색 없이 모양만 쓰는 로고다. 바탕색이 없으므로 불투명한 부분이 모두 그림이다.
     public init?(_ image: CGImage, isTemplate: Bool) {
@@ -24,16 +27,26 @@ public struct LogoLayout: Equatable, Sendable {
         {
             backgroundHex = background.hex
             frame = pixels.frame(centering: mark.center, scale: mark.scale)
+            visible = pixels.unit(Self.middle(between: mark.bounds, and: bounds))
         } else if !edges.isEmpty, pixels.isFilled(by: bounds) {
             // 바탕이 그림이거나 여러 색이면 잘라 낼 수 없어 원에 꽉 채운다.
             backgroundHex = nil
             frame = pixels.frame(
                 centering: CGPoint(x: bounds.midX, y: bounds.midY),
                 scale: 1 / min(bounds.width, bounds.height))
+            visible = CGRect(x: 0, y: 0, width: 1, height: 1)
         } else {
             backgroundHex = nil
             frame = pixels.frame(centering: shape.center, scale: shape.scale)
+            visible = CGRect(x: 0, y: 0, width: 1, height: 1)
         }
+    }
+
+    private static func middle(between inner: CGRect, and outer: CGRect) -> CGRect {
+        let (left, top) = ((inner.minX + outer.minX) / 2, (inner.minY + outer.minY) / 2)
+        return CGRect(
+            x: left, y: top, width: (inner.maxX + outer.maxX) / 2 - left,
+            height: (inner.maxY + outer.maxY) / 2 - top)
     }
 }
 
@@ -231,6 +244,12 @@ private struct Pixels {
             color(Int(inset.minX), midY), color(Int(inset.maxX) - 1, midY),
         ]
         return colors.allSatisfy { $0.alpha > 230 } ? colors : []
+    }
+
+    func unit(_ rect: CGRect) -> CGRect {
+        CGRect(
+            x: rect.minX / CGFloat(width), y: rect.minY / CGFloat(height),
+            width: rect.width / CGFloat(width), height: rect.height / CGFloat(height))
     }
 
     func frame(centering center: CGPoint, scale: CGFloat) -> CGRect {
