@@ -18,6 +18,10 @@ App Store Connect에 앱을 등록했다면 `make testflight`로 올릴 파일�
 TestFlight용 Mac 앱은 샌드박스를 켜고 빌드합니다. 데이터는 직접 빌드한 앱과 같은 `~/Library/Application Support/Dues`에
 저장하므로 `dues` 명령과 MCP도 그대로 쓸 수 있습니다. 이유는 [결정 기록](decisions/0006-mac-sandbox.md)에 있습니다.
 
+`dues` 명령은 앱 안의 `Contents/Helpers/dues`에 들어 있고 앱처럼 샌드박스를 켜고 서명합니다. 테스터는 설정 > 일반 >
+명령줄 도구에서 설치합니다. `make testflight`는 앱에 이 명령이 없거나 샌드박스가 꺼져 있으면 멈춥니다. 앱에 넣은 이유는
+[결정 기록](decisions/0007-cli-in-app.md)에 있습니다.
+
 직접 빌드한 앱에서 iCloud 동기화를 켜면 개발 저장소에 연결됩니다. 한 데이터 폴더를 두 저장소에 번갈아 연결하지 않도록,
 TestFlight 앱으로 바꿀 때는 설정에서 백업 파일을 저장하고 데이터 폴더를 옮겨 둔 다음 새 앱에서 되돌립니다. 그 뒤에
 개발용 앱을 실행할 때는 `DUES_DATA_DIR`로 다른 폴더를 씁니다.
