@@ -7,7 +7,7 @@ struct ServiceIconView: View {
     var size: CGFloat = 30
 
     var body: some View {
-        let color = PlatformColor(hex: icon.tint)
+        let color = PlatformColor(hex: icon.backgroundHex(for: name) ?? icon.tint)
         let preset = icon.symbol == nil && icon.image == nil ? ServicePreset.matching(name) : nil
         ZStack {
             if let image = icon.image.flatMap(LogoLibrary.bitmap) {
