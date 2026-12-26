@@ -38,7 +38,7 @@ struct PriceHistoryView: View {
 
     private var history: some View {
         Section {
-            ForEach(PriceEntry.all(of: subscription).reversed()) { entry in
+            ForEach(PriceTrend(subscription, on: model.today).entries.reversed()) { entry in
                 PriceEntryRow(entry: entry)
                     .frame(minHeight: 42)
                     .swipeActions {
@@ -66,9 +66,11 @@ struct PriceHistoryView: View {
             } trailing: {
                 CircleButton.close { isAdding = false }
             }
-            PriceChangeForm(subscription: subscription, isPresented: $isAdding)
-                .settingsForm()
-                .contentMargins(.top, 0, for: .scrollContent)
+            PriceChangeForm(
+                .init(subscription, in: model.workspace), isPresented: $isAdding
+            )
+            .settingsForm()
+            .contentMargins(.top, 0, for: .scrollContent)
         }
         .presentationDetents([.height(280)])
     }

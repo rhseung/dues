@@ -9,7 +9,7 @@ public enum SubscriptionKind: CaseIterable, Sendable {
         _ subscription: Subscription, on today: CalendarDay, base: CurrencyCode
     ) -> Bool {
         let phase = subscription.phase(on: today)
-        let isStopped = [.ended, .canceled, .archived].contains(phase)
+        let isStopped = !phase.isRunning
         return switch self {
         case .thisMonth: !subscription.charges(in: today.yearMonth.days).isEmpty
         case .trial: phase == .trial

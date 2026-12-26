@@ -24,7 +24,9 @@ struct PriceHistoryView: View {
             PriceChart(subscription: subscription)
             ScrollView {
                 GroupPanel {
-                    ForEach(PriceEntry.all(of: subscription).reversed()) { row($0) }
+                    ForEach(PriceTrend(subscription, on: model.today).entries.reversed()) {
+                        row($0)
+                    }
                 }
             }
             .fadingScroll()
@@ -35,9 +37,11 @@ struct PriceHistoryView: View {
                     Text("가격 변경 추가").frame(maxWidth: .infinity)
                 }
                 .popover(isPresented: $isAdding) {
-                    PriceChangeForm(subscription: subscription, isPresented: $isAdding)
-                        .padding(Spacing.edge)
-                        .frame(width: 260)
+                    PriceChangeForm(
+                        .init(subscription, in: model.workspace), isPresented: $isAdding
+                    )
+                    .padding(Spacing.edge)
+                    .frame(width: 260)
                 }
                 Button {
                     sheet = .detail(subscription.id)

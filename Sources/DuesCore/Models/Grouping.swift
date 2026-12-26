@@ -56,6 +56,15 @@ public struct PaymentMethod: Identifiable, Hashable, Sendable {
         self.order = order
     }
 
+    /// 입력 칸에 적은 끝 네 자리. 카드 번호를 통째로 넣어도 숫자 네 개만 남긴다.
+    public var typedLast4: String {
+        get { last4 ?? "" }
+        set {
+            let digits = newValue.filter { ("0"..."9").contains($0) }.suffix(4)
+            last4 = digits.isEmpty ? nil : String(digits)
+        }
+    }
+
     private static func pick<Value>(from values: [Value], order: Int) -> Value {
         // 첫 카드의 순서는 1이다.
         values[max(order - 1, 0) % values.count]

@@ -10,6 +10,7 @@ let package = Package(
     products: [
         .library(name: "DuesCore", targets: ["DuesCore"]),
         .library(name: "DuesData", targets: ["DuesData"]),
+        .library(name: "DuesFeatures", targets: ["DuesFeatures"]),
         .executable(name: "dues", targets: ["DuesCLI"]),
     ],
     dependencies: [
@@ -21,6 +22,7 @@ let package = Package(
         .target(
             name: "DuesData", dependencies: ["DuesCore"], resources: [.process("Resources")],
             swiftSettings: strict),
+        .target(name: "DuesFeatures", dependencies: ["DuesData"], swiftSettings: strict),
         .executableTarget(
             name: "DuesCLI",
             dependencies: [
@@ -32,6 +34,8 @@ let package = Package(
         ),
         .testTarget(name: "DuesCoreTests", dependencies: ["DuesCore"], swiftSettings: strict),
         .testTarget(name: "DuesDataTests", dependencies: ["DuesData"], swiftSettings: strict),
+        .testTarget(
+            name: "DuesFeaturesTests", dependencies: ["DuesFeatures"], swiftSettings: strict),
         .testTarget(
             name: "DuesCLITests", dependencies: ["DuesCLI"], exclude: ["Expected"],
             swiftSettings: strict),
