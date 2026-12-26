@@ -67,8 +67,6 @@ import Testing
         #expect(result.backgroundHex == "FF0000")
         let alone = try mark(inner, in: layout { $0.fill(inner) })
         #expect(abs(mark(inner, in: result).width - alone.width) < 0.02)
-        // 바탕의 가장자리는 그리지 않는다.
-        #expect(abs(result.visible.minX - 0.2) < 0.02 && abs(result.visible.maxY - 0.8) < 0.02)
     }
 
     @Test func pictureBackgroundCoversTheCircle() throws {

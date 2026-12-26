@@ -7,28 +7,14 @@ import SwiftUI
 final class LogoLibrary {
     struct Logo {
         let image: CGImage
-        /// 지름이 1인 원에서 `image`를 놓을 자리.
-        let frame: CGRect
-        let backgroundHex: String?
+        let layout: LogoLayout
         /// 색 없이 모양만 쓰는 로고.
         let isTemplate: Bool
 
         init?(_ image: CGImage, isTemplate: Bool) {
             guard let layout = LogoLayout(image, isTemplate: isTemplate) else { return nil }
-            let (width, height) = (CGFloat(image.width), CGFloat(image.height))
-            let part = CGRect(
-                x: layout.visible.minX * width, y: layout.visible.minY * height,
-                width: layout.visible.width * width, height: layout.visible.height * height
-            ).integral
-            guard let cropped = image.cropping(to: part) else { return nil }
-            let whole = layout.frame
-            frame = CGRect(
-                x: whole.minX + part.minX / width * whole.width,
-                y: whole.minY + part.minY / height * whole.height,
-                width: CGFloat(cropped.width) / width * whole.width,
-                height: CGFloat(cropped.height) / height * whole.height)
-            (self.image, self.isTemplate) = (cropped, isTemplate)
-            backgroundHex = layout.backgroundHex
+            let flat = layout.backgroundHex.flatMap { LogoBackground.flatten(image, to: $0) }
+            (self.image, self.layout, self.isTemplate) = (flat ?? image, layout, isTemplate)
         }
     }
 
