@@ -73,6 +73,13 @@ import Testing
             calculator([active, trial, canceled]).monthlyEquivalent(on: today).money == won(34_000))
     }
 
+    @Test func monthlyEquivalentSkipsSubscriptionsWithNothingLeftToPay() throws {
+        let today = try day("2026-12-25")
+        let paidUp = try makeSubscription(cycle: .yearly, start: "2026-05-29", end: "2026-12-01")
+        #expect(paidUp.phase(on: today) == .active)
+        #expect(calculator([paidUp]).monthlyEquivalent(on: today).money == won(0))
+    }
+
     @Test func sharedSubscriptionsCountOnlyMyPart() throws {
         let today = try day("2026-12-25")
         var family = try makeSubscription(start: "2026-11-09")
