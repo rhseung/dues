@@ -130,7 +130,7 @@ struct SubscriptionEditor: View {
             } else if days.isEmpty {
                 "알릴 때가 이미 지나서 알리지 않아요."
             } else {
-                "\(days.formatted(.list(type: .and, width: .narrow)))에 알려 줘요."
+                "\(days.joined(separator: ", "))에 알려 줘요."
             }
         let charge = editor.chargeBeforePlannedCancel.map { " \(text($0)) 결제가 먼저 있어요." } ?? ""
         return reminder + charge
