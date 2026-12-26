@@ -7,19 +7,23 @@ struct ServiceIconView: View {
     var size: CGFloat = 30
 
     var body: some View {
-        let color = PlatformColor(hex: icon.tint)
+        let color = PlatformColor(hex: icon.backgroundHex(for: name) ?? icon.tint)
         let preset = icon.symbol == nil && icon.image == nil ? ServicePreset.matching(name) : nil
         ZStack {
             if let image = icon.image.flatMap(LogoLibrary.bitmap) {
                 Circle().fill(.white)
                 Image(decorative: image, scale: 1).resizable().interpolation(.high).scaledToFill()
-            } else if let preset, let logo = LogoLibrary.shared.logo(for: preset) {
+            } else if let preset,
+                let logo = LogoLibrary.shared.logo(
+                    for: preset, prefersGlyph: icon.hasChosenColor(for: preset))
+            {
                 if logo.isTemplate {
                     Circle().fill(Color(platform: color).gradient)
                     placed(logo).foregroundStyle(
                         preset.glyphColorHex.map { Color(hex: $0) } ?? color.readableForeground)
                 } else {
-                    Circle().fill(logo.layout.backgroundHex.map { Color(hex: $0) } ?? .white)
+                    let background = logo.backgroundHex ?? preset.logoBackgroundHex
+                    Circle().fill(background.map { Color(hex: $0) } ?? .white)
                     placed(logo)
                 }
             } else {
@@ -38,7 +42,7 @@ struct ServiceIconView: View {
     }
 
     private func placed(_ logo: LogoLibrary.Logo) -> some View {
-        let frame = logo.layout.frame
+        let frame = logo.frame
         return Image(decorative: logo.image, scale: 1)
             .renderingMode(logo.isTemplate ? .template : .original).resizable().interpolation(.high)
             .frame(width: frame.width * size, height: frame.height * size)

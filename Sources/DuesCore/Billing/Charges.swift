@@ -46,6 +46,15 @@ extension Subscription {
         return Charge(subscriptionID: id, day: day, price: share(on: day))
     }
 
+    /// 마지막으로 낸 결제의 기간에 `day`가 드는지. 한 번만 내는 결제에는 기간이 없다.
+    func isPaid(on day: CalendarDay) -> Bool {
+        let next = cycle.firstIndex(from: firstChargeDay, reaching: day)
+        guard next > 0, let renewal = cycle.day(next, from: firstChargeDay), renewal > day,
+            let last = cycle.day(next - 1, from: firstChargeDay)
+        else { return false }
+        return last <= lastPossibleDay ?? last
+    }
+
     public func monthlyEquivalent(on day: CalendarDay) -> Money {
         let price = prices.price(on: day)
         let share = price.amount * cycle.chargesPerMonth / Decimal(max(people, 1))

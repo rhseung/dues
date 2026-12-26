@@ -80,7 +80,10 @@ public struct SubscriptionDraft: Hashable, Sendable {
     private func apply(to old: Subscription?, id: UUID, today: CalendarDay) -> Subscription {
         var prices = old?.prices ?? PriceHistory(initial: price)
         if prices.price(on: today) != price {
-            prices = prices.setting(price, from: today, firstChargeDay: trialEndDay ?? startDay)
+            // 고치기 전 시작일로도 결제된 적이 없으면 옛 금액은 낸 적이 없는 금액이다.
+            let first = trialEndDay ?? startDay
+            prices = prices.setting(
+                price, from: today, firstChargeDay: max(first, old?.firstChargeDay ?? first))
         }
         return Subscription(
             id: id, name: trimmedName, prices: prices, cycle: cycle, startDay: startDay,
