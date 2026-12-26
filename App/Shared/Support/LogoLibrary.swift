@@ -22,13 +22,17 @@ final class LogoLibrary {
     /// 가장 크게 보이는 상세 화면의 로고도 3배 화면에서 흐려지지 않는 크기.
     static let glyphSide = 256
 
-    private var logos: [ServicePreset.ID: Logo] = [:]
+    /// 단색 로고를 대신하려면 이보다 커야 한다. 작은 파비콘보다는 담아 둔 단색 로고가 또렷하다.
+    private static let minimumWidth = 96
+
+    private var glyphs: [ServicePreset.ID: Logo] = [:]
+    private var downloads: [ServicePreset.ID: Logo] = [:]
     @ObservationIgnored private let cache = LogoCache()
 
     private init() {
         for preset in ServicePreset.all {
             guard let image = Self.glyph(for: preset) else { continue }
-            logos[preset.id] = Logo(image, isTemplate: true)
+            glyphs[preset.id] = Logo(image, isTemplate: true)
         }
     }
 
@@ -37,13 +41,18 @@ final class LogoLibrary {
         return preset.glyphURL.flatMap { GlyphImage.draw(contentsOf: $0, side: glyphSide) }
     }
 
-    func logo(for preset: ServicePreset) -> Logo? { logos[preset.id] }
+    /// 사이트에서 받은 실제 아이콘이 먼저다. 바탕색을 직접 고른 구독은 그 색이 보이도록 단색 로고를 쓴다.
+    func logo(for preset: ServicePreset, prefersGlyph: Bool = false) -> Logo? {
+        let (glyph, download) = (glyphs[preset.id], downloads[preset.id])
+        return prefersGlyph ? glyph ?? download : download ?? glyph
+    }
 
     func load(_ preset: ServicePreset) async {
-        guard logos[preset.id] == nil, let data = await cache.logo(for: preset),
-            let image = Self.bitmap(data)
+        guard downloads[preset.id] == nil, let data = await cache.logo(for: preset),
+            let image = Self.bitmap(data),
+            glyphs[preset.id] == nil || image.width >= Self.minimumWidth
         else { return }
-        logos[preset.id] = Logo(image, isTemplate: false)
+        downloads[preset.id] = Logo(image, isTemplate: false)
     }
 
     /// 파일에 든 그림 중 가장 큰 것. ICO에는 여러 크기가 함께 들어 있다.
