@@ -73,6 +73,20 @@ import Testing
         #expect(updated.prices == PriceHistory(initial: won(20_000)))
     }
 
+    @Test func movingAFutureStartToThePastUsesTheNewPriceForPastCharges() throws {
+        let store = try makeStore()
+        let saved = try store.add(try draft("Netflix", won(13_500), start: "2026-12-31"))
+        let today = try day("2026-12-25")
+        var edit = SubscriptionDraft(saved, on: today)
+        edit.price = won(17_000)
+        edit.startDay = try day("2026-10-09")
+        let updated = try store.update(saved.id, with: edit, today: today)
+        #expect(updated.prices == PriceHistory(initial: won(17_000)))
+        #expect(
+            updated.charges(in: try day("2026-10-01")...today).map(\.price)
+                == [won(17_000), won(17_000), won(17_000)])
+    }
+
     @Test func deletingRemovesPriceHistoryToo() throws {
         let store = try makeStore()
         let saved = try store.add(try draft())
