@@ -1,6 +1,7 @@
 #!/bin/bash
-# 사용법: scripts/testflight.sh <ios|macos> <export|upload>
-# export는 올릴 파일을 만들어 권한만 확인하고, upload는 확인한 다음 App Store Connect에 올린다.
+# 사용법: scripts/distribute.sh <ios|macos> <export|upload|direct>
+# export는 TestFlight에 올릴 파일을 만들어 권한만 확인하고, upload는 확인한 다음 App Store Connect에 올린다.
+# direct는 TestFlight 없이 설치할 앱을 만든다. ios는 Ad Hoc, macos는 Developer ID로 서명한다.
 # Xcode에 Apple 계정이 로그인돼 있어야 한다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,9 +23,10 @@ macos)
 esac
 action="${2:-}"
 case "$action" in
-export | upload) ;;
+export | upload) channel=TestFlight ;;
+direct) channel=Direct ;;
 *)
-    echo "error: export나 upload를 적으세요." >&2
+    echo "error: export, upload, direct 중 하나를 적으세요." >&2
     exit 1
     ;;
 esac
@@ -45,7 +47,7 @@ if [ "$platform" = macos ]; then
 fi
 # App Store Connect는 같은 번호를 두 번 받지 않는다.
 number="$(git rev-list --count HEAD)"
-output="build/TestFlight/$platform"
+output="build/$channel/$platform"
 archive="$output/Dues-$number.xcarchive"
 rm -rf "$output"
 mkdir -p "$output"
@@ -55,15 +57,26 @@ xcodebuild archive -quiet \
     -destination "$destination" -derivedDataPath build/DerivedData \
     -archivePath "$archive" "DUES_BUILD_NUMBER=$number" "${icloud_settings[@]}"
 
+case "$channel-$platform" in
+TestFlight-*) method=app-store-connect ;;
+Direct-ios) method=release-testing ;;
+Direct-macos) method=developer-id ;;
+esac
+
 export_archive() {
     local options="$output/$1.plist"
     plutil -create xml1 "$options"
-    plutil -insert method -string app-store-connect "$options"
+    plutil -insert method -string "$method" "$options"
     plutil -insert destination -string "$1" "$options"
     plutil -insert teamID -string "$team" "$options"
     plutil -insert signingStyle -string automatic "$options"
-    plutil -insert testFlightInternalTestingOnly -bool true "$options"
-    plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+    if [ "$channel" = TestFlight ]; then
+        plutil -insert testFlightInternalTestingOnly -bool true "$options"
+        plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+    else
+        # 적지 않으면 개발 저장소에 연결될 수 있다. TestFlight에서 쓰던 데이터는 운영 저장소에 있다.
+        plutil -insert iCloudContainerEnvironment -string Production "$options"
+    fi
     xcodebuild -exportArchive -allowProvisioningUpdates \
         -archivePath "$archive" -exportOptionsPlist "$options" \
         -exportPath "$output/$1"
@@ -72,6 +85,9 @@ export_archive() {
 export_archive export
 if [ "$platform" = ios ]; then
     unzip -q "$output"/export/*.ipa -d "$output/unpacked"
+elif [ "$channel" = Direct ]; then
+    mkdir "$output/unpacked"
+    ditto "$output/export/$scheme.app" "$output/unpacked/$scheme.app"
 else
     pkgutil --expand-full "$output"/export/*.pkg "$output/unpacked"
 fi
@@ -110,6 +126,17 @@ if [ "$platform" = macos ]; then
     fi
 fi
 echo "$platform 빌드 $number: 운영 환경 권한을 확인했습니다."
+
+if [ "$channel" = Direct ]; then
+    if [ "$platform" = ios ]; then
+        profile="$app/embedded.mobileprovision"
+    else
+        profile="$app/Contents/embedded.provisionprofile"
+    fi
+    security cms -D -i "$profile" > "$output/profile.plist"
+    echo "만료일: $(plutil -extract ExpirationDate raw "$output/profile.plist")"
+    echo "설치할 파일: $output/export"
+fi
 
 if [ "$action" = upload ]; then
     export_archive upload

@@ -5,7 +5,7 @@ ICLOUD_FLAG = $(if $(filter 1,$(ICLOUD)),icloud)
 PLATFORMS ?= ios macos
 INSTALLED_APP = $(APPLICATIONS)/Dues.app
 
-.PHONY: setup format lint test app ios testflight check install install-cli
+.PHONY: setup format lint test app ios testflight direct check install install-cli
 
 setup:
 	git config core.hooksPath .githooks
@@ -30,8 +30,12 @@ ios:
 # UPLOAD=1이 없으면 올릴 파일만 만들고 확인한다. 하나만 올리려면 PLATFORMS=macos처럼 적는다.
 testflight:
 	set -e; for platform in $(PLATFORMS); do \
-		scripts/testflight.sh $$platform $(if $(filter 1,$(UPLOAD)),upload,export); \
+		scripts/distribute.sh $$platform $(if $(filter 1,$(UPLOAD)),upload,export); \
 	done
+
+# TestFlight의 90일 제한 없이 쓸 앱을 만든다. 설치하지는 않는다.
+direct:
+	set -e; for platform in $(PLATFORMS); do scripts/distribute.sh $$platform direct; done
 
 check: lint test app ios
 
