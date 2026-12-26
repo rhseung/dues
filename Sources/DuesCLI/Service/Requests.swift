@@ -1,72 +1,67 @@
 import DuesData
 import Foundation
 
-/// 추가와 수정에서 받는 값. 명령줄 옵션과 MCP 인자가 같은 뜻을 갖도록 한곳에서 해석한다.
-struct SubscriptionFields: Decodable, Equatable {
-    var name: String?
-    var amount: String?
-    var currency: String?
-    var every: String?
-    var start: String?
-    var trialEnd: String?
-    var end: String?
-    var list: String?
-    var category: String?
-    var paymentMethod: String?
-    var reminder: String?
-    var notes: String?
-    var cancelUrl: String?
-    var people: Int?
+/// 추가와 수정에서 받은 값. 명령줄 옵션과 MCP 인자가 같은 뜻을 갖는다.
+struct SubscriptionFields {
+    private var values: [String: String] = [:]
 
-    /// 값을 지우는 말.
-    static let none = "none"
+    init() {}
+
+    var isEmpty: Bool { values.isEmpty }
+
+    subscript(_ field: SubscriptionField) -> String? {
+        get { values[field.name] }
+        set { values[field.name] = newValue }
+    }
 
     func makeDraft(in library: Library) throws -> SubscriptionDraft {
-        guard let name else { throw ServiceError.invalid("name이 필요합니다.") }
-        guard let amount else { throw ServiceError.invalid("amount가 필요합니다.") }
-        guard let start else { throw ServiceError.invalid("start가 필요합니다.") }
-        let currency =
-            try currency.map(Parse.currency) ?? library.preferences.baseCurrency
+        let name = try required(.name, "이")
+        let amount = try required(.amount, "가")
+        let start = try required(.start, "가")
+        let currency = try self[.currency].map(Parse.currency) ?? library.preferences.baseCurrency
         var draft = SubscriptionDraft(
             name: name, price: try Parse.money(amount, currency), cycle: .monthly,
             startDay: try Parse.day(start, "start"))
-        if let preset = ServicePreset.matching(name) {
-            draft.icon = preset.icon
-            draft.categoryID = library.categories.first { $0.name == preset.categoryName }?.id
-        }
-        try applyRest(to: &draft, in: library)
+        if let preset = ServicePreset.matching(name) { draft.fill(from: preset, in: library) }
+        try apply(to: &draft, in: library)
         return draft
     }
 
     func apply(to draft: inout SubscriptionDraft, in library: Library) throws {
-        if let name { draft.name = name }
-        if amount != nil || currency != nil {
-            let currency = try currency.map(Parse.currency) ?? draft.price.currency
-            draft.price = try Parse.money(amount ?? draft.price.plainText, currency)
+        let context = SubscriptionField.Context(fields: self, library: library)
+        for field in SubscriptionField.all {
+            if let value = self[field] { try field.apply(value, &draft, context) }
         }
-        if let start { draft.startDay = try Parse.day(start, "start") }
-        try applyRest(to: &draft, in: library)
     }
 
-    private func applyRest(to draft: inout SubscriptionDraft, in library: Library) throws {
-        if let every { draft.cycle = try Parse.cycle(every) }
-        if let trialEnd { draft.trialEndDay = try Parse.optionalDay(trialEnd, "trial_end") }
-        if let end { draft.endDay = try Parse.optionalDay(end, "end") }
-        if let list {
-            draft.listID = try Parse.group(list, "목록", library.lists.map { ($0.id, $0.name) })
+    private func required(_ field: SubscriptionField, _ particle: String) throws -> String {
+        guard let value = self[field] else {
+            throw ServiceError.invalid("\(field.jsonName)\(particle) 필요합니다.")
         }
-        if let category {
-            draft.categoryID = try Parse.group(
-                category, "카테고리", library.categories.map { ($0.id, $0.name) })
+        return value
+    }
+}
+
+extension SubscriptionFields: Decodable {
+    private struct Key: CodingKey {
+        let stringValue: String
+        var intValue: Int? { nil }
+
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
+    /// 키는 `convertFromSnakeCase`로 바뀌어 `SubscriptionField.name`과 같다.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: Key.self)
+        for field in SubscriptionField.all {
+            let key = Key(stringValue: field.name)
+            switch field.kind {
+            case .text: self[field] = try container.decodeIfPresent(String.self, forKey: key)
+            case .count:
+                self[field] = try container.decodeIfPresent(Int.self, forKey: key).map(String.init)
+            }
         }
-        if let paymentMethod {
-            draft.paymentMethodID = try Parse.group(
-                paymentMethod, "결제 수단", library.paymentMethods.map { ($0.id, $0.name) })
-        }
-        if let reminder { draft.reminder = try Parse.reminder(reminder) }
-        if let notes { draft.notes = notes == Self.none ? "" : notes }
-        if let cancelUrl { draft.cancelURL = try Parse.url(cancelUrl) }
-        if let people { draft.people = people }
     }
 }
 
@@ -80,7 +75,7 @@ enum Parse {
     }
 
     static func optionalDay(_ text: String, _ field: String) throws -> CalendarDay? {
-        text == SubscriptionFields.none ? nil : try day(text, field)
+        text == SubscriptionField.none ? nil : try day(text, field)
     }
 
     static func month(_ text: String) throws -> YearMonth {
@@ -109,6 +104,13 @@ enum Parse {
         return money
     }
 
+    static func count(_ text: String, _ field: String) throws -> Int {
+        guard let count = Int(text) else {
+            throw ServiceError.invalid("\(field)이 숫자가 아닙니다: \(text)")
+        }
+        return count
+    }
+
     static func cycle(_ text: String) throws -> BillingCycle {
         guard let cycle = BillingCycle(text: text) else {
             throw ServiceError.invalid(
@@ -131,14 +133,14 @@ enum Parse {
     }
 
     static func url(_ text: String) throws -> URL? {
-        if text == SubscriptionFields.none { return nil }
+        if text == SubscriptionField.none { return nil }
         guard let url = URL(string: text), ["http", "https"].contains(url.scheme), url.host() != nil
         else { throw ServiceError.invalid("웹 주소가 아닙니다: \(text)") }
         return url
     }
 
     static func group(_ text: String, _ kind: String, _ choices: [(UUID, String)]) throws -> UUID? {
-        if text == SubscriptionFields.none { return nil }
+        if text == SubscriptionField.none { return nil }
         if let match = choices.first(where: { $0.1 == text || $0.0.uuidString == text }) {
             return match.0
         }
