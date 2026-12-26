@@ -11,10 +11,12 @@ import Testing
         for preset in all {
             #expect(categories.contains(preset.categoryName), "\(preset.name)")
             #expect(preset.colorHex.wholeMatch(of: /[0-9A-F]{6}/) != nil, "\(preset.name)")
-            let sources = [
-                preset.glyphURL != nil, preset.systemGlyph != nil, preset.website != nil,
-            ]
-            #expect(sources.count(where: \.self) == 1, "\(preset.name)")
+            // 단색 로고는 하나만 담고, 없으면 사이트가 있어야 한다.
+            #expect(preset.glyph == nil || preset.glyphURL != nil, "\(preset.name)")
+            #expect(preset.glyph == nil || preset.systemGlyph == nil, "\(preset.name)")
+            #expect(
+                preset.glyph != nil || preset.systemGlyph != nil || preset.website != nil,
+                "\(preset.name)")
         }
     }
 
@@ -46,6 +48,33 @@ import Testing
         #expect(ServicePreset.matching("iCloud+ 200GB")?.name == "iCloud+")
         #expect(ServicePreset.matching("톡서랍 플러스")?.name == "톡클라우드")
         #expect(ServicePreset.matching("동네 헬스장") == nil)
+    }
+
+    @Test func everyGoogleAIPlanHasALogo() {
+        #expect(ServicePreset.matching("Google AI Plus")?.name == "Google AI Plus")
+        #expect(ServicePreset.matching("Google AI Pro")?.name == "Google AI Pro")
+        #expect(ServicePreset.matching("Google AI Ultra")?.website != nil)
+        #expect(ServicePreset.search("google ai").map(\.name).contains("Google AI Plus"))
+    }
+
+    /// 서비스 목록에 없을 때 넣은 구독에는 색이 없다.
+    @Test func subscriptionsAddedBeforeTheServiceGetItsColors() {
+        let empty = ServiceIcon(symbol: nil, colorHex: nil)
+        #expect(empty.accentHex(for: "Google AI Plus") == "4285F4")
+        #expect(empty.accentHex(for: "Netflix") == "E50914")
+        #expect(empty.backgroundHex(for: "Netflix") == "1A1A1A")
+        #expect(empty.backgroundHex(for: "동네 헬스장") == nil)
+        #expect(ServiceIcon(symbol: "🍿", colorHex: nil).backgroundHex(for: "Netflix") == nil)
+        #expect(
+            ServiceIcon(symbol: nil, colorHex: "8E8E93").backgroundHex(for: "Netflix") == "8E8E93")
+    }
+
+    @Test func onlyAChosenColorKeepsTheBundledLogo() throws {
+        let icloud = try #require(ServicePreset.matching("iCloud+ 200GB"))
+        #expect(icloud.website != nil && icloud.glyphURL != nil)
+        #expect(!icloud.icon.hasChosenColor(for: icloud))
+        #expect(!ServiceIcon(symbol: nil, colorHex: nil).hasChosenColor(for: icloud))
+        #expect(ServiceIcon(symbol: nil, colorHex: "FF5E57").hasChosenColor(for: icloud))
     }
 
     @Test func accentUsesTheLogoColorWhenItsBackgroundIsGray() {

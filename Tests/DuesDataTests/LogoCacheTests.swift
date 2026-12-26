@@ -20,6 +20,18 @@ import Testing
             ])
     }
 
+    @Test func resolvesAddressesAgainstTheBaseTag() throws {
+        let html = """
+            <base href="/system/current/en-us/">
+            <link rel="apple-touch-icon" href="touch.png">
+            """
+        let page = try #require(URL(string: "https://example.com/"))
+        #expect(
+            LogoCache.iconURLs(in: html, base: page).map(\.absoluteString) == [
+                "https://example.com/system/current/en-us/touch.png"
+            ])
+    }
+
     @Test func keepsTheLogoOnDiskAndSurvivesFailure() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appending(path: "dues-logos-\(UUID().uuidString)")
