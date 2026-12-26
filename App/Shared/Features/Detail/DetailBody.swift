@@ -3,6 +3,7 @@ import SwiftUI
 
 struct DetailBody: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     let subscription: Subscription
     @Binding var sheet: Sheet?
 
@@ -12,6 +13,12 @@ struct DetailBody: View {
             facts
             groups
             if !subscription.notes.isEmpty { notes }
+            // 위쪽 버튼 줄에 두면 Mac에서 줄이 길어져 가운데 로고를 가린다.
+            if let url = subscription.cancelURL {
+                Button("해지 페이지", systemImage: "arrow.up.right") { openURL(url) }
+                    .buttonStyle(PillButtonStyle())
+                    .padding(.top, 6)
+            }
         }
     }
 

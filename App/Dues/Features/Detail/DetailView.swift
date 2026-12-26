@@ -2,7 +2,6 @@ import DuesData
 import SwiftUI
 
 struct DetailView: View {
-    @Environment(\.openURL) private var openURL
     let subscription: Subscription
     @Binding var sheet: Sheet?
 
@@ -27,10 +26,6 @@ struct DetailView: View {
         HStack(spacing: 8) {
             StatusMenu(subscription: subscription)
             Spacer()
-            if let url = subscription.cancelURL {
-                Button("해지 페이지", systemImage: "arrow.up.right") { openURL(url) }
-                    .buttonStyle(PillButtonStyle())
-            }
             Button("편집") { sheet = .edit(subscription.id) }.buttonStyle(PillButtonStyle())
             CircleButton.close { sheet = nil }
         }
