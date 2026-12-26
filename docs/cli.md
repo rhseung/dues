@@ -1,5 +1,12 @@
 # 명령줄과 MCP
 
+Mac 앱의 설정 > 일반 > 명령줄 도구에서 설치를 누르면 `~/.local/bin/dues`가 생깁니다. 앱에 든 `dues`를 가리키는
+링크라서 앱을 업데이트하면 함께 업데이트됩니다. `~/.local/bin`이 PATH에 없으면 zsh에서는 이렇게 추가합니다.
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
 ```bash
 dues upcoming --days 7
 dues add --name Netflix --amount 17000 --start 2026-12-09
