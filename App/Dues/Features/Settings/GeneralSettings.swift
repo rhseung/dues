@@ -19,6 +19,7 @@ struct GeneralSettings: View {
             }
             CurrencySection()
             RatesSection()
+            CommandLineSection()
         }
     }
 

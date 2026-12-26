@@ -35,18 +35,22 @@ testflight:
 
 check: lint test app ios
 
+# dues는 앱에 든 것을 링크한다. 복사하면 앱만 업데이트됐을 때 예전 CLI가 새 저장소를 연다.
 # 이전 앱은 지우지 않고 휴지통으로 옮긴다. 덮어쓰기만 하면 새 버전에서 빠진 파일이 남아 서명이 깨진다.
 install:
 	scripts/build-app.sh macos Release $(ICLOUD_FLAG)
-	swift build -c release --product dues
 	if [ -d "$(INSTALLED_APP)" ]; then /usr/bin/trash "$(INSTALLED_APP)"; fi
 	ditto build/DerivedData/Build/Products/Release/Dues.app "$(INSTALLED_APP)"
-	$(MAKE) install-cli
+	install -d "$(PREFIX)/bin"
+	ln -sfn "$(INSTALLED_APP)/Contents/Helpers/dues" "$(PREFIX)/bin/dues"
+	rm -rf "$(PREFIX)/bin/Dues_DuesData.bundle"
 	@echo "Dues.app: $(APPLICATIONS)  dues: $(PREFIX)/bin"
 
+# 앱 없이 CLI만 쓰는 사람을 위한 것이다.
 # dues는 서비스 목록이 든 번들을 실행 파일 옆에서 찾는다. 없으면 실행하다 멈춘다.
 install-cli:
 	swift build -c release --product dues
 	install -d "$(PREFIX)/bin"
+	rm -f "$(PREFIX)/bin/dues"
 	install -m 755 "$$(swift build -c release --show-bin-path)/dues" "$(PREFIX)/bin/dues"
 	ditto "$$(swift build -c release --show-bin-path)/Dues_DuesData.bundle" "$(PREFIX)/bin/Dues_DuesData.bundle"
