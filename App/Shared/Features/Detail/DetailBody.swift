@@ -77,6 +77,12 @@ struct DetailBody: View {
                     Text("없음")
                 }
             }
+            if let planned = subscription.plannedCancelDay, subscription.status == .active {
+                PanelRow(label: "해지 예정일") {
+                    Text(planned.longText)
+                    Text(planned.relativeText(from: model.today)).foregroundStyle(.secondary)
+                }
+            }
             PanelRow(label: "총 지출") {
                 Text(model.text(spent.money)).fontWeight(.semibold).fontDesign(.rounded)
             }

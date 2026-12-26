@@ -4,7 +4,7 @@ import Foundation
 public enum SheetImport {
     private enum Column: CaseIterable {
         case name, amount, currency, cycle, start, trialEnd, end, next, status, statusDay
-        case category, list, paymentMethod, reminder, cancelURL, notes, people
+        case category, list, paymentMethod, reminder, cancelURL, notes, people, plannedCancel
 
         var titles: [String] {
             switch self {
@@ -29,6 +29,7 @@ public enum SheetImport {
             case .cancelURL: ["해지페이지", "cancelurl"]
             case .notes: ["메모", "비고", "notes", "note", "memo"]
             case .people: ["인원", "인원수", "people"]
+            case .plannedCancel: ["해지예정일"]
             }
         }
     }
@@ -115,6 +116,7 @@ public enum SheetImport {
             name: name, price: price, cycle: cycle, startDay: start ?? today)
         draft.trialEndDay = try day(.trialEnd)
         draft.endDay = try day(.end)
+        draft.plannedCancelDay = try day(.plannedCancel)
         draft.notes = values[.notes] ?? ""
         draft.cancelURL = values[.cancelURL].flatMap(URL.init(string:))
         draft.reminder = values[.reminder].flatMap(reminder) ?? .standard

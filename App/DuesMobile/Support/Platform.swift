@@ -50,6 +50,16 @@ enum Device {
 
     static let didBecomeActive = UIApplication.didBecomeActiveNotification
 
+    // 알림을 눌러 앱이 막 뜨는 중이면 아직 다른 앱을 열 수 없다.
+    static func open(_ url: URL) async -> Bool {
+        if UIApplication.shared.applicationState != .active {
+            for await _ in NotificationCenter.default.notifications(named: didBecomeActive)
+                .map({ _ in () })
+            { break }
+        }
+        return await UIApplication.shared.open(url)
+    }
+
     static var notificationSettings: URL? {
         URL(string: UIApplication.openNotificationSettingsURLString)
     }

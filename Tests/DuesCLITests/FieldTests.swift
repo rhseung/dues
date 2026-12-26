@@ -26,7 +26,8 @@ import Testing
         let changed = try sandbox.run(
             "update", id, "--name", "바꿈", "--amount", "9.99", "--currency", "usd",
             "--start", "2026-02-01", "--every", "2week", "--trial-end", "2026-03-01",
-            "--end", "2027-03-01", "--list", "업무", "--category", "엔터테인먼트", "--reminder", "3",
+            "--end", "2027-03-01", "--planned-cancel", "2027-02-01", "--list", "업무",
+            "--category", "엔터테인먼트", "--reminder", "3",
             "--notes", "메모", "--cancel-url", "https://example.com/cancel", "--people", "2",
             "--json")
         #expect(changed.status == 0)
@@ -34,6 +35,7 @@ import Testing
         let expected = [
             "name": "바꿈", "amount": "9.99", "currency": "USD", "start_date": "2026-02-01",
             "cycle": "2week", "trial_end_date": "2026-03-01", "end_date": "2027-03-01",
+            "planned_cancel_date": "2027-02-01",
             "list": "업무", "category": "엔터테인먼트", "reminder": "3", "notes": "메모",
             "cancel_url": "https://example.com/cancel",
         ]

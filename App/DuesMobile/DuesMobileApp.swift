@@ -1,5 +1,4 @@
 import SwiftUI
-import UserNotifications
 
 @main
 struct DuesMobileApp: App {
@@ -22,21 +21,14 @@ struct DuesMobileApp: App {
     }
 }
 
-final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
+        ReminderResponder.shared.start()
         // iCloud가 앱을 뒤에서 깨우면 화면 없이도 저장소를 열어야 바뀐 내용을 받는다.
         if LocalSettings().hasOnboarded { Launch.shared.model?.start() }
         return true
-    }
-
-    // 앱을 보고 있을 때도 알림을 띄운다. 테스트 알림은 늘 앱을 보고 있을 때 온다.
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
     }
 }

@@ -168,7 +168,51 @@ enum SchemaV3: VersionedSchema {
     }
 }
 
-typealias SubscriptionRecord = SchemaV2.SubscriptionRecord
+enum SchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [
+            SubscriptionRecord.self, SchemaV1.PriceChangeRecord.self, SchemaV1.ListRecord.self,
+            SchemaV1.CategoryRecord.self, SchemaV3.PaymentMethodRecord.self,
+            SchemaV1.PreferenceRecord.self,
+        ]
+    }
+
+    @Model final class SubscriptionRecord {
+        var id = UUID()
+        var name = ""
+        var initialAmount: Int64 = 0
+        var currency = ""
+        var cycle = ""
+        var startDay = ""
+        var trialEndDay: String?
+        var endDay: String?
+        var status = ""
+        var statusDay: String?
+        var listID: UUID?
+        var categoryID: UUID?
+        var paymentMethodID: UUID?
+        var iconSymbol: String?
+        var iconColor: String?
+        /// `nil`이면 기본 알림, -1이면 끔, 0 이상이면 며칠 전.
+        var reminderDays: Int?
+        var notes = ""
+        var cancelURL: String?
+        var people = 1
+        var iconImage: Data?
+        var plannedCancelDay: String?
+        var createdAt = Date.distantPast
+        var updatedAt = Date.distantPast
+
+        init(id: UUID, createdAt: Date) {
+            self.id = id
+            self.createdAt = createdAt
+        }
+    }
+}
+
+typealias SubscriptionRecord = SchemaV4.SubscriptionRecord
 typealias PriceChangeRecord = SchemaV1.PriceChangeRecord
 typealias ListRecord = SchemaV1.ListRecord
 typealias CategoryRecord = SchemaV1.CategoryRecord
@@ -177,12 +221,13 @@ typealias PreferenceRecord = SchemaV1.PreferenceRecord
 
 enum MigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [SchemaV1.self, SchemaV2.self, SchemaV3.self]
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self]
     }
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
             .lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self),
+            .lightweight(fromVersion: SchemaV3.self, toVersion: SchemaV4.self),
         ]
     }
 }
