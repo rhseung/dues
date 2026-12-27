@@ -1,3 +1,4 @@
+import DuesData
 import SwiftUI
 
 struct CommandLineSection: View {

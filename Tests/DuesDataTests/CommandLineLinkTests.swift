@@ -2,6 +2,8 @@
     import Foundation
     import Testing
 
+    @testable import DuesData
+
     @Suite struct CommandLineLinkTests {
         private let root = temporaryDirectory()
         private let files = FileManager.default
