@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 요일 줄과 한 달의 날짜 칸. 누른 날의 내용을 칸에 붙여 보여 준다.

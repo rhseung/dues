@@ -1,4 +1,5 @@
 import Charts
+import DuesCore
 import DuesFeatures
 import SwiftUI
 

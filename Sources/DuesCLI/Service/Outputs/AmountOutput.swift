@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import Foundation
 
 struct AmountOutput: Encodable {

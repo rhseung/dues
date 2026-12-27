@@ -1,4 +1,3 @@
-import DuesData
 import Foundation
 
 // 여기 있는 이름과 모양은 공개 약속이다. 값이 없는 항목은 JSON에서 빠진다.

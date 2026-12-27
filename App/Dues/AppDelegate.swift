@@ -1,4 +1,3 @@
-import DuesData
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {

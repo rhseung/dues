@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 public enum StoreError: Error, Hashable, Sendable {

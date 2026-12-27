@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// 가져오기 전에 사용자에게 보여 줄 구독 하나.

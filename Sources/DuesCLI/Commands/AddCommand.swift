@@ -1,5 +1,4 @@
 import ArgumentParser
-import DuesData
 import Foundation
 
 struct AddCommand: ParsableCommand {

@@ -1,4 +1,3 @@
-import DuesData
 import SwiftUI
 
 struct NoPaymentsPill: View {

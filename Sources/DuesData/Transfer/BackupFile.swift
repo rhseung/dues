@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 struct BackupFile: Codable {

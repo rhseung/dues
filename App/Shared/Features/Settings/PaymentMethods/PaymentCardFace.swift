@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 카드의 바탕색과 무늬.

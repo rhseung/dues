@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 결제 수단 한 장. 누르면 고르고, 마우스를 올리면 기운다.

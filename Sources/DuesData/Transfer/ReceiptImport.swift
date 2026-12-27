@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// App Store 구독 화면을 찍은 이미지에서 읽은 글을 해석한다.

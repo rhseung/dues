@@ -1,4 +1,4 @@
-import DuesFeatures
+import DuesCore
 import SwiftUI
 
 /// 열어 둔 사이에 CLI나 다른 기기가 구독을 지울 수 있다.

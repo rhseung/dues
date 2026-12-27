@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 아이폰의 통계. 월별과 카테고리 차트를 바꿔 가며 본다.

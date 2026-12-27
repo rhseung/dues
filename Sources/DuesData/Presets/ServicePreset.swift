@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 public struct ServicePreset: Hashable, Sendable, Identifiable, Decodable {

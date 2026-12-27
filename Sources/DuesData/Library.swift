@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// 한 시점의 저장소 내용 전부.

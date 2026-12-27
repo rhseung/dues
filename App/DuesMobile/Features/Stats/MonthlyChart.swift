@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 extension YearlySpending {

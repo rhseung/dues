@@ -1,5 +1,5 @@
 import Charts
-import DuesFeatures
+import DuesCore
 import SwiftUI
 
 struct PriceEntryRow: View {

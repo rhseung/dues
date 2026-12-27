@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 protocol NamedGrouping: Identifiable, Hashable where ID == UUID {

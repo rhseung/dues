@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 고른 카테고리가 늘 맨 위의 화살표 아래로 돌아온다.

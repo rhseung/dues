@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 아이패드의 통계. 위아래 카드가 같은 두 열에 맞는다.

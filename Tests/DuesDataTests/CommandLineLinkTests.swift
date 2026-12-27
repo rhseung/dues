@@ -1,5 +1,4 @@
 #if os(macOS)
-    import DuesData
     import Foundation
     import Testing
 

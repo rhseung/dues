@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 아이폰의 구독 목록. 상세 화면은 위에 겹쳐 띄워서, 닫으면 보던 자리로 돌아온다.

@@ -1,4 +1,3 @@
-import DuesData
 import UserNotifications
 
 /// 앱을 보고 있을 때도 알림을 띄우고, 해지 예정 알림을 누르면 해지 페이지를 연다.

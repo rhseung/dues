@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// 앱과 CLI가 함께 쓰고 기기 사이에 동기화하는 설정. 기기마다 다른 설정은 앱이 따로 저장한다.

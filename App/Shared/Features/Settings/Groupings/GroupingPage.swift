@@ -1,4 +1,3 @@
-import DuesData
 import SwiftUI
 
 struct GroupingPage<Item: NamedGrouping, Extra: View>: View {

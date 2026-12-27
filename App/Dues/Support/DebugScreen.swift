@@ -1,4 +1,5 @@
 #if DEBUG
+    import DuesData
     import DuesFeatures
     import Foundation
     import SwiftUI
