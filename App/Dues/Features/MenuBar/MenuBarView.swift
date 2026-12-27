@@ -1,47 +1,6 @@
 import DuesData
 import SwiftUI
 
-struct Upcoming: Identifiable {
-    let charge: Charge
-    let subscription: Subscription
-    var id: String { "\(charge.subscriptionID)\(charge.day.iso)" }
-    var endsTrial: Bool { charge.day == subscription.trialEndDay }
-}
-
-extension AppModel {
-    /// 메뉴 막대는 메인 창에서 고른 목록과 상관없이 모든 구독을 보여 준다.
-    func upcoming(_ count: Int) -> [Upcoming] {
-        let days = today...today.adding(days: 366)
-        return calculator(for: library.subscriptions).charges(in: days).lazy.compactMap { charge in
-            self.library.subscription(charge.subscriptionID).map {
-                Upcoming(charge: charge, subscription: $0)
-            }
-        }
-        .prefix(count).map(\.self)
-    }
-}
-
-struct MenuBarLabel: View {
-    @Environment(\.openWindow) private var openWindow
-    let model: AppModel?
-
-    var body: some View {
-        Image(systemName: "calendar.badge.clock")
-            .onChange(of: model?.navigation.wantsWindow, initial: true) {
-                guard let navigation = model?.navigation, navigation.wantsWindow else { return }
-                navigation.wantsWindow = false
-                NSApp.activate()
-                openWindow(id: "main")
-            }
-        if let model, let next = model.upcoming(1).first {
-            Text(next.charge.day.countdown(from: model.today))
-                .accessibilityLabel(
-                    "다음 결제 \(next.subscription.name), \(next.charge.day.relativeText(from: model.today))"
-                )
-        }
-    }
-}
-
 struct MenuBarView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow

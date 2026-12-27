@@ -1,86 +1,5 @@
 import Foundation
 
-public struct ReminderTime: Hashable, Sendable, Codable {
-    public var daysBefore: Int
-    public var hour: Int
-    public var minute: Int
-
-    public init(daysBefore: Int, hour: Int, minute: Int) {
-        self.daysBefore = daysBefore
-        self.hour = hour
-        self.minute = minute
-    }
-}
-
-public struct ReminderSettings: Hashable, Sendable, Codable {
-    /// 결제와 체험 종료 알림을 켰는지. 해지 예정 알림은 `plannedCancel`이 비었는지로 정한다.
-    public var isEnabled = true
-    public var first: ReminderTime? = ReminderTime(daysBefore: 1, hour: 9, minute: 0)
-    public var second: ReminderTime?
-    public var remindsTrialEnd = true
-    /// 해지 예정일 전에 알릴 때마다 하나씩.
-    public var plannedCancel = [3, 1].map { ReminderTime(daysBefore: $0, hour: 9, minute: 0) }
-
-    public init() {}
-
-    /// 예전 버전이 저장한 설정에는 나중에 생긴 값이 없다.
-    public init(from decoder: any Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        isEnabled = try values.decode(Bool.self, forKey: .isEnabled)
-        first = try values.decodeIfPresent(ReminderTime.self, forKey: .first)
-        second = try values.decodeIfPresent(ReminderTime.self, forKey: .second)
-        remindsTrialEnd = try values.decode(Bool.self, forKey: .remindsTrialEnd)
-        plannedCancel =
-            try values.decodeIfPresent([ReminderTime].self, forKey: .plannedCancel)
-            ?? plannedCancel
-    }
-
-    public static let allowedPlannedCancelCounts = 0...5
-
-    /// 해지 예정일 전에 몇 번 알리는지. 늘리면 아직 쓰지 않은 날을 더하고, 줄이면 뒤에서부터 뺀다.
-    public var plannedCancelCount: Int {
-        get { plannedCancel.count }
-        set {
-            let count = min(max(newValue, 0), Self.allowedPlannedCancelCounts.upperBound)
-            plannedCancel = Array(plannedCancel.prefix(count))
-            let unused = [3, 1, 0, 7, 14, 2, 5].filter { days in
-                !plannedCancel.contains { $0.daysBefore == days }
-            }
-            let last = plannedCancel.last
-            for days in unused.prefix(count - plannedCancel.count) {
-                plannedCancel.append(
-                    ReminderTime(
-                        daysBefore: days, hour: last?.hour ?? 9, minute: last?.minute ?? 0))
-            }
-        }
-    }
-}
-
-public struct PlannedReminder: Hashable, Sendable, Identifiable {
-    public enum Kind: Hashable, Sendable {
-        case charge(Money)
-        case trialEnd(Money)
-        /// 해지 페이지가 있으면 함께 담는다.
-        case plannedCancel(URL?)
-    }
-
-    public let kind: Kind
-    public let subscriptionID: UUID
-    public let name: String
-    /// 결제하거나 해지할 날.
-    public let eventDay: CalendarDay
-    public let time: ReminderTime
-
-    /// 알리는 날.
-    public var day: CalendarDay { eventDay.adding(days: -time.daysBefore) }
-
-    public var id: String {
-        let event = "\(subscriptionID.uuidString)/\(eventDay.iso)/\(time.daysBefore)"
-        if case .plannedCancel = kind { return "\(event)/cancel/\(time.hour):\(time.minute)" }
-        return event
-    }
-}
-
 public enum ReminderPlan {
     /// 결제가 이보다 멀면 아직 예약하지 않는다. 그 사이에 구독이 바뀌면 낡은 알림이 남기 때문이다.
     public static let horizon = 60
@@ -154,11 +73,5 @@ public enum ReminderPlan {
                 subscriptionID: subscription.id, name: subscription.name, eventDay: charge.day,
                 time: time)
         }
-    }
-}
-
-extension PlannedReminder {
-    public func fireDate(in timeZone: TimeZone) -> Date {
-        day.date(hour: time.hour, minute: time.minute, in: timeZone)
     }
 }

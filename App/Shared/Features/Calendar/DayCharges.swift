@@ -68,17 +68,3 @@ struct DayCharges: View {
         return "\(model.text(charge.price))\(converted)"
     }
 }
-
-struct DayTotal: View {
-    @Environment(AppModel.self) private var model
-    let charges: [Charge]
-
-    var body: some View {
-        GroupPanel {
-            PanelRow(label: "합계") {
-                Text(model.text(model.calculator.total(of: charges).money))
-                    .bold().fontDesign(.rounded)
-            }
-        }
-    }
-}

@@ -1,0 +1,23 @@
+import DuesData
+import SwiftUI
+
+struct MenuBarLabel: View {
+    @Environment(\.openWindow) private var openWindow
+    let model: AppModel?
+
+    var body: some View {
+        Image(systemName: "calendar.badge.clock")
+            .onChange(of: model?.navigation.wantsWindow, initial: true) {
+                guard let navigation = model?.navigation, navigation.wantsWindow else { return }
+                navigation.wantsWindow = false
+                NSApp.activate()
+                openWindow(id: "main")
+            }
+        if let model, let next = model.upcoming(1).first {
+            Text(next.charge.day.countdown(from: model.today))
+                .accessibilityLabel(
+                    "다음 결제 \(next.subscription.name), \(next.charge.day.relativeText(from: model.today))"
+                )
+        }
+    }
+}

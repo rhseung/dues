@@ -2,11 +2,6 @@ import CoreData
 import Foundation
 import SwiftData
 
-public struct SyncEvent: Hashable, Sendable {
-    public let finishedAt: Date
-    public let failure: String?
-}
-
 public enum CloudSync {
     /// iCloud로 보내거나 받는 일이 끝날 때마다 온다.
     public static var events: AsyncStream<SyncEvent> {
