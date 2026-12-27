@@ -6,7 +6,8 @@ Mac, 아이폰, 아이패드용 구독 관리 앱과 CLI, MCP 서버. 계산과 
 
 - `make setup`: Git 훅과 SwiftLint 설치
 - `make format`: 형식 맞추기
-- `make check`: CI와 같은 검사 (형식, 린트, 테스트, 두 앱 빌드)
+- `make generate`: 폴더를 훑어 목록 파일 만들기. MCP 도구를 넣거나 지운 뒤에 돌린다
+- `make check`: CI와 같은 검사 (생성 파일, 형식, 린트, 테스트, 두 앱 빌드)
 - `swift test --filter <이름>`: 테스트 일부만 실행
 
 ## 구조
@@ -22,15 +23,24 @@ Mac, 아이폰, 아이패드용 구독 관리 앱과 CLI, MCP 서버. 계산과 
 - 두 앱은 `Support/Metrics.swift`(크기)와 `Support/Platform.swift`(기기 기능)에 같은 이름을 따로 정의하고, `App/Shared`는 그 이름만 쓴다.
 - 각 폴더의 `Features/<화면>`: 화면별 폴더. 화면은 계산하지 않고 모양과 글자만 맡는다.
 
+## 한 번만 선언하는 것
+
+새 종류는 아래 자리에 넣고, 쓰는 쪽에서 종류를 따로 늘어놓지 않는다.
+
+- 구독의 입력값: `DuesCLI`의 `SubscriptionField`. CLI 옵션과 MCP 스키마가 읽는다.
+- MCP 도구: `Sources/DuesCLI/MCP/Tools`에 도구마다 파일 하나. 목록은 `make generate`가 만든다.
+- 설정 탭: `App/Shared/Features/Settings/SettingsTab.swift`. Mac, 아이폰, 아이패드의 설정이 읽는다.
+
 ## 규칙
 
 - 금액은 `Money`, 결제일은 `CalendarDay`로 다룬다. 금액에 `Double`을 쓰지 않는다.
 - 데이터에 대한 규칙은 `DuesCore`에, 한 화면에서만 쓰는 상태와 동작은 `DuesFeatures`의 `<화면>Model`에 둔다. 화면의
   `@State`는 시트, 포커스, 애니메이션처럼 보이는 것에만 쓴다. 이유는 `docs/decisions/0007-screen-models.md`.
-- 구독에서 입력받는 값은 `SubscriptionField`에 한 번만 선언하고 CLI 옵션과 MCP 스키마가 그것을 읽는다.
 - 저장소의 금액은 통화의 최소 단위 정수다. 이유는 `docs/decisions/0002-integer-amounts.md`.
 - 모델 필드는 추가만 한다. CloudKit 운영 스키마는 지우거나 바꿀 수 없다.
 - CLI의 JSON 출력과 MCP 도구 정의는 공개 약속이다. 바꾸면 비교 테스트의 기준 출력도 함께 바꾼다.
+- 파일 하나에는 밖에서 쓰는 타입을 하나만 두고, 파일 이름은 그 타입의 이름으로 짓는다.
+- 쓰는 모듈은 파일마다 직접 import한다. `@_exported import`로 감추지 않는다.
 - 버그를 고칠 때는 그 버그를 재현하는 테스트를 먼저 쓴다.
 - 구현이 하나뿐인 프로토콜은 만들지 않는다.
 - 되돌리기 어려운 기술 결정은 `docs/decisions/`에 한 쪽으로 남긴다.

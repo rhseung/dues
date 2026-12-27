@@ -15,9 +15,9 @@ struct MCPCommand: AsyncParsableCommand {
                 사용자의 구독 결제를 조회하고 고친다. 금액은 문자열과 통화 코드로 주고받고 날짜는 \
                 yyyy-MM-dd다. 영구 삭제는 없다. 더 쓰지 않는 구독은 상태를 canceled나 archived로 바꾼다.
                 """)
-        for tool in DuesTool.all {
+        for tool in MCPTools.all.sorted(by: { $0.order < $1.order }) {
             await server.addTool(tool.definition) { arguments, _ in
-                await tool.call(arguments, service)
+                await tool.call(arguments, in: service)
             }
         }
         try await server.start(transport: StdioTransport())
