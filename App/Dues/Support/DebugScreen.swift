@@ -19,7 +19,7 @@
             switch parts.first {
             case "settings":
                 return AnyView(
-                    SettingsView(tab: parts.last.flatMap(SettingsView.Tab.init) ?? .general))
+                    SettingsView(tab: parts.last.flatMap(SettingsTab.init) ?? .general))
             case "menubar": return AnyView(MenuBarView())
             case "day": return AnyView(NextDay())
             case "palette":
