@@ -1,4 +1,5 @@
 import DuesData
+import DuesFeatures
 import SwiftUI
 
 struct MainToolbar: ToolbarContent {
@@ -19,7 +20,7 @@ struct MainToolbar: ToolbarContent {
         if model.navigation.mode == .table {
             ToolbarItem(placement: .primaryAction) {
                 HStack(spacing: 4) {
-                    SearchField(navigation: model.navigation)
+                    SearchField(navigation: model.navigation, table: model.table)
                     Button("구독 추가", systemImage: "plus") {
                         model.navigation.sheet = .presets(startDay: nil)
                     }
@@ -51,24 +52,25 @@ struct MainToolbar: ToolbarContent {
 }
 
 private struct SearchField: View {
-    @Bindable var navigation: Navigation
+    let navigation: Navigation
+    @Bindable var table: SubscriptionTableModel
     @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("이름, 카테고리, 메모", text: $navigation.query)
+            TextField("이름, 카테고리, 메모", text: $table.query)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
                 .accessibilityLabel("구독 검색")
                 .onKeyPress(.escape) {
-                    navigation.query = ""
+                    table.query = ""
                     isFocused = false
                     return .handled
                 }
-            if !navigation.query.isEmpty {
-                Button("지우기", systemImage: "xmark.circle.fill") { navigation.query = "" }
+            if !table.query.isEmpty {
+                Button("지우기", systemImage: "xmark.circle.fill") { table.query = "" }
                     .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
             }
         }

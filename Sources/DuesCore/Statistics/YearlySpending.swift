@@ -15,4 +15,16 @@ public struct YearlySpending: Hashable, Sendable {
     public func growthPercent(over previous: YearlySpending) -> Int? {
         total.money.growthPercent(over: previous.total.money)
     }
+
+    /// 그해에 한 번이라도 결제하는 구독 수.
+    public var subscriptionCount: Int {
+        categories.reduce(into: Set<UUID>()) { $0.formUnion($1.subscriptionIDs) }.count
+    }
+
+    /// 달을 고르기 전에 보여 줄 자리. 올해면 이번 달, 다른 해면 가장 많이 쓴 달이다.
+    public func initialMonth(today: CalendarDay) -> Int {
+        if year == today.year { return today.month - 1 }
+        let amounts = months.map(\.total.money.minorUnits)
+        return amounts.indices.max { amounts[$0] < amounts[$1] } ?? 0
+    }
 }

@@ -7,7 +7,7 @@ struct DaySheet: View {
     @Binding var sheet: Sheet?
 
     var body: some View {
-        let charges = model.calculator.charges(in: day...day)
+        let charges = model.calendar.charges(on: day)
         VStack(spacing: 0) {
             SheetBar(title: day.title, subtitle: "구독 \(charges.count)개") {
                 EmptyView()

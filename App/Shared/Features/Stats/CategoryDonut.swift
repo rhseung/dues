@@ -54,11 +54,11 @@ struct CategoryDonut: View {
                 Circle()
                     .trim(from: slice.start + gap / 2, to: slice.start + slice.length - gap / 2)
                     .stroke(
-                        model.categoryColor(share).opacity(position == index ? 1 : 0.4),
+                        model.stats.color(of: share).opacity(position == index ? 1 : 0.4),
                         style: StrokeStyle(lineWidth: width, lineCap: .round)
                     )
                     .accessibilityElement()
-                    .accessibilityLabel(model.categoryName(share))
+                    .accessibilityLabel(model.stats.name(of: share))
                     .accessibilityValue(
                         "\(model.text(share.total.money)), \(share.percent(of: spending))%"
                     )
@@ -89,7 +89,7 @@ struct CategoryDonut: View {
     @ViewBuilder private var center: some View {
         let share = spending.categories[index]
         VStack(spacing: 2) {
-            Text(model.categoryName(share)).font(.chartTitle)
+            Text(model.stats.name(of: share)).font(.chartTitle)
             Text(model.compactText(share.total.money)).font(.chartAmount)
             Text("\(share.percent(of: spending))%")
                 .font(.panelNote).fontDesign(.rounded).foregroundStyle(.secondary)

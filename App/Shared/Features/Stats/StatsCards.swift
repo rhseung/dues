@@ -9,10 +9,10 @@ struct StatsCards: View {
     var padding: CGFloat = Spacing.edge
 
     var body: some View {
-        let growth = spending.growthPercent(over: model.calculator.year(spending.year - 1))
+        let growth = model.stats.growthPercent(of: spending)
         HStack(spacing: spacing) {
             card(
-                spending.year < model.today.year ? "연간 지출" : "연간 예측", spending.total.money, growth)
+                model.stats.isForecast(spending) ? "연간 예측" : "연간 지출", spending.total.money, growth)
             card("월평균 비용", spending.monthlyAverage, nil)
         }
     }

@@ -33,8 +33,8 @@ struct TopBar: View {
     }
 
     @ViewBuilder private func tableTools(_ navigation: Navigation) -> some View {
-        @Bindable var navigation = navigation
-        SearchField(prompt: "이름, 카테고리, 메모", text: $navigation.query, height: 38)
+        @Bindable var table = model.table
+        SearchField(prompt: "이름, 카테고리, 메모", text: $table.query, height: 38)
             .frame(maxWidth: 260)
         icon("구독 추가", "plus") { navigation.sheet = .presets(startDay: nil) }
     }

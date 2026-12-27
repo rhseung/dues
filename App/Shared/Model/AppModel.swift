@@ -9,6 +9,8 @@ final class AppModel {
     let workspace: Workspace
     let settings: LocalSettings
     let navigation: Navigation
+    let table: SubscriptionTableModel
+    let stats: StatsModel
     private(set) var lastSync: SyncEvent?
 
     @ObservationIgnored private let scheduler = ReminderScheduler()
@@ -19,6 +21,8 @@ final class AppModel {
         self.settings = settings
         workspace = Workspace(store: store, today: CalendarDay(.now, in: .current))
         navigation = Navigation(month: workspace.today.yearMonth)
+        table = SubscriptionTableModel(in: workspace, labels: .shown)
+        stats = StatsModel(in: workspace)
         workspace.onError = { AppAlert($0).show() }
         workspace.onChange = { [weak self] in
             self?.rescheduleReminders()
@@ -64,7 +68,8 @@ final class AppModel {
         set { workspace.listFilter = newValue }
     }
 
-    var calculator: SpendingCalculator { calculator(for: visibleSubscriptions) }
+    var calendar: CalendarModel { CalendarModel(in: workspace) }
+    var menuBar: MenuBarModel { MenuBarModel(in: workspace) }
 
     func calculator(for subscriptions: [Subscription]) -> SpendingCalculator {
         workspace.calculator(for: subscriptions)

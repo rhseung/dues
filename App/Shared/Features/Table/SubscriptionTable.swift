@@ -1,4 +1,5 @@
 import DuesCore
+import DuesFeatures
 import SwiftUI
 
 struct SubscriptionTable: View {
@@ -10,7 +11,7 @@ struct SubscriptionTable: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        let rows = rows
+        let rows = model.table.rows(sortedBy: column, isDescending: isDescending)
         VStack(spacing: 0) {
             if !model.visibleSubscriptions.isEmpty { KindChips().padding(.top, 8) }
             if rows.isEmpty {
@@ -34,8 +35,6 @@ struct SubscriptionTable: View {
             Text("지출 기록도 함께 사라지고 되돌릴 수 없어요.")
         }
     }
-
-    private var subscriptions: [Subscription] { model.listedSubscriptions }
 
     private var header: some View {
         HStack(spacing: SubscriptionColumn.spacing) {
@@ -118,9 +117,9 @@ struct SubscriptionTable: View {
 
     private var empty: some View {
         VStack(spacing: 12) {
-            Text(model.emptyListText)
+            Text(model.table.emptyText)
                 .font(.panel.weight(.semibold))
-            if model.navigation.query.isEmpty, model.navigation.kind == nil {
+            if !model.table.isFiltered {
                 Button("구독 추가", systemImage: "plus") {
                     model.navigation.sheet = .presets(startDay: nil)
                 }
@@ -132,13 +131,12 @@ struct SubscriptionTable: View {
     }
 
     private var footer: some View {
-        let subscriptions = subscriptions
-        let active = subscriptions.filter { $0.phase(on: model.today) == .active }.count
-        let monthly = model.calculator(for: subscriptions).monthlyEquivalent(on: model.today)
+        let summary = model.table.summary
+        let monthly = summary.monthlyEquivalent
         return HStack {
             HStack(spacing: 10) {
-                Text("구독 \(subscriptions.count)개")
-                Text("활성 \(active)개")
+                Text("구독 \(summary.count)개")
+                Text("활성 \(summary.activeCount)개")
             }
             Spacer()
             if !monthly.missingRates.isEmpty { MissingRatesLabel(total: monthly) }
@@ -149,10 +147,5 @@ struct SubscriptionTable: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, 14)
         .frame(height: 38)
-    }
-
-    private var rows: [SubscriptionItem] {
-        let rows = model.tableRows(subscriptions, sortedBy: column)
-        return isDescending ? rows.reversed() : rows
     }
 }

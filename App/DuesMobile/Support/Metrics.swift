@@ -1,3 +1,4 @@
+import DuesFeatures
 import SwiftUI
 
 // 두 앱이 함께 쓰는 화면의 크기. 여기는 손가락에 맞춘 값이고, 마우스에 맞춘 값은 App/Dues에 있다.

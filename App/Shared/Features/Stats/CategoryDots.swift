@@ -10,7 +10,7 @@ struct CategoryDots: View {
         HStack(spacing: 8) {
             ForEach(Array(spending.categories.enumerated()), id: \.offset) { index, share in
                 Circle()
-                    .fill(index == selected ? model.categoryColor(share) : .primary.opacity(0.25))
+                    .fill(index == selected ? model.stats.color(of: share) : .primary.opacity(0.25))
                     .frame(width: 8, height: 8)
             }
         }

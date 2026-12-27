@@ -1,4 +1,5 @@
 import DuesData
+import DuesFeatures
 import SwiftUI
 
 struct MenuBarView: View {
@@ -8,15 +9,12 @@ struct MenuBarView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let month = model.today.yearMonth
-        let calculator = model.calculator(for: model.library.subscriptions)
-        let remaining = calculator.total(of: calculator.charges(in: model.today...month.lastDay))
-        let whole = calculator.total(of: calculator.charges(in: month.days))
+        let whole = model.menuBar.monthTotal
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(month.month)월에 남은 결제")
+                Text("\(model.menuBar.month.month)월에 남은 결제")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
-                Text(model.text(remaining.money))
+                Text(model.text(model.menuBar.remaining.money))
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                 Text("이번 달 \(model.text(whole.money))")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -50,7 +48,7 @@ struct MenuBarView: View {
     }
 
     @ViewBuilder private var list: some View {
-        let items = model.upcoming(5)
+        let items = model.menuBar.upcoming(5)
         if items.isEmpty {
             Text("다가오는 결제가 없어요")
                 .foregroundStyle(.secondary)

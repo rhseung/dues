@@ -1,4 +1,5 @@
 import DuesCore
+import DuesFeatures
 import SwiftUI
 
 extension View {
@@ -45,7 +46,7 @@ struct SubscriptionRow: View {
                     .foregroundStyle(row.next == nil ? .secondary : .primary)
                     .column(.next)
                 HStack(spacing: 6) {
-                    Circle().fill(Color(hex: row.categoryColor)).frame(width: 7, height: 7)
+                    Circle().fill(Color(hex: row.categoryColorHex)).frame(width: 7, height: 7)
                     Text(row.category).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .column(.category)

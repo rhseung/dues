@@ -13,7 +13,7 @@ struct MenuBarLabel: View {
                 NSApp.activate()
                 openWindow(id: "main")
             }
-        if let model, let next = model.upcoming(1).first {
+        if let model, let next = model.menuBar.upcoming(1).first {
             Text(next.charge.day.countdown(from: model.today))
                 .accessibilityLabel(
                     "다음 결제 \(next.subscription.name), \(next.charge.day.relativeText(from: model.today))"

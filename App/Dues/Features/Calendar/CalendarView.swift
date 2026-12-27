@@ -15,16 +15,14 @@ struct CalendarView: View {
     }
 
     private func content(extraHeight: CGFloat) -> some View {
-        let calculator = model.calculator
-        let charges = calculator.charges(in: month.days)
-        let total = calculator.total(of: charges)
+        let charges = model.calendar.charges(in: month)
         // 환율 안내가 합계 아래에 나오면 그만큼 칸을 낮춰야 가장 작은 창에서 넘치지 않는다.
-        let hasNotice = !total.missingRates.isEmpty
+        let hasNotice = !charges.total.missingRates.isEmpty
         return VStack(spacing: 0) {
-            MonthHeader(month: $month, total: total)
+            MonthHeader(month: $month, total: charges.total)
             Spacer(minLength: 8)
             MonthGrid(
-                month: month, charges: charges, style: .window,
+                charges: charges, style: .window,
                 rowHeight: { weeks in
                     let base: CGFloat = weeks > 5 ? (hasNotice ? 34 : 37) : (hasNotice ? 42 : 46)
                     return base + extraHeight / CGFloat(weeks)

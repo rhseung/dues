@@ -81,7 +81,8 @@ extension BackupFile {
             }
             library.categories = categories.map {
                 DuesCore.Category(
-                    id: $0.id, name: $0.name, colorHex: $0.color ?? "8E8E93", order: $0.order)
+                    id: $0.id, name: $0.name,
+                    colorHex: $0.color ?? DuesCore.Category.defaultColorHex, order: $0.order)
             }
             library.paymentMethods = paymentMethods.map {
                 PaymentMethod(

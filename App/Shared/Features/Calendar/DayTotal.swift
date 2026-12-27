@@ -8,7 +8,7 @@ struct DayTotal: View {
     var body: some View {
         GroupPanel {
             PanelRow(label: "합계") {
-                Text(model.text(model.calculator.total(of: charges).money))
+                Text(model.text(model.calendar.total(of: charges).money))
                     .bold().fontDesign(.rounded)
             }
         }

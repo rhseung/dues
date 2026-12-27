@@ -1,11 +1,11 @@
 import DuesCore
+import DuesFeatures
 import SwiftUI
 
 /// 요일 줄과 한 달의 날짜 칸. 누른 날의 내용을 칸에 붙여 보여 준다.
 struct MonthGrid<Popover: View>: View {
     @Environment(AppModel.self) private var model
-    let month: YearMonth
-    let charges: [Charge]
+    let charges: MonthCharges
     let style: CalendarStyle
     /// 주 수를 받아 칸 하나의 높이를 준다.
     let rowHeight: (Int) -> CGFloat
@@ -13,10 +13,9 @@ struct MonthGrid<Popover: View>: View {
     @ViewBuilder let popover: (CalendarDay, [Charge]) -> Popover
 
     var body: some View {
-        let byDay = Dictionary(grouping: charges, by: \.day)
         VStack(spacing: 8) {
             weekdays
-            grid(byDay)
+            grid
         }
     }
 
@@ -31,7 +30,8 @@ struct MonthGrid<Popover: View>: View {
         .accessibilityHidden(true)
     }
 
-    private func grid(_ charges: [CalendarDay: [Charge]]) -> some View {
+    private var grid: some View {
+        let month = charges.month
         let leading = month.firstDay.weekdayFromMonday
         let weeks = (leading + month.dayCount + 6) / 7
         let first = month.firstDay.adding(days: -leading)
@@ -39,7 +39,7 @@ struct MonthGrid<Popover: View>: View {
             ForEach(0..<weeks, id: \.self) { week in
                 GridRow {
                     ForEach(0..<7, id: \.self) { column in
-                        cell(first.adding(days: week * 7 + column), charges)
+                        cell(first.adding(days: week * 7 + column))
                     }
                 }
                 .frame(height: rowHeight(weeks))
@@ -48,9 +48,10 @@ struct MonthGrid<Popover: View>: View {
     }
 
     @ViewBuilder
-    private func cell(_ day: CalendarDay, _ charges: [CalendarDay: [Charge]]) -> some View {
-        if day.yearMonth == month {
-            let items = (charges[day] ?? []).compactMap {
+    private func cell(_ day: CalendarDay) -> some View {
+        if day.yearMonth == charges.month {
+            let charges = charges.charges(on: day)
+            let items = charges.compactMap {
                 model.library.subscription($0.subscriptionID)
             }
             DayCell(
@@ -59,7 +60,7 @@ struct MonthGrid<Popover: View>: View {
                 openDay = day
             }
             .popover(isPresented: isOpen(day), arrowEdge: .bottom) {
-                popover(day, charges[day] ?? [])
+                popover(day, charges)
             }
         } else {
             RoundedRectangle(cornerRadius: style.radius).fill(Color.cell.opacity(0.45))
