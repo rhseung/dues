@@ -1,7 +1,8 @@
 #if os(macOS)
-    import DuesData
     import Foundation
     import Testing
+
+    @testable import DuesData
 
     @Suite struct CommandLineLinkTests {
         private let root = temporaryDirectory()

@@ -1,4 +1,5 @@
-import DuesData
+import DuesCore
+import DuesFeatures
 import SwiftUI
 
 /// 아이폰의 구독 목록. 상세 화면은 위에 겹쳐 띄워서, 닫으면 보던 자리로 돌아온다.
@@ -10,15 +11,13 @@ struct ListSheet: View {
     @State private var opened: Sheet?
 
     var body: some View {
-        @Bindable var navigation = model.navigation
-        let subscriptions = model.listedSubscriptions
-        let sorted = model.tableRows(subscriptions, sortedBy: column)
-        let rows = isDescending ? sorted.reversed() : sorted
+        @Bindable var table = model.table
+        let rows = table.rows(sortedBy: column, isDescending: isDescending)
         VStack(spacing: 0) {
-            bar(subscriptions)
+            bar(table.summary)
             KindChips().padding(.horizontal, 16).padding(.bottom, 10)
             if rows.isEmpty {
-                Text(model.emptyListText).fontWeight(.semibold).foregroundStyle(.secondary)
+                Text(table.emptyText).fontWeight(.semibold).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -37,17 +36,17 @@ struct ListSheet: View {
                 .scrollDismissesKeyboard(.immediately)
                 .fadingScroll()
             }
-            SearchField(prompt: "이름, 카테고리, 메모", text: $navigation.query)
+            SearchField(prompt: "이름, 카테고리, 메모", text: $table.query)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
         }
         .sheets($opened)
     }
 
-    private func bar(_ subscriptions: [Subscription]) -> some View {
-        let monthly = model.calculator(for: subscriptions).monthlyEquivalent(on: model.today)
-        return SheetBar(
-            title: "구독 \(subscriptions.count)개", subtitle: "월 환산 \(model.text(monthly.money))"
+    private func bar(_ summary: SubscriptionTableModel.Summary) -> some View {
+        SheetBar(
+            title: "구독 \(summary.count)개",
+            subtitle: "월 환산 \(model.text(summary.monthlyEquivalent.money))"
         ) {
             Menu("정렬", systemImage: "arrow.up.arrow.down") {
                 Picker("정렬", selection: $column) {

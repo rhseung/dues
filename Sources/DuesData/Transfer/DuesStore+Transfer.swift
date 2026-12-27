@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 import SwiftData
 
@@ -25,7 +26,8 @@ extension DuesStore {
                     try candidate.categoryName.map { name in
                         try writer.group(name, as: CategoryRecord.self, in: &categories) {
                             DuesCore.Category(
-                                id: UUID(), name: name, colorHex: "8E8E93", order: $0)
+                                id: UUID(), name: name,
+                                colorHex: DuesCore.Category.defaultColorHex, order: $0)
                         }
                     } ?? draft.categoryID
                 draft.paymentMethodID =

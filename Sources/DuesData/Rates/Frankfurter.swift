@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// https://frankfurter.dev 의 v2 API. 키가 필요 없다.

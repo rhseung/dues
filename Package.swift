@@ -1,7 +1,10 @@
 // swift-tools-version: 6.4
 import PackageDescription
 
-let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+// 멤버만 쓰는 파일도 그 모듈을 import해야 한다. 무엇에 기대는지 import만 보고 알 수 있다.
+let strict: [SwiftSetting] = [
+    .treatAllWarnings(as: .error), .enableUpcomingFeature("MemberImportVisibility"),
+]
 
 let package = Package(
     name: "Dues",
@@ -22,7 +25,8 @@ let package = Package(
         .target(
             name: "DuesData", dependencies: ["DuesCore"], resources: [.process("Resources")],
             swiftSettings: strict),
-        .target(name: "DuesFeatures", dependencies: ["DuesData"], swiftSettings: strict),
+        .target(
+            name: "DuesFeatures", dependencies: ["DuesCore", "DuesData"], swiftSettings: strict),
         .executableTarget(
             name: "DuesCLI",
             dependencies: [
@@ -33,9 +37,11 @@ let package = Package(
             swiftSettings: strict
         ),
         .testTarget(name: "DuesCoreTests", dependencies: ["DuesCore"], swiftSettings: strict),
-        .testTarget(name: "DuesDataTests", dependencies: ["DuesData"], swiftSettings: strict),
         .testTarget(
-            name: "DuesFeaturesTests", dependencies: ["DuesFeatures"], swiftSettings: strict),
+            name: "DuesDataTests", dependencies: ["DuesCore", "DuesData"], swiftSettings: strict),
+        .testTarget(
+            name: "DuesFeaturesTests", dependencies: ["DuesCore", "DuesData", "DuesFeatures"],
+            swiftSettings: strict),
         .testTarget(
             name: "DuesCLITests", dependencies: ["DuesCLI"], exclude: ["Expected"],
             swiftSettings: strict),

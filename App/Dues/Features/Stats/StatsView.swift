@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 struct StatsView: View {
@@ -7,7 +7,7 @@ struct StatsView: View {
     @State private var category = 0
 
     var body: some View {
-        let spending = model.calculator.year(model.shownYear)
+        let spending = model.stats.spending
         let isCategory = model.navigation.chart == .category
         VStack(spacing: 8) {
             // 메뉴 아래가 아니라 메뉴와 나란히 놓아야 차트가 가장 크게 들어간다.
@@ -23,7 +23,8 @@ struct StatsView: View {
         .padding(.top, 4)
         .padding(.bottom, 18)
         .background {
-            ColorBleed(colors: model.bleedColors(spending, category: isCategory ? category : nil))
+            ColorBleed(
+                colors: model.stats.bleedColors(spending, category: isCategory ? category : nil))
         }
         .onChange(of: spending.year) { category = 0 }
     }

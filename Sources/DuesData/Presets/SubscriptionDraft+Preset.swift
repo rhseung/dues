@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 extension SubscriptionDraft {

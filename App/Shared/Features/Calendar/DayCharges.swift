@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 extension CalendarDay {
@@ -66,19 +66,5 @@ struct DayCharges: View {
     private func priceText(_ charge: Charge) -> String {
         let converted = model.convertedText(charge.price).map { " (\($0))" } ?? ""
         return "\(model.text(charge.price))\(converted)"
-    }
-}
-
-struct DayTotal: View {
-    @Environment(AppModel.self) private var model
-    let charges: [Charge]
-
-    var body: some View {
-        GroupPanel {
-            PanelRow(label: "합계") {
-                Text(model.text(model.calculator.total(of: charges).money))
-                    .bold().fontDesign(.rounded)
-            }
-        }
     }
 }

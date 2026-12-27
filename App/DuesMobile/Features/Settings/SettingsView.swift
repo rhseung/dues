@@ -27,29 +27,18 @@ private struct NarrowSettings: View {
             Form {
                 Group {
                     Section {
-                        link(
-                            "iCloud와 데이터", "icloud",
-                            value: Launch.shared.isSyncing ? "켬" : "끔"
-                        ) { DataSettings() }
+                        link(.data, value: Launch.shared.isSyncing ? "켬" : "끔")
                     }
                     CurrencySection()
                     Section {
                         let library = model.library
-                        link("카테고리", "tag", value: "\(library.categories.count)") {
-                            CategorySettings()
-                        }
-                        link("결제 수단", "creditcard", value: "\(library.paymentMethods.count)") {
-                            // 카드 영역이 위쪽 여백을 따로 정해서 아래 `contentMargins`가 듣지 않는다.
-                            PaymentMethodSettings(.init(in: model.workspace))
-                                .safeAreaPadding(.top, 12)
-                        }
-                        link("목록", "list.bullet", value: "\(library.lists.count)") {
-                            ListSettings()
-                        }
+                        link(.categories, value: "\(library.categories.count)")
+                        link(.paymentMethods, value: "\(library.paymentMethods.count)")
+                        link(.lists, value: "\(library.lists.count)")
                     }
                     ReminderSections()
                     RatesSection()
-                    Section { link("정보", "info.circle", value: "") { AboutSettings() } }
+                    Section { link(.about, value: "") }
                 }
                 .listRowBackground(Color.group)
             }
@@ -68,16 +57,16 @@ private struct NarrowSettings: View {
         }
     }
 
-    private func link(
-        _ title: String, _ symbol: String, value: String, @ViewBuilder page: () -> some View
-    ) -> some View {
+    private func link(_ tab: SettingsTab, value: String) -> some View {
         NavigationLink {
-            page()
+            SettingsPage(tab: tab)
+                // 결제 수단은 카드 영역이 위쪽 여백을 따로 정해서 아래 `contentMargins`가 듣지 않는다.
+                .safeAreaPadding(.top, tab == .paymentMethods ? 12 : 0)
                 .settingsForm()
                 .contentMargins(.top, 12, for: .scrollContent)
                 .scrollIndicators(.never)
                 .scrollEdgeEffectStyle(.soft, for: .top)
-                .navigationTitle(title)
+                .navigationTitle(tab.title)
                 .navigationBarTitleDisplayMode(.inline)
                 // 안쪽 화면은 시트 바탕을 물려받지 않고 시스템 흰색을 칠해서 카드가 묻힌다.
                 .containerBackground(Color.sheet, for: .navigation)
@@ -86,9 +75,9 @@ private struct NarrowSettings: View {
                 Text(value).fontDesign(.rounded)
             } label: {
                 Label {
-                    Text(title)
+                    Text(tab.title)
                 } icon: {
-                    Image(systemName: symbol).foregroundStyle(.secondary)
+                    Image(systemName: tab.symbol).foregroundStyle(.secondary)
                 }
             }
         }
@@ -96,42 +85,19 @@ private struct NarrowSettings: View {
 }
 
 private struct WideSettings: View {
-    @Environment(AppModel.self) private var model
     @Binding var sheet: Sheet?
-    @State private var tab = Tab.general
-
-    private enum Tab: String, CaseIterable {
-        case general = "일반"
-        case reminders = "알림"
-        case categories = "카테고리"
-        case paymentMethods = "결제 수단"
-        case lists = "목록"
-        case data = "iCloud와 데이터"
-        case about = "정보"
-
-        var symbol: String {
-            switch self {
-            case .general: "gearshape"
-            case .reminders: "bell"
-            case .categories: "tag"
-            case .paymentMethods: "creditcard"
-            case .lists: "list.bullet"
-            case .data: "icloud"
-            case .about: "info.circle"
-            }
-        }
-    }
+    @State private var tab = SettingsTab.general
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             sidebar
             VStack(spacing: 0) {
-                SheetBar(title: tab.rawValue) {
+                SheetBar(title: tab.title) {
                     EmptyView()
                 } trailing: {
                     CircleButton.close { sheet = nil }
                 }
-                page.settingsForm()
+                SettingsPage(tab: tab, fadingEdges: .vertical).settingsForm()
                     .contentMargins(.top, 0, for: .scrollContent)
                     // 결제 수단은 카드만 스크롤되어서 화면 안에서 따로 흐리게 한다.
                     .fadingScroll(tab == .paymentMethods ? [] : .vertical)
@@ -150,13 +116,13 @@ private struct WideSettings: View {
                 .padding(.horizontal, 12)
                 .padding(.top, 26)
                 .padding(.bottom, 14)
-            ForEach(Tab.allCases, id: \.self) { item in
+            ForEach(SettingsTab.allCases) { item in
                 Button {
                     tab = item
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: item.symbol).frame(width: 22)
-                        Text(item.rawValue)
+                        Text(item.title)
                         Spacer()
                     }
                     .fontWeight(tab == item ? .semibold : .regular)
@@ -173,22 +139,5 @@ private struct WideSettings: View {
         .padding(.horizontal, 14)
         .frame(width: 256)
         .background(Color(light: "EBEBEE", dark: "2B2B2D").ignoresSafeArea())
-    }
-
-    @ViewBuilder private var page: some View {
-        switch tab {
-        case .general:
-            Form {
-                CurrencySection().settingsRows()
-                RatesSection().settingsRows()
-            }
-        case .reminders: ReminderSettingsPage()
-        case .categories: CategorySettings()
-        case .paymentMethods:
-            PaymentMethodSettings(.init(in: model.workspace), fadingEdges: .vertical)
-        case .lists: ListSettings()
-        case .data: DataSettings()
-        case .about: AboutSettings()
-        }
     }
 }

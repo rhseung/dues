@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 고른 카테고리가 늘 맨 위의 화살표 아래로 돌아온다.
@@ -54,11 +54,11 @@ struct CategoryDonut: View {
                 Circle()
                     .trim(from: slice.start + gap / 2, to: slice.start + slice.length - gap / 2)
                     .stroke(
-                        model.categoryColor(share).opacity(position == index ? 1 : 0.4),
+                        model.stats.color(of: share).opacity(position == index ? 1 : 0.4),
                         style: StrokeStyle(lineWidth: width, lineCap: .round)
                     )
                     .accessibilityElement()
-                    .accessibilityLabel(model.categoryName(share))
+                    .accessibilityLabel(model.stats.name(of: share))
                     .accessibilityValue(
                         "\(model.text(share.total.money)), \(share.percent(of: spending))%"
                     )
@@ -89,7 +89,7 @@ struct CategoryDonut: View {
     @ViewBuilder private var center: some View {
         let share = spending.categories[index]
         VStack(spacing: 2) {
-            Text(model.categoryName(share)).font(.chartTitle)
+            Text(model.stats.name(of: share)).font(.chartTitle)
             Text(model.compactText(share.total.money)).font(.chartAmount)
             Text("\(share.percent(of: spending))%")
                 .font(.panelNote).fontDesign(.rounded).foregroundStyle(.secondary)
@@ -123,23 +123,5 @@ struct CategoryDonut: View {
         let angle = atan2(x, -y) / (2 * .pi) - turn
         let position = angle - angle.rounded(.down)
         return slices.firstIndex { position <= $0.start + $0.length }
-    }
-}
-
-struct CategoryDots: View {
-    @Environment(AppModel.self) private var model
-    let spending: YearlySpending
-    let selected: Int
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(Array(spending.categories.enumerated()), id: \.offset) { index, share in
-                Circle()
-                    .fill(index == selected ? model.categoryColor(share) : .primary.opacity(0.25))
-                    .frame(width: 8, height: 8)
-            }
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
     }
 }

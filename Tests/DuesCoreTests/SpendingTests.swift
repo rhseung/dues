@@ -64,6 +64,17 @@ import Testing
         #expect(year.growthPercent(over: calculator.year(2020)) == nil)
     }
 
+    @Test func yearCountsSubscriptionsThatPaidAndStartsAtAMonth() throws {
+        let monthly = try makeSubscription(start: "2026-01-09")
+        let yearly = try makeSubscription(
+            "Yearly", price: won(99_000), cycle: .yearly, start: "2025-05-29", categoryID: UUID())
+        let ended = try makeSubscription("Ended", start: "2025-01-01", end: "2025-06-30")
+        let year = calculator([monthly, yearly, ended]).year(2026)
+        #expect(year.subscriptionCount == 2)
+        #expect(year.initialMonth(today: try day("2026-12-25")) == 11)
+        #expect(year.initialMonth(today: try day("2027-01-01")) == 4)
+    }
+
     @Test func monthlyEquivalentSkipsStoppedSubscriptions() throws {
         let today = try day("2026-12-25")
         let active = try makeSubscription(start: "2026-01-09")

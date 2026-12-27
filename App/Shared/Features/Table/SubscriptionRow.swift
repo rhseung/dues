@@ -1,4 +1,5 @@
-import DuesData
+import DuesCore
+import DuesFeatures
 import SwiftUI
 
 extension View {
@@ -45,7 +46,7 @@ struct SubscriptionRow: View {
                     .foregroundStyle(row.next == nil ? .secondary : .primary)
                     .column(.next)
                 HStack(spacing: 6) {
-                    Circle().fill(Color(hex: row.categoryColor)).frame(width: 7, height: 7)
+                    Circle().fill(Color(hex: row.categoryColorHex)).frame(width: 7, height: 7)
                     Text(row.category).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .column(.category)
@@ -65,26 +66,5 @@ struct SubscriptionRow: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct PhaseBadge: View {
-    let phase: Subscription.Phase
-
-    var body: some View {
-        Text(phase.label)
-            .font(.tableBadge)
-            .foregroundStyle(foreground)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(foreground.opacity(0.15), in: .rect(cornerRadius: 7))
-    }
-
-    private var foreground: Color {
-        switch phase {
-        case .active: Color(light: "2F7A2B", dark: "7FCF83")
-        case .trial: Color(light: "5B4BD6", dark: "B3A8FF")
-        case .ended, .canceled, .archived: .secondary
-        }
     }
 }

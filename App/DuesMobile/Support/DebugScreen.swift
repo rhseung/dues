@@ -1,4 +1,6 @@
 #if DEBUG
+    import DuesCore
+    import DuesData
     import DuesFeatures
     import Foundation
 

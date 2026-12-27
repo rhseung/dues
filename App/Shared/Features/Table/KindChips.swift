@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 struct KindChips: View {
@@ -17,8 +17,8 @@ struct KindChips: View {
     }
 
     private func chip(_ title: String, _ kind: SubscriptionKind?) -> some View {
-        FilterChip(title: title, isSelected: model.navigation.kind == kind) {
-            model.navigation.kind = kind
+        FilterChip(title: title, isSelected: model.table.kind == kind) {
+            model.table.kind = kind
         }
     }
 }

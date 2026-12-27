@@ -68,3 +68,9 @@ custom_rules:
     regex: 'import\s+(SwiftData|CoreData)\b'
     message: 저장소 객체를 DuesData 밖으로 내보내지 않는다.
     severity: error
+  no_reexported_imports:
+    name: 다른 모듈을 숨겨서 내보내지 않기
+    included: (Sources|App)/.*\.swift
+    regex: '@_exported\s+import\b'
+    message: 쓰는 파일이 필요한 모듈을 직접 import한다.
+    severity: error

@@ -1,4 +1,5 @@
 #if DEBUG
+    import DuesData
     import DuesFeatures
     import Foundation
     import SwiftUI
@@ -18,7 +19,7 @@
             switch parts.first {
             case "settings":
                 return AnyView(
-                    SettingsView(tab: parts.last.flatMap(SettingsView.Tab.init) ?? .general))
+                    SettingsView(tab: parts.last.flatMap(SettingsTab.init) ?? .general))
             case "menubar": return AnyView(MenuBarView())
             case "day": return AnyView(NextDay())
             case "palette":
@@ -68,9 +69,9 @@
         @Environment(AppModel.self) private var model
 
         var body: some View {
-            if let day = model.upcoming(1).first?.charge.day {
+            if let day = model.menuBar.upcoming(1).first?.charge.day {
                 DayPopover(
-                    day: day, charges: model.calculator.charges(in: day...day),
+                    day: day, charges: model.calendar.charges(on: day),
                     sheet: .constant(nil), close: {})
             }
         }

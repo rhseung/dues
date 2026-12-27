@@ -1,3 +1,4 @@
+import DuesCore
 import Foundation
 
 /// 마지막으로 받은 환율. 다시 받을 수 있는 값이라 동기화하지 않고 저장소 옆 파일에 둔다.

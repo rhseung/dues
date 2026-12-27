@@ -1,4 +1,5 @@
 import CoreData
+import DuesCore
 import Foundation
 import SwiftData
 

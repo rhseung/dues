@@ -1,3 +1,4 @@
+import DuesCore
 import DuesFeatures
 import SwiftUI
 
@@ -25,27 +26,6 @@ enum Sheet: Identifiable, Hashable {
         switch self {
         case .add, .edit, .importing, .importReview, .priceHistory: true
         default: false
-        }
-    }
-}
-
-/// 열어 둔 사이에 CLI나 다른 기기가 구독을 지울 수 있다.
-struct ExistingSubscription<Content: View>: View {
-    @Environment(AppModel.self) private var model
-    let id: UUID
-    @Binding var sheet: Sheet?
-    @ViewBuilder let content: (Subscription) -> Content
-
-    var body: some View {
-        if let subscription = model.library.subscription(id) {
-            content(subscription)
-        } else {
-            ContentUnavailableView {
-                Label("지워진 구독이에요", systemImage: "questionmark.circle")
-            } actions: {
-                Button("닫기") { sheet = nil }.keyboardShortcut(.cancelAction)
-            }
-            .frame(minWidth: 320, minHeight: 240)
         }
     }
 }

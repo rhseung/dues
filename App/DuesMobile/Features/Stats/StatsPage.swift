@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 아이폰의 통계. 월별과 카테고리 차트를 바꿔 가며 본다.
@@ -7,7 +7,7 @@ struct StatsPage: View {
     @State private var category = 0
 
     var body: some View {
-        let spending = model.calculator.year(model.shownYear)
+        let spending = model.stats.spending
         let isCategory = model.navigation.chart == .category
         VStack(spacing: 0) {
             controls(spending)
@@ -23,7 +23,8 @@ struct StatsPage: View {
         .padding(.bottom, 16)
         .font(.panel)
         .background {
-            ColorBleed(colors: model.bleedColors(spending, category: isCategory ? category : nil))
+            ColorBleed(
+                colors: model.stats.bleedColors(spending, category: isCategory ? category : nil))
         }
         .navigationTitle("통계")
         .navigationBarTitleDisplayMode(.inline)

@@ -1,4 +1,5 @@
-@_exported import DuesData
+import DuesCore
+import DuesData
 import Foundation
 import Observation
 

@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import Foundation
 import Observation
 
@@ -10,12 +10,8 @@ final class Navigation {
     var mode = Mode.calendar
     var month: YearMonth
     var sheet: Sheet?
-    var query = ""
     var isSearching = false
-    var kind: SubscriptionKind?
     var chart = Chart.year
-    /// 통계에서 고른 해. `nil`이면 올해다.
-    var statsYear: Int?
 
     enum Chart { case year, category }
 

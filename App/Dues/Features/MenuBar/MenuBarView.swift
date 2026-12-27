@@ -1,46 +1,6 @@
 import DuesData
+import DuesFeatures
 import SwiftUI
-
-struct Upcoming: Identifiable {
-    let charge: Charge
-    let subscription: Subscription
-    var id: String { "\(charge.subscriptionID)\(charge.day.iso)" }
-    var endsTrial: Bool { charge.day == subscription.trialEndDay }
-}
-
-extension AppModel {
-    /// 메뉴 막대는 메인 창에서 고른 목록과 상관없이 모든 구독을 보여 준다.
-    func upcoming(_ count: Int) -> [Upcoming] {
-        let days = today...today.adding(days: 366)
-        return calculator(for: library.subscriptions).charges(in: days).lazy.compactMap { charge in
-            self.library.subscription(charge.subscriptionID).map {
-                Upcoming(charge: charge, subscription: $0)
-            }
-        }
-        .prefix(count).map(\.self)
-    }
-}
-
-struct MenuBarLabel: View {
-    @Environment(\.openWindow) private var openWindow
-    let model: AppModel?
-
-    var body: some View {
-        Image(systemName: "calendar.badge.clock")
-            .onChange(of: model?.navigation.wantsWindow, initial: true) {
-                guard let navigation = model?.navigation, navigation.wantsWindow else { return }
-                navigation.wantsWindow = false
-                NSApp.activate()
-                openWindow(id: "main")
-            }
-        if let model, let next = model.upcoming(1).first {
-            Text(next.charge.day.countdown(from: model.today))
-                .accessibilityLabel(
-                    "다음 결제 \(next.subscription.name), \(next.charge.day.relativeText(from: model.today))"
-                )
-        }
-    }
-}
 
 struct MenuBarView: View {
     @Environment(AppModel.self) private var model
@@ -49,15 +9,12 @@ struct MenuBarView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let month = model.today.yearMonth
-        let calculator = model.calculator(for: model.library.subscriptions)
-        let remaining = calculator.total(of: calculator.charges(in: model.today...month.lastDay))
-        let whole = calculator.total(of: calculator.charges(in: month.days))
+        let whole = model.menuBar.monthTotal
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(month.month)월에 남은 결제")
+                Text("\(model.menuBar.month.month)월에 남은 결제")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
-                Text(model.text(remaining.money))
+                Text(model.text(model.menuBar.remaining.money))
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                 Text("이번 달 \(model.text(whole.money))")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -91,7 +48,7 @@ struct MenuBarView: View {
     }
 
     @ViewBuilder private var list: some View {
-        let items = model.upcoming(5)
+        let items = model.menuBar.upcoming(5)
         if items.isEmpty {
             Text("다가오는 결제가 없어요")
                 .foregroundStyle(.secondary)

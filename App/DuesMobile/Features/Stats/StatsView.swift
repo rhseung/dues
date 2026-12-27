@@ -1,4 +1,4 @@
-import DuesData
+import DuesCore
 import SwiftUI
 
 /// 아이패드의 통계. 위아래 카드가 같은 두 열에 맞는다.
@@ -14,7 +14,7 @@ struct StatsView: View {
     }
 
     var body: some View {
-        let spending = model.calculator.year(model.shownYear)
+        let spending = model.stats.spending
         VStack(spacing: Layout.gap) {
             if !spending.total.missingRates.isEmpty { MissingRatesLabel(total: spending.total) }
             HStack(spacing: Layout.gap) {
@@ -33,7 +33,7 @@ struct StatsView: View {
             month = nil
         }
         .background {
-            ColorBleed(colors: model.bleedColors(spending, category: category))
+            ColorBleed(colors: model.stats.bleedColors(spending, category: category))
                 .padding(.top, -TopBar.height)
         }
     }
@@ -109,8 +109,8 @@ private struct LegendRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Circle().fill(model.categoryColor(share)).frame(width: 9, height: 9)
-            Text(model.categoryName(share)).fontWeight(isSelected ? .semibold : .regular)
+            Circle().fill(model.stats.color(of: share)).frame(width: 9, height: 9)
+            Text(model.stats.name(of: share)).fontWeight(isSelected ? .semibold : .regular)
                 .foregroundStyle(isSelected ? .primary : .secondary)
             Spacer()
             Text(model.compactText(share.total.money)).fontWeight(.semibold).fontDesign(.rounded)
