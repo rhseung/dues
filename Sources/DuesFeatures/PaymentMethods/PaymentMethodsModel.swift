@@ -53,12 +53,12 @@ public final class PaymentMethodsModel {
         selected = id
     }
 
-    public func add(_ id: UUID) {
+    public func add(_ id: UUID, name: String) {
         commit()
         let order = (saved.map(\.order).max() ?? 0) + 1
         selected = id
         workspace.perform {
-            try $0.save(PaymentMethod(id: id, name: "새 결제 수단", last4: nil, order: order))
+            try $0.save(PaymentMethod(id: id, name: name, last4: nil, order: order))
         }
     }
 

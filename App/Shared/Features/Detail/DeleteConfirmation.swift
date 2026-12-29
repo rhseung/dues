@@ -18,14 +18,14 @@ private struct DeleteConfirmation: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(
-            "\(subscription.name) 구독을 지울까요?", isPresented: $isPresented
+            .subscriptionsDeleteTitle(subscription.name), isPresented: $isPresented
         ) {
-            Button("영구 삭제", role: .destructive) {
+            Button(.subscriptionsDeleteConfirm, role: .destructive) {
                 if model.perform({ try $0.delete(subscription.id) }) != nil { sheet = nil }
             }
-            Button("취소", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("지출 기록도 함께 사라지고 되돌릴 수 없어요. 기록을 남기려면 보관하세요.")
+            Text(.subscriptionsDeleteNoteWithArchive)
         }
     }
 }

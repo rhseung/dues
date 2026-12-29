@@ -31,6 +31,8 @@ struct Launch {
         }
     }
 
+    // 개발자가 터미널에서 보는 출력이라 카탈로그에 두지 않는다.
+    // swiftlint:disable no_hardcoded_korean
     #if DEBUG
         /// 예: `DUES_INIT_CLOUD_SCHEMA=1 Dues.app/Contents/MacOS/Dues`
         private static func initializeCloudSchemaIfAsked() {
@@ -51,4 +53,5 @@ struct Launch {
             }
         }
     #endif
+    // swiftlint:enable no_hardcoded_korean
 }

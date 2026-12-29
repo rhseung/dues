@@ -8,18 +8,18 @@ struct CurrencySection: View {
 
     var body: some View {
         @Bindable var settings = settings
-        Section("통화") {
+        Section(.currencyTitle) {
             LabeledContent {
                 CurrencyPicker(currency: baseCurrency)
             } label: {
-                Text("기본 통화")
-                Text("월 합계와 통계에 쓰는 통화예요.")
+                Text(.currencyBase)
+                Text(.currencyBaseNote)
             }
-            LabeledContent("자주 쓰는 통화") { favorites }
-            Toggle("소수점 없이 표시", isOn: $settings.hidesDecimals)
+            LabeledContent(.currencyFavorites) { favorites }
+            Toggle(.currencyHideDecimals, isOn: $settings.hidesDecimals)
             Toggle(isOn: $settings.abbreviates) {
-                Text("큰 금액 축약")
-                Text("예: \(example)")
+                Text(.currencyAbbreviate)
+                Text(.currencyExample(example))
             }
         }
     }
@@ -36,7 +36,10 @@ struct CurrencySection: View {
 
     private var favorites: some View {
         let selected = model.library.preferences.favoriteCurrencies
-        return Menu(selected.isEmpty ? "없음" : selected.map(\.rawValue).joined(separator: ", ")) {
+        let title =
+            selected.isEmpty
+            ? String(localized: .commonNone) : selected.map(\.rawValue).joined(separator: ", ")
+        return Menu(title) {
             ForEach(CurrencyCode.common, id: \.self) { code in
                 Toggle(
                     code.menuLabel,

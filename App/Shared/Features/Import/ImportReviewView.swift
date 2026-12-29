@@ -16,7 +16,7 @@ struct ImportReviewView: View {
 
     var body: some View {
         ImportReviewChrome(
-            title: "\(title)에서 가져오기", summary: "구독 \(review.candidates.count)개를 찾았어요",
+            title: .importFrom(title), found: review.candidates.count,
             chosen: review.selectedCount, cancel: { sheet = nil },
             add: { if review.add() { sheet = nil } },
             content: {
@@ -26,7 +26,7 @@ struct ImportReviewView: View {
                 }
                 ForEach(review.skipped, id: \.self) { skip in
                     Label(
-                        "\(skip.line)번째 줄: \(skip.reason)",
+                        .importSkipped(skip.line, String(localized: skip.reason.label)),
                         systemImage: "exclamationmark.triangle"
                     )
                     .font(.panelNote).foregroundStyle(Color.increase)
@@ -37,12 +37,14 @@ struct ImportReviewView: View {
 
     private var listHeader: some View {
         HStack {
-            Text("새 구독 \(review.newCount)개").foregroundStyle(.secondary)
+            Text(.importNewCount(review.newCount)).foregroundStyle(.secondary)
             Spacer()
-            Button(review.hasSelectedAll ? "모두 해제" : "모두 선택") { review.toggleAll() }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.accentColor)
-                .disabled(!review.canSelectAny)
+            Button(review.hasSelectedAll ? .importDeselectAll : .importSelectAll) {
+                review.toggleAll()
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
+            .disabled(!review.canSelectAny)
         }
         .font(.panelNote.weight(.semibold))
     }
@@ -71,11 +73,11 @@ struct ImportReviewView: View {
             Spacer()
             if candidate.needsPrice, !candidate.isExisting {
                 TextField(
-                    "금액",
+                    .fieldAmount,
                     text: Binding(
                         get: { review.amountText(of: candidate) },
                         set: { review.setAmountText($0, of: candidate) }),
-                    prompt: Text("금액 입력")
+                    prompt: Text(.importEnterAmount)
                 )
                 .amountKeyboard()
                 .fontDesign(.rounded)
@@ -90,11 +92,11 @@ struct ImportReviewView: View {
         .opacity(candidate.isExisting ? 0.5 : 1)
     }
 
-    private func text(_ note: ImportReviewModel.Note) -> String {
+    private func text(_ note: ImportReviewModel.Note) -> LocalizedStringResource {
         switch note {
-        case .alreadyAdded: "이미 추가됨"
-        case .startsToday: "첫 결제일 오늘"
-        case .nextCharge(let day): "다음 결제 \(day.shortText)"
+        case .alreadyAdded: .importNoteExisting
+        case .startsToday: .importNoteStartsToday
+        case .nextCharge(let day): .importNoteNextPayment(day.shortText)
         }
     }
 }

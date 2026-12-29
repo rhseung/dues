@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SearchField: View {
-    let prompt: String
+    let prompt: LocalizedStringResource
     @Binding var text: String
     var height: CGFloat = 50
 
@@ -13,7 +13,7 @@ struct SearchField: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !text.isEmpty {
-                Button("지우기", systemImage: "xmark.circle.fill") { text = "" }
+                Button(.tableClearSearch, systemImage: "xmark.circle.fill") { text = "" }
                     .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
             }
         }

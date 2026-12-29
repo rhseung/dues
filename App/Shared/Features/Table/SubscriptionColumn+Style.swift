@@ -4,14 +4,14 @@ import SwiftUI
 extension SubscriptionColumn {
     static let spacing: CGFloat = 16
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .name: "이름"
-        case .amount: "금액"
-        case .cycle: "주기"
-        case .next: "다음 결제"
-        case .category: "카테고리"
-        case .phase: "상태"
+        case .name: .fieldName
+        case .amount: .fieldAmount
+        case .cycle: .tableColumnCycle
+        case .next: .fieldNextPayment
+        case .category: .fieldCategory
+        case .phase: .fieldStatus
         }
     }
 

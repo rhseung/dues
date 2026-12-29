@@ -41,11 +41,13 @@ struct CalendarView: View {
                     }
                 }
             )
-            Button("구독 추가", systemImage: "plus") { navigation.sheet = .presets(startDay: nil) }
-                .buttonStyle(PillButtonStyle(height: 46))
-                .keyboardShortcut("n")
-                .padding(.top, 20)
-                .padding(.bottom, isWide ? 16 : 2)
+            Button(.subscriptionsAdd, systemImage: "plus") {
+                navigation.sheet = .presets(startDay: nil)
+            }
+            .buttonStyle(PillButtonStyle(height: 46))
+            .keyboardShortcut("n")
+            .padding(.top, 20)
+            .padding(.bottom, isWide ? 16 : 2)
         }
         .padding(.horizontal, isWide ? Metrics.tablePadding : 18)
         .contentShape(.rect)

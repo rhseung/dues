@@ -6,11 +6,11 @@ struct SyncStatus: View {
 
     var body: some View {
         if Launch.shared.isSyncing {
-            LabeledContent("마지막 동기화") {
+            LabeledContent(.dataLastSync) {
                 if let event = model.lastSync {
                     Text(event.finishedAt, format: .dateTime.month().day().hour().minute())
                 } else {
-                    Text("아직 없어요")
+                    Text(.commonNever)
                 }
             }
             if let failure = model.lastSync?.failure {
@@ -34,24 +34,24 @@ private struct DataDialogs: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("모든 데이터를 지울까요?", isPresented: $isErasing) {
-                Button("모두 지우기", role: .destructive) {
+            .confirmationDialog(.dataEraseTitle, isPresented: $isErasing) {
+                Button(.dataEraseConfirm, role: .destructive) {
                     model.perform { try $0.eraseEverything() }
                 }
-                Button("취소", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("되돌릴 수 없어요. iCloud 동기화를 켰다면 다른 기기에서도 지워져요.")
+                Text(.dataEraseMessage)
             }
             .confirmationDialog(
-                "백업에서 구독 \(restoring?.subscriptions.count ?? 0)개를 되돌릴까요?",
+                .dataRestoreTitle(restoring?.subscriptions.count ?? 0),
                 isPresented: Binding(get: { restoring != nil }, set: { if !$0 { restoring = nil } })
             ) {
-                Button("되돌리기") {
+                Button(.dataRestoreConfirm) {
                     if let restoring { model.perform { try $0.restore(restoring) } }
                 }
-                Button("취소", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("백업에 있는 구독은 백업의 값으로 바뀌고, 백업에 없는 구독은 그대로 남아요.")
+                Text(.dataRestoreMessage)
             }
     }
 }

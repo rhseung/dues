@@ -40,8 +40,8 @@ struct StatsView: View {
 
     private func months(_ spending: YearlySpending) -> some View {
         let index = month ?? spending.initialMonth(today: model.today)
-        return card("월별") {
-            Text("\(index + 1)월").foregroundStyle(.secondary)
+        return card(.statsByMonth) {
+            Text(YearMonth.name(ofMonth: index)).foregroundStyle(.secondary)
             Text(model.compactText(spending.months[index].total.money))
                 .fontWeight(.semibold).fontDesign(.rounded)
         } content: {
@@ -54,8 +54,8 @@ struct StatsView: View {
     }
 
     private func categories(_ spending: YearlySpending) -> some View {
-        card("카테고리") {
-            Text("구독 \(spending.subscriptionCount)개").foregroundStyle(.secondary)
+        card(.fieldCategory) {
+            Text(.commonSubscriptionCount(spending.subscriptionCount)).foregroundStyle(.secondary)
         } content: {
             VStack(spacing: Layout.gap) {
                 GeometryReader { proxy in
@@ -82,7 +82,8 @@ struct StatsView: View {
     }
 
     private func card(
-        _ title: String, @ViewBuilder detail: () -> some View, @ViewBuilder content: () -> some View
+        _ title: LocalizedStringResource, @ViewBuilder detail: () -> some View,
+        @ViewBuilder content: () -> some View
     ) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {

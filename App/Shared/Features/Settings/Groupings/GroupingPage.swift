@@ -2,8 +2,8 @@ import SwiftUI
 
 struct GroupingPage<Item: NamedGrouping, Extra: View>: View {
     let items: [Item]
-    let addLabel: String
-    let footer: String
+    let addLabel: LocalizedStringResource
+    let footer: LocalizedStringResource
     let count: (UUID) -> Int
     let add: () -> Item
     let save: (Item) -> Void
@@ -52,10 +52,11 @@ private struct GroupingRow<Item: NamedGrouping, Extra: View>: View {
         let current = Binding(get: { draft ?? item }, set: { draft = $0 })
         HStack(spacing: 10) {
             extra(current)
-            TextField("이름", text: current.name).labelsHidden().textFieldStyle(.plain)
-            Text("구독 \(count)개").foregroundStyle(.secondary)
-            Button("지우기", systemImage: "trash", action: remove)
-                .labelStyle(.iconOnly).buttonStyle(.borderless).help("지우기")
+            TextField(.fieldName, text: DefaultNames.binding(current.name)).labelsHidden()
+                .textFieldStyle(.plain)
+            Text(.commonSubscriptionCount(count)).foregroundStyle(.secondary)
+            Button(.commonDelete, systemImage: "trash", action: remove)
+                .labelStyle(.iconOnly).buttonStyle(.borderless).help(.commonDelete)
         }
         .focused($isFocused)
         .onSubmit(commit)

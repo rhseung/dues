@@ -6,16 +6,16 @@ struct DuesCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            item("구독 추가…", "n") { $0.sheet = .presets(startDay: nil) }
+            item(.subscriptionsAddMenu, "n") { $0.sheet = .presets(startDay: nil) }
         }
         CommandGroup(before: .toolbar) {
-            item("캘린더", "1") { $0.mode = .calendar }
-            item("표", "2") { $0.mode = .table }
-            item("통계", "3") { $0.mode = .stats }
+            item(.calendarTitle, "1") { $0.mode = .calendar }
+            item(.tableTitle, "2") { $0.mode = .table }
+            item(.statsTitle, "3") { $0.mode = .stats }
             Divider()
         }
         CommandGroup(after: .textEditing) {
-            item("구독 찾기", "f") {
+            item(.subscriptionsFind, "f") {
                 $0.mode = .table
                 $0.isSearching = true
             }
@@ -23,7 +23,8 @@ struct DuesCommands: Commands {
     }
 
     private func item(
-        _ label: String, _ key: KeyEquivalent, _ action: @escaping (Navigation) -> Void
+        _ label: LocalizedStringResource, _ key: KeyEquivalent,
+        _ action: @escaping (Navigation) -> Void
     ) -> some View {
         Button(label) {
             guard let model else { return }

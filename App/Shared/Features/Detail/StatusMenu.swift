@@ -8,9 +8,9 @@ struct StatusMenu: View {
     var body: some View {
         let phase = subscription.phase(on: model.today)
         Menu {
-            Button("활성") { setStatus(.active) }
-            Button("해지됨") { setStatus(.canceled(on: model.today)) }
-            Button("보관됨") { setStatus(.archived(on: model.today)) }
+            Button(.phaseActive) { setStatus(.active) }
+            Button(.phaseCanceled) { setStatus(.canceled(on: model.today)) }
+            Button(.phaseArchived) { setStatus(.archived(on: model.today)) }
         } label: {
             HStack(spacing: 8) {
                 Circle().fill(phase.color)
@@ -29,7 +29,7 @@ struct StatusMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("상태: \(phase.label)")
+        .accessibilityLabel(.detailStatus(String(localized: phase.label)))
     }
 
     private func setStatus(_ status: Subscription.Status) {

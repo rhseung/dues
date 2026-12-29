@@ -9,11 +9,11 @@ struct GeneralSettings: View {
         @Bindable var settings = settings
         Form {
             Section {
-                Toggle("로그인 시 실행", isOn: $launchesAtLogin)
+                Toggle(.generalOpenAtLogin, isOn: $launchesAtLogin)
                     .onChange(of: launchesAtLogin) { updateLoginItem() }
                 Toggle(isOn: $settings.menuBarOnly) {
-                    Text("메뉴 막대에만 표시")
-                    Text("메인 창과 Dock 아이콘 없이 메뉴 막대에서만 실행해요.")
+                    Text(.generalMenuBarOnly)
+                    Text(.generalMenuBarOnlyNote)
                 }
                 .onChange(of: settings.menuBarOnly) { settings.applyActivationPolicy() }
             }
@@ -31,7 +31,7 @@ struct GeneralSettings: View {
         } catch {
             launchesAtLogin = service.status == .enabled
             AppAlert(
-                title: "로그인 항목을 바꾸지 못했어요", message: error.localizedDescription
+                title: .alertLoginItemTitle, detail: error.localizedDescription
             ).show()
         }
     }

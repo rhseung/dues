@@ -7,7 +7,8 @@ struct YearMenu: View {
     var body: some View {
         @Bindable var stats = model.stats
         CapsuleMenu(
-            label: "연도", selection: $stats.year, options: stats.years.map { ($0, String($0)) },
+            label: .statsYear, selection: $stats.year,
+            options: stats.years.map { ($0, Text(verbatim: String($0))) },
             isPlain: isPlain
         )
         .fontDesign(.rounded)

@@ -7,47 +7,51 @@ struct ReminderSections: View {
     @Environment(LocalSettings.self) private var settings
     @Environment(\.openURL) private var openURL
     @State private var status = UNAuthorizationStatus.notDetermined
-    @State private var testResult: String?
+    @State private var testResult: LocalizedStringResource?
 
     var body: some View {
         @Bindable var settings = settings
         Group {
             Section {
                 // 묶음에 붙이면 안의 줄마다 한 번씩 실행된다.
-                Toggle("결제 알림", isOn: $settings.reminders.isEnabled)
+                Toggle(.remindersPayment, isOn: $settings.reminders.isEnabled)
                     .onChange(of: settings.reminders) { model.rescheduleReminders() }
                     .task { await refresh() }
                     .onReceive(
                         NotificationCenter.default.publisher(for: Device.didBecomeActive)
                     ) { _ in Task { await refresh() } }
                 if needsPermission, status != .authorized {
-                    LabeledContent(status == .denied ? "알림이 막혀 있어요" : "알림을 아직 허용하지 않았어요") {
+                    LabeledContent(
+                        status == .denied ? .remindersBlocked : .remindersNotAllowed
+                    ) {
                         Button(
-                            status == .denied ? "\(Device.settingsApp) 열기" : "알림 허용", action: allow)
+                            status == .denied
+                                ? .remindersOpenSettings(String(localized: Device.settingsApp))
+                                : .remindersAllow, action: allow)
                     }
                 }
             }
-            Section("미리 알림") {
-                ReminderTimeRow(label: "첫 번째 알림", time: $settings.reminders.first)
-                ReminderTimeRow(label: "두 번째 알림", time: $settings.reminders.second)
+            Section(.remindersSchedule) {
+                ReminderTimeRow(label: .remindersNumbered(1), time: $settings.reminders.first)
+                ReminderTimeRow(label: .remindersNumbered(2), time: $settings.reminders.second)
             }
             .disabled(!settings.reminders.isEnabled)
             plannedCancel
             Section {
                 Toggle(isOn: $settings.reminders.remindsTrialEnd) {
-                    Text("무료 체험 종료 알림")
-                    Text("체험이 유료로 바뀌기 전에 알려 줘요.")
+                    Text(.remindersTrialEnd)
+                    Text(.remindersTrialEndNote)
                 }
                 .disabled(!settings.reminders.isEnabled)
-                LabeledContent("테스트 알림") {
+                LabeledContent(.remindersTest) {
                     // 묶지 않으면 iOS에서 위아래로 쌓인다.
                     HStack(spacing: 8) {
                         if let testResult { Text(testResult) }
-                        Button("보내기", action: sendTest).disabled(status != .authorized)
+                        Button(.remindersSend, action: sendTest).disabled(status != .authorized)
                     }
                 }
             } footer: {
-                Text("집중 모드가 켜져 있으면 알림이 나타나지 않을 수 있어요.")
+                Text(.remindersFocusNote)
             }
         }
     }
@@ -60,9 +64,9 @@ struct ReminderSections: View {
         @Bindable var settings = settings
         let count = settings.reminders.plannedCancelCount
         return Section {
-            LabeledContent("알림 횟수") {
+            LabeledContent(.remindersCount) {
                 Stepper(
-                    count == 0 ? "없음" : "\(count)번",
+                    count == 0 ? .commonNone : .remindersTimes(count),
                     value: $settings.reminders.plannedCancelCount,
                     in: ReminderSettings.allowedPlannedCancelCounts
                 )
@@ -70,17 +74,15 @@ struct ReminderSections: View {
             }
             ForEach(0..<count, id: \.self) { index in
                 ReminderTimeRow(
-                    label: "\(Self.ordinals[index]) 번째 알림", time: plannedCancelTime(index),
+                    label: .remindersNumbered(index + 1), time: plannedCancelTime(index),
                     allowsNone: false)
             }
         } header: {
-            Text("해지 예정 알림")
+            Text(.remindersPlannedCancel)
         } footer: {
-            Text("구독을 편집할 때 해지 예정일을 정하면 그 전에 알려 줘요. 알림을 누르면 해지 페이지가 열려요.")
+            Text(.remindersPlannedCancelNote)
         }
     }
-
-    private static let ordinals = ["첫", "두", "세", "네", "다섯"]
 
     // 횟수를 줄이는 동안에는 사라질 줄이 없는 칸을 읽을 수 있다.
     private func plannedCancelTime(_ index: Int) -> Binding<ReminderTime?> {
@@ -119,9 +121,9 @@ struct ReminderSections: View {
         Task {
             do {
                 try await ReminderScheduler.sendTest()
-                testResult = "보냈어요"
+                testResult = .remindersSent
             } catch {
-                testResult = "보내지 못했어요"
+                testResult = .remindersSendFailed
             }
         }
     }

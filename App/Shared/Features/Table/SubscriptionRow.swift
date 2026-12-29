@@ -29,11 +29,14 @@ struct SubscriptionRow: View {
                         icon: row.subscription.icon, name: row.name, size: Metrics.tableIcon)
                     Text(row.name).fontWeight(.semibold).lineLimit(1)
                     if row.subscription.people > 1 {
-                        Label("\(row.subscription.people)명", systemImage: "person.2.fill")
-                            .font(.panelCaption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .fixedSize()
-                            .help("\(row.subscription.people)명이 나눠 내고, 금액은 내 부담이에요")
+                        Label(
+                            .editorPeopleCount(row.subscription.people),
+                            systemImage: "person.2.fill"
+                        )
+                        .font(.panelCaption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .help(.tableSharedHelp(row.subscription.people))
                     }
                 }
                 .column(.name)
@@ -42,7 +45,7 @@ struct SubscriptionRow: View {
                     .lineLimit(1)
                     .column(.amount)
                 Text(row.cycle).foregroundStyle(.secondary).column(.cycle)
-                Text(row.next?.longText ?? "없음")
+                Text(row.next?.longText ?? String(localized: .commonNone))
                     .foregroundStyle(row.next == nil ? .secondary : .primary)
                     .column(.next)
                 HStack(spacing: 6) {

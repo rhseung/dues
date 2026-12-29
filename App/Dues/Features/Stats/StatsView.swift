@@ -48,7 +48,8 @@ struct StatsView: View {
     private func controls(_ spending: YearlySpending) -> some View {
         HStack(spacing: 10) {
             YearMenu()
-            Text("구독 \(spending.subscriptionCount)개").font(.panelNote).foregroundStyle(.secondary)
+            Text(.commonSubscriptionCount(spending.subscriptionCount)).font(.panelNote)
+                .foregroundStyle(.secondary)
             Spacer()
             ChartMenu()
         }

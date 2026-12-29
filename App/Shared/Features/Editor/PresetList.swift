@@ -18,7 +18,7 @@ struct PresetList: View {
         VStack(alignment: .leading, spacing: Metrics.tileSpacing) {
             customRow
             if query.isEmpty { importRow }
-            Text(query.isEmpty ? "서비스" : "검색 결과")
+            Text(query.isEmpty ? .presetsServices : .presetsResults)
                 .font(.panelNote.weight(.semibold))
                 .foregroundStyle(.secondary)
             if query.isEmpty { categoryRow }
@@ -47,7 +47,7 @@ struct PresetList: View {
 
     private var importRow: some View {
         VStack(alignment: .leading, spacing: Metrics.tileSpacing) {
-            Text("가져오기").font(.panelNote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(.importTitle).font(.panelNote.weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: Metrics.tileSpacing) {
                 ForEach(ImportSource.allCases) { source in
                     Button {
@@ -59,7 +59,7 @@ struct PresetList: View {
                                 .frame(width: Metrics.rowIcon + 2)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(source.rawValue).font(.panel.weight(.semibold))
+                                Text(source.name).font(.panel.weight(.semibold))
                                 Text(source.needs)
                                     .font(.panelCaption).foregroundStyle(.secondary)
                             }
@@ -82,8 +82,10 @@ struct PresetList: View {
     private var categoryRow: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Metrics.chipSpacing) {
-                categoryChip("전체", nil)
-                ForEach(ServicePreset.categoryNames, id: \.self) { categoryChip($0, $0) }
+                categoryChip(Text(.commonAll), nil)
+                ForEach(ServicePreset.categoryNames, id: \.self) {
+                    categoryChip(Text(DefaultNames.shown($0)), $0)
+                }
             }
         }
         .scrollIndicators(.never)
@@ -91,7 +93,7 @@ struct PresetList: View {
         .scrollClipDisabled()
     }
 
-    private func categoryChip(_ title: String, _ value: String?) -> some View {
+    private func categoryChip(_ title: Text, _ value: String?) -> some View {
         FilterChip(title: title, isSelected: category == value) { category = value }
     }
 
@@ -105,7 +107,7 @@ struct PresetList: View {
                     .font(.panel.weight(.bold))
                     .frame(width: Metrics.rowIcon + 2)
                     .accessibilityHidden(true)
-                Text(typedName.isEmpty ? "직접 입력" : "“\(typedName)” 직접 추가")
+                Text(typedName.isEmpty ? .presetsCustom : .presetsCustomNamed(typedName))
                     .font(.panel.weight(.semibold))
                     .lineLimit(1)
                 Spacer(minLength: 0)

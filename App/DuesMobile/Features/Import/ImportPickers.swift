@@ -47,7 +47,7 @@ private struct ImportPickers: ViewModifier {
             }
             await read(
                 data, extension: type.preferredFilenameExtension ?? "png",
-                title: ImportSource.appStore.rawValue)
+                title: String(localized: ImportSource.appStore.name))
         }
     }
 

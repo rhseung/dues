@@ -4,10 +4,13 @@ struct ColorPalette: View {
     @Binding var hex: String
     @State private var typed: String?
 
-    private static let colors = [
-        ("빨강", "E5484D"), ("주황", "FF9F0A"), ("노랑", "FFC800"), ("초록", "30A46C"),
-        ("청록", "12A5B8"), ("파랑", "0A84FF"), ("보라", "7C6CF6"), ("자주", "BF5AF2"),
-        ("분홍", "EC5E9C"), ("갈색", "A0785A"), ("검정", "1C1C1E"), ("회색", "8E8E93"),
+    private static let colors: [(LocalizedStringResource, String)] = [
+        (.colorRed, "E5484D"), (.colorOrange, "FF9F0A"), (.colorYellow, "FFC800"),
+        (.colorGreen, "30A46C"),
+        (.colorTeal, "12A5B8"), (.colorBlue, "0A84FF"), (.colorPurple, "7C6CF6"),
+        (.colorMagenta, "BF5AF2"),
+        (.colorPink, "EC5E9C"), (.colorBrown, "A0785A"), (.colorBlack, "1C1C1E"),
+        (.colorGray, "8E8E93"),
     ]
 
     var body: some View {
@@ -24,7 +27,7 @@ struct ColorPalette: View {
                 Circle().fill(Color(hex: hex)).frame(width: 14, height: 14)
                     .accessibilityHidden(true)
                 Text("#").foregroundStyle(.secondary)
-                TextField("색 코드", text: Binding(get: { typed ?? hex }, set: type))
+                TextField(.colorCode, text: Binding(get: { typed ?? hex }, set: type))
                     .textFieldStyle(.plain)
                     .font(.panelNote.monospaced())
                     .onSubmit { typed = nil }

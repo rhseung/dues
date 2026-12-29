@@ -48,7 +48,7 @@ import Testing
     }
 
     @Test func rejectsSheetsWithoutRequiredColumns() {
-        #expect(throws: ImportError.missingColumn("금액")) { try read("이름,메모\nA,B") }
+        #expect(throws: ImportError.missingColumn(.amount)) { try read("이름,메모\nA,B") }
         #expect(throws: ImportError.nothingFound) { try read("\n\n") }
     }
 

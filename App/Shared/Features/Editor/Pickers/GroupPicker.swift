@@ -6,13 +6,13 @@ extension PaymentMethod {
 }
 
 struct GroupPicker: View {
-    let label: String
+    let label: LocalizedStringResource
     @Binding var selection: UUID?
     let choices: [(id: UUID, name: String)]
 
     var body: some View {
         Picker(label, selection: valid) {
-            Text("없음").tag(UUID?.none)
+            Text(.commonNone).tag(UUID?.none)
             ForEach(choices, id: \.id) { Text($0.name).tag(Optional($0.id)) }
         }
         .panelMenu()

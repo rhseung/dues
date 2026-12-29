@@ -14,7 +14,8 @@ import Testing
         return SubscriptionTableModel(
             in: try makeWorkspace(draft(), spotify, adobe),
             labels: .init(
-                cycle: { $0 == .yearly ? "연간" : "월간" }, phase: { "\($0)" }, noCategory: "없음"))
+                cycle: { $0 == .yearly ? "연간" : "월간" }, phase: { "\($0)" },
+                category: { $0?.name ?? "없음" }))
     }
 
     private func names(
@@ -37,7 +38,7 @@ import Testing
         ended.endDay = try day("2026-12-01")
         let table = SubscriptionTableModel(
             in: try makeWorkspace(ended, draft()),
-            labels: .init(cycle: { _ in "" }, phase: { _ in "" }, noCategory: ""))
+            labels: .init(cycle: { _ in "" }, phase: { _ in "" }, category: { _ in "" }))
         let rows = table.rows(sortedBy: .next, isDescending: false)
         #expect(rows.map(\.name) == ["Netflix", "Ended"])
         #expect(rows.last?.next == nil)

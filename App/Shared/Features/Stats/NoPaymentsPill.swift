@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NoPaymentsPill: View {
     var body: some View {
-        Text("결제가 없어요")
+        Text(.statsNoPayments)
             .font(.panelNote.weight(.semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12)

@@ -4,17 +4,17 @@ import DuesData
 extension AppModel {
     func chooseImport(_ source: ImportSource) {
         let panel = NSOpenPanel()
-        panel.message = source.guide
-        panel.prompt = "가져오기"
+        panel.message = String(localized: source.guide)
+        panel.prompt = String(localized: .importTitle)
         panel.allowedContentTypes = source.types
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let title = source == .file ? url.lastPathComponent : source.rawValue
+        let title = source == .file ? url.lastPathComponent : String(localized: source.name)
         Task { await readImport(url, title: title) }
     }
 
     func chooseBackup() -> Library? {
         let panel = NSOpenPanel()
-        panel.message = "되돌릴 Dues 백업 파일을 고르세요."
+        panel.message = String(localized: .dataRestoreGuide)
         panel.allowedContentTypes = [.json]
         if let folder = Backup.iCloudDriveDirectory,
             FileManager.default.fileExists(atPath: folder.path(percentEncoded: false))

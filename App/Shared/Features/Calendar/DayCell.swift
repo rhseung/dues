@@ -65,7 +65,9 @@ struct DayCell: View {
 
     private var label: String {
         let names = subscriptions.map(\.name).joined(separator: ", ")
-        let prefix = (isToday ? "오늘, " : "") + day.longText
-        return names.isEmpty ? prefix : "\(prefix), \(names) 결제"
+        return [
+            isToday ? String(localized: .dateToday) : nil, day.longText,
+            names.isEmpty ? nil : String(localized: .calendarDayPayments(names)),
+        ].compactMap(\.self).joined(separator: ", ")
     }
 }

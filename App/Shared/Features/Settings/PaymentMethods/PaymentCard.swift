@@ -96,7 +96,7 @@ struct PaymentCard: View {
             }
             Spacer(minLength: 4)
             if let amount {
-                Text("월 \(amount)")
+                Text(.paymentMethodsMonthly(amount))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .minimumScaleFactor(0.6)
             }

@@ -10,13 +10,16 @@ struct PriceHistoryView: View {
     var body: some View {
         VStack(spacing: 0) {
             SheetBar(
-                title: "가격 기록", subtitle: "\(subscription.name)  \(subscription.cycle.label)"
+                title: Text(.detailPriceHistory),
+                subtitle: Text(
+                    verbatim: "\(subscription.name)  \(String(localized: subscription.cycle.label))"
+                )
             ) {
-                CircleButton(label: "뒤로", symbol: "chevron.left") {
+                CircleButton(label: .commonBack, symbol: "chevron.left") {
                     sheet = .detail(subscription.id)
                 }
             } trailing: {
-                CircleButton(label: "가격 변경 추가", symbol: "plus") { isAdding = true }
+                CircleButton(label: .pricesAdd, symbol: "plus") { isAdding = true }
             }
             List {
                 Section {
@@ -43,7 +46,7 @@ struct PriceHistoryView: View {
                     .frame(minHeight: 42)
                     .swipeActions {
                         if entry.previous != nil {
-                            Button("지우기", systemImage: "trash", role: .destructive) {
+                            Button(.commonDelete, systemImage: "trash", role: .destructive) {
                                 model.perform {
                                     try $0.removePriceChange(subscription.id, on: entry.day)
                                 }
@@ -54,14 +57,14 @@ struct PriceHistoryView: View {
             .listRowBackground(Color.group)
         } footer: {
             if !subscription.prices.changes.isEmpty {
-                Text("변경을 왼쪽으로 밀면 지울 수 있어요.")
+                Text(.pricesDeleteHint)
             }
         }
     }
 
     private var addForm: some View {
         VStack(spacing: 0) {
-            SheetBar(title: "가격 변경 추가") {
+            SheetBar(title: Text(.pricesAdd)) {
                 EmptyView()
             } trailing: {
                 CircleButton.close { isAdding = false }

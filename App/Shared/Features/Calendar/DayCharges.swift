@@ -1,11 +1,6 @@
 import DuesCore
 import SwiftUI
 
-extension CalendarDay {
-    /// `12월 9일 수요일`
-    var title: String { "\(month)월 \(day)일 \(Self.weekdays[weekdayFromMonday])요일" }
-}
-
 /// 하루의 결제와, 그날 시작하는 구독을 넣는 줄.
 struct DayCharges: View {
     @Environment(AppModel.self) private var model
@@ -27,7 +22,7 @@ struct DayCharges: View {
                     Image(systemName: "plus")
                         .frame(width: Metrics.chargeIcon, height: Metrics.chargeIcon)
                         .background(Color.chip, in: .circle)
-                    Text("구독 추가").fontWeight(.semibold)
+                    Text(.subscriptionsAdd).fontWeight(.semibold)
                     Spacer()
                 }
                 .tallPanelRow()

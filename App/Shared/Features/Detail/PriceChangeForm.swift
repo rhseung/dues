@@ -15,14 +15,14 @@ struct PriceChangeForm: View {
     var body: some View {
         Form {
             Group {
-                TextField("새 금액 (\(form.currency.rawValue))", text: $form.amountText)
+                TextField(.pricesNewAmount(form.currency.rawValue), text: $form.amountText)
                     .amountKeyboard().fontDesign(.rounded)
                 DatePicker(
-                    "언제부터",
+                    .pricesEffectiveDay,
                     selection: Binding(
                         get: { form.day.date }, set: { form.day = CalendarDay($0) }),
                     in: form.earliestDay.date..., displayedComponents: .date)
-                Button("추가") { if form.add() { isPresented = false } }
+                Button(.commonAdd) { if form.add() { isPresented = false } }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!form.canAdd)
             }

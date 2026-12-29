@@ -1,15 +1,22 @@
+import Foundation
+
 /// 설정의 탭. Mac의 창, 아이패드의 시트, 아이폰의 목록이 같은 이름과 아이콘을 쓴다.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general = "일반"
-    case reminders = "알림"
-    case categories = "카테고리"
-    case paymentMethods = "결제 수단"
-    case lists = "목록"
-    case data = "iCloud와 데이터"
-    case about = "정보"
+    case general, reminders, categories, paymentMethods, lists, data, about
 
     var id: Self { self }
-    var title: String { rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .general: .settingsTabGeneral
+        case .reminders: .settingsTabReminders
+        case .categories: .settingsTabCategories
+        case .paymentMethods: .settingsTabPaymentMethods
+        case .lists: .settingsTabLists
+        case .data: .settingsTabData
+        case .about: .settingsTabAbout
+        }
+    }
 
     var symbol: String {
         switch self {

@@ -13,14 +13,17 @@ struct PriceChart: View {
                 Text(model.text(trend.current)).font(.priceTotal)
                 Spacer()
                 if let percent = trend.growthPercent {
-                    Text("처음보다").foregroundStyle(.secondary)
+                    Text(.pricesSinceStart).foregroundStyle(.secondary)
                     Text(percent > 0 ? "+\(percent)%" : "\(percent)%").bold().fontDesign(.rounded)
                         .foregroundStyle(percent > 0 ? Color.increase : .primary)
                 }
             }
             Chart(trend.points) { point in
-                LineMark(x: .value("날짜", point.day.date), y: .value("금액", point.price.amount))
-                    .interpolationMethod(.stepEnd)
+                LineMark(
+                    x: .value(Text(.fieldDate), point.day.date),
+                    y: .value(Text(.fieldAmount), point.price.amount)
+                )
+                .interpolationMethod(.stepEnd)
             }
             .foregroundStyle(.primary)
             .chartYScale(domain: trend.range)
@@ -35,7 +38,7 @@ struct PriceChart: View {
                 }
             }
             .frame(height: 86)
-            .accessibilityLabel("가격 변화 그래프")
+            .accessibilityLabel(.pricesChart)
         }
         .padding(Spacing.card)
         .background(Color.group, in: .rect(cornerRadius: Metrics.panelRadius))

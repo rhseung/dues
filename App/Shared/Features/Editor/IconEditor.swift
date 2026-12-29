@@ -11,20 +11,25 @@ struct IconEditor: View {
 
     private static let columns = 7
 
-    private static let colors = [
-        ("빨강", "FF5E57"), ("주황", "F08A3C"), ("노랑", "EFBB2E"), ("초록", "3FB66B"),
-        ("청록", "2FB3C6"), ("파랑", "4C7DFF"), ("회색", "8E8E93"),
+    private static let colors: [(LocalizedStringResource, String)] = [
+        (.colorRed, "FF5E57"), (.colorOrange, "F08A3C"), (.colorYellow, "EFBB2E"),
+        (.colorGreen, "3FB66B"),
+        (.colorTeal, "2FB3C6"), (.colorBlue, "4C7DFF"), (.colorGray, "8E8E93"),
     ]
 
-    private static let symbols = [
-        ("영상", "movieclapper.fill"), ("음악", "music.note"), ("헤드폰", "headphones"),
-        ("게임", "gamecontroller.fill"), ("책", "book.fill"), ("뉴스", "newspaper.fill"),
-        ("디자인", "paintpalette.fill"),
-        ("AI", "sparkles"), ("클라우드", "cloud.fill"), ("저장 공간", "externaldrive.fill"),
-        ("보안", "lock.fill"), ("사진", "camera.fill"), ("업무", "briefcase.fill"),
-        ("투자", "chart.line.uptrend.xyaxis"),
-        ("쇼핑", "cart.fill"), ("음식", "fork.knife"), ("운동", "dumbbell.fill"),
-        ("별", "star.fill"), ("밤", "moon.fill"), ("불꽃", "flame.fill"), ("캠핑", "tent.fill"),
+    private static let symbols: [(LocalizedStringResource, String)] = [
+        (.glyphVideo, "movieclapper.fill"), (.glyphMusic, "music.note"),
+        (.glyphHeadphones, "headphones"),
+        (.glyphGames, "gamecontroller.fill"), (.glyphBooks, "book.fill"),
+        (.glyphNews, "newspaper.fill"),
+        (.glyphDesign, "paintpalette.fill"),
+        (.glyphAi, "sparkles"), (.glyphCloud, "cloud.fill"), (.glyphStorage, "externaldrive.fill"),
+        (.glyphSecurity, "lock.fill"), (.glyphPhotos, "camera.fill"),
+        (.glyphWork, "briefcase.fill"),
+        (.glyphInvesting, "chart.line.uptrend.xyaxis"),
+        (.glyphShopping, "cart.fill"), (.glyphFood, "fork.knife"), (.glyphFitness, "dumbbell.fill"),
+        (.glyphStar, "star.fill"), (.glyphMoon, "moon.fill"), (.glyphFlame, "flame.fill"),
+        (.glyphCamping, "tent.fill"),
     ]
 
     init(icon: Binding<ServiceIcon>, name: String) {
@@ -54,18 +59,18 @@ struct IconEditor: View {
     }
 
     private var bar: some View {
-        SheetBar(title: "아이콘") {
-            CircleButton(label: "뒤로", symbol: "chevron.left") { dismiss() }
+        SheetBar(title: Text(.iconTitle)) {
+            CircleButton(label: .commonBack, symbol: "chevron.left") { dismiss() }
                 .keyboardShortcut(.cancelAction)
         } trailing: {
             HStack(spacing: 8) {
                 if draft != original {
-                    CircleButton(label: "처음 아이콘으로 되돌리기", symbol: "arrow.uturn.backward") {
+                    CircleButton(label: .iconRestore, symbol: "arrow.uturn.backward") {
                         draft = original
                     }
-                    .help("서비스 로고나 이름의 첫 글자로 되돌리기")
+                    .help(.iconRestoreHelp)
                 }
-                Button("완료") {
+                Button(.commonDone) {
                     icon = draft
                     dismiss()
                 }
@@ -113,7 +118,7 @@ struct IconEditor: View {
         .panelBackground()
     }
 
-    private func button(_ name: String, _ symbol: String) -> some View {
+    private func button(_ name: LocalizedStringResource, _ symbol: String) -> some View {
         let isSelected = draft.symbol == symbol && draft.image == nil
         return Button {
             draft.symbol = symbol
@@ -139,7 +144,7 @@ struct IconEditor: View {
         GroupPanel {
             HStack(spacing: 8) {
                 rowIcon("keyboard")
-                TextField("글자나 이모티콘 입력", text: letterText).textFieldStyle(.plain)
+                TextField(.iconLetters, text: letterText).textFieldStyle(.plain)
             }
             .panelRow()
         }
@@ -164,7 +169,7 @@ struct IconEditor: View {
             } label: {
                 HStack(spacing: 8) {
                     rowIcon("photo")
-                    Text("사진에서 고르기")
+                    Text(.iconChoosePhoto)
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                         .accessibilityHidden(true)

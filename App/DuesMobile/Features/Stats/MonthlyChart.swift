@@ -14,7 +14,7 @@ struct MonthlyChart: View {
                 spending: spending, size: size,
                 selected: Binding(get: { index }, set: { picked = $0 }))
             VStack(spacing: 0) {
-                Text("\(index + 1)월").font(.panelNote).foregroundStyle(.secondary)
+                Text(YearMonth.name(ofMonth: index)).font(.panelNote).foregroundStyle(.secondary)
                 Text(model.compactText(spending.months[index].total.money)).font(.chartAmount)
             }
             .accessibilityHidden(true)

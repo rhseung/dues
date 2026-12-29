@@ -35,7 +35,7 @@ public enum SheetImport {
         }
     }
 
-    private struct RowError: Error { let reason: String }
+    private typealias Reason = ImportResult.Skipped.Reason
 
     public static func read(
         _ data: Data, into library: Library, today: CalendarDay
@@ -44,8 +44,8 @@ public enum SheetImport {
         let rows = DelimitedText.rows(in: text)
         guard let header = rows.first else { throw ImportError.nothingFound }
         let columns = columns(in: header)
-        if columns[.name] == nil { throw ImportError.missingColumn("이름") }
-        if columns[.amount] == nil { throw ImportError.missingColumn("금액") }
+        if columns[.name] == nil { throw ImportError.missingColumn(.name) }
+        if columns[.amount] == nil { throw ImportError.missingColumn(.amount) }
 
         var result = ImportResult()
         for (index, row) in rows.enumerated().dropFirst() {
@@ -58,8 +58,8 @@ public enum SheetImport {
                 result.candidates.append(
                     try candidate(
                         values, base: library.preferences.baseCurrency, today: today))
-            } catch let error as RowError {
-                result.skipped.append(.init(line: index + 1, reason: error.reason))
+            } catch let reason as Reason {
+                result.skipped.append(.init(line: index + 1, reason: reason))
             }
         }
         result.markExisting(in: library)
@@ -92,23 +92,23 @@ public enum SheetImport {
     private static func candidate(
         _ values: [Column: String], base: CurrencyCode, today: CalendarDay
     ) throws -> ImportCandidate {
-        guard let name = values[.name] else { throw RowError(reason: "이름이 비어 있어요") }
-        guard let amount = values[.amount] else { throw RowError(reason: "\(name): 금액이 비어 있어요") }
+        guard let name = values[.name] else { throw Reason.noName }
+        guard let amount = values[.amount] else { throw Reason.noAmount(name: name) }
         let currency = values[.currency].flatMap { CurrencyCode($0) ?? LooseText.currency(in: $0) }
         guard let price = LooseText.money(amount, currency: currency, base: base) else {
-            throw RowError(reason: "\(name): 금액을 읽을 수 없어요 (\(amount))")
+            throw Reason.badAmount(name: name, text: amount)
         }
         var cycle = BillingCycle.monthly
         if let text = values[.cycle] {
             guard let found = LooseText.cycle(text) else {
-                throw RowError(reason: "\(name): 결제 주기를 읽을 수 없어요 (\(text))")
+                throw Reason.badCycle(name: name, text: text)
             }
             cycle = found
         }
         func day(_ column: Column) throws -> CalendarDay? {
             guard let text = values[column] else { return nil }
             guard let day = LooseText.day(text) else {
-                throw RowError(reason: "\(name): 날짜를 읽을 수 없어요 (\(text))")
+                throw Reason.badDay(name: name, text: text)
             }
             return day
         }
@@ -123,11 +123,11 @@ public enum SheetImport {
         draft.reminder = values[.reminder].flatMap(reminder) ?? .standard
         if let text = values[.people] {
             guard let people = Int(text), SubscriptionDraft.allowedPeople.contains(people) else {
-                throw RowError(reason: "\(name): 인원을 읽을 수 없어요 (\(text))")
+                throw Reason.badPeople(name: name, text: text)
             }
             draft.people = people
         }
-        guard draft.problems.isEmpty else { throw RowError(reason: "\(name): 날짜 순서가 맞지 않아요") }
+        guard draft.problems.isEmpty else { throw Reason.badOrder(name: name) }
 
         var candidate = ImportCandidate(draft: draft)
         candidate.assumesToday = start == nil

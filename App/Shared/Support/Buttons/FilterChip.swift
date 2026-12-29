@@ -1,13 +1,13 @@
 import SwiftUI
 
 struct FilterChip: View {
-    let title: String
+    let title: Text
     let isSelected: Bool
     let select: () -> Void
 
     var body: some View {
         Button(action: select) {
-            Text(title)
+            title
                 .font(.chip)
                 .fixedSize()
                 .foregroundStyle(

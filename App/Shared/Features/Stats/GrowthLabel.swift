@@ -4,10 +4,15 @@ struct GrowthLabel: View {
     let percent: Int
 
     var body: some View {
-        Text(percent > 0 ? "↑ \(percent)%" : percent < 0 ? "↓ \(-percent)%" : "변화 없음")
+        text
             .fontDesign(.rounded)
             .foregroundStyle(percent > 0 ? Color.increase : .secondary)
-            .help("지난해보다")
-            .accessibilityLabel("지난해보다 \(percent)퍼센트")
+            .help(.statsVersusLastYear)
+            .accessibilityLabel(.statsGrowth(percent))
+    }
+
+    private var text: Text {
+        if percent == 0 { return Text(.statsNoChange) }
+        return Text(verbatim: percent > 0 ? "↑ \(percent)%" : "↓ \(-percent)%")
     }
 }

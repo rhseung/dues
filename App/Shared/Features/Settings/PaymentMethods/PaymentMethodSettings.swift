@@ -35,7 +35,7 @@ struct PaymentMethodSettings: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 20)
             } else {
-                Text("+를 눌러 결제 수단을 추가하세요.").foregroundStyle(.secondary)
+                Text(.paymentMethodsEmpty).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 240)
             }
         }
@@ -43,8 +43,8 @@ struct PaymentMethodSettings: View {
         .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
         .pageActions {
-            Button("결제 수단 추가", systemImage: "plus", action: add).help("결제 수단 추가")
-            Button("지우기", systemImage: "trash") {
+            Button(.paymentMethodsAdd, systemImage: "plus", action: add).help(.paymentMethodsAdd)
+            Button(.commonDelete, systemImage: "trash") {
                 guard let current else { return }
                 if methods.subscriptions(current.id).isEmpty {
                     remove(current.id)
@@ -52,7 +52,7 @@ struct PaymentMethodSettings: View {
                     removing = current
                 }
             }
-            .help("지우기")
+            .help(.commonDelete)
             .disabled(current == nil)
         }
         .removalDialog($removing, count: { methods.subscriptions($0).count }, remove: remove)
@@ -103,12 +103,12 @@ struct PaymentMethodSettings: View {
         let current = Binding(get: { methods.form ?? method }, set: { methods.form = $0 })
         let names = methods.subscriptions(method.id).map(\.name).joined(separator: ", ")
         return GroupPanel(fill: .settingsPanel, border: .clear) {
-            PanelRow(label: "이름") {
-                TextField("이름", text: current.name, prompt: Text(method.name))
+            PanelRow(label: .fieldName) {
+                TextField(.fieldName, text: current.name, prompt: Text(method.name))
                     .focused($focus, equals: .name)
             }
-            PanelRow(label: "끝 네 자리") {
-                TextField("끝 네 자리", text: current.typedLast4, prompt: Text("없음"))
+            PanelRow(label: .paymentMethodsLast4) {
+                TextField(.paymentMethodsLast4, text: current.typedLast4, prompt: Text(.commonNone))
                     .fontDesign(.rounded).monospacedDigit()
                     // 저장된 카드로 전체 번호가 채워져도 끝 네 자리만 남긴다.
                     .textContentType(.creditCardNumber)
@@ -116,11 +116,11 @@ struct PaymentMethodSettings: View {
                     .focused($focus, equals: .last4)
             }
             // 칩이 글자보다 커서 줄이 다른 줄보다 높아지지 않게 여백 쪽으로 넘긴다.
-            PanelRow(label: "색") {
+            PanelRow(label: .colorTitle) {
                 HStack(spacing: Metrics.chipSpacing) {
                     ForEach(PaymentMethod.colors, id: \.self) { hex in
                         ColorChip(
-                            name: Self.colorNames[hex] ?? hex, hex: hex,
+                            name: Self.colorNames[hex] ?? .colorTitle, hex: hex,
                             isSelected: method.colorHex == hex
                         ) {
                             current.wrappedValue.colorHex = hex
@@ -130,7 +130,7 @@ struct PaymentMethodSettings: View {
                 }
                 .padding(.vertical, -4)
             }
-            PanelRow(label: "무늬") {
+            PanelRow(label: .paymentMethodsPattern) {
                 HStack(spacing: 8) {
                     ForEach(PaymentMethod.Pattern.allCases, id: \.self) { pattern in
                         PatternChip(
@@ -144,8 +144,9 @@ struct PaymentMethodSettings: View {
                 }
                 .padding(.vertical, -4)
             }
-            PanelRow(label: "구독") {
-                Text(names.isEmpty ? "없음" : names).lineLimit(1).truncationMode(.tail)
+            PanelRow(label: .paymentMethodsSubscriptions) {
+                Text(names.isEmpty ? String(localized: .commonNone) : names).lineLimit(1)
+                    .truncationMode(.tail)
             }
         }
         .textFieldStyle(.plain)
@@ -157,7 +158,7 @@ struct PaymentMethodSettings: View {
         let id = UUID()
         focus = nil
         withAnimation(animation) {
-            methods.add(id)
+            methods.add(id, name: String(localized: .paymentMethodsNewName))
         } completion: {
             // 카드가 늘어나는 중에 포커스를 주면 iPhone에서 이름 칸이 키보드에 가린다.
             if methods.startNaming(id) { focus = .name }
@@ -170,9 +171,10 @@ struct PaymentMethodSettings: View {
 
     private var animation: Animation? { reduceMotion ? nil : .smooth(duration: 0.3) }
 
-    private static let colorNames = [
-        "22335C": "남색", "1D6B4E": "초록", "A8432C": "벽돌", "5A49B8": "보라", "1A66B8": "파랑",
-        "1F1F22": "검정", "E6D6B4": "모래", "D5D9DF": "은색",
+    private static let colorNames: [String: LocalizedStringResource] = [
+        "22335C": .colorNavy, "1D6B4E": .colorGreen, "A8432C": .colorBrick, "5A49B8": .colorPurple,
+        "1A66B8": .colorBlue,
+        "1F1F22": .colorBlack, "E6D6B4": .colorSand, "D5D9DF": .colorSilver,
     ]
 }
 

@@ -169,7 +169,7 @@ struct SheetContent: View {
             }
         case .importing:
             // 이미지 인식은 처음 쓸 때 몇 초 걸린다.
-            ProgressView("파일을 읽는 중…").frame(maxHeight: .infinity)
+            ProgressView(.importReading).frame(maxHeight: .infinity)
         case .importReview(let review):
             ImportReviewView(
                 title: review.title, review: .init(review.result, in: model.workspace),

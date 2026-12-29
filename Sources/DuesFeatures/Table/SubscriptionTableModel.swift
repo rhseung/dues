@@ -9,15 +9,16 @@ public final class SubscriptionTableModel {
     public struct Labels {
         let cycle: (BillingCycle) -> String
         let phase: (Subscription.Phase) -> String
-        let noCategory: String
+        let category: (DuesCore.Category?) -> String
 
         public init(
             cycle: @escaping (BillingCycle) -> String,
-            phase: @escaping (Subscription.Phase) -> String, noCategory: String
+            phase: @escaping (Subscription.Phase) -> String,
+            category: @escaping (DuesCore.Category?) -> String
         ) {
             self.cycle = cycle
             self.phase = phase
-            self.noCategory = noCategory
+            self.category = category
         }
     }
 
@@ -78,7 +79,7 @@ public final class SubscriptionTableModel {
         return SubscriptionItem(
             subscription: subscription, price: price,
             next: subscription.nextCharge(from: workspace.today)?.day,
-            category: category?.name ?? labels.noCategory,
+            category: labels.category(category),
             categoryColorHex: category?.colorHex ?? DuesCore.Category.defaultColorHex,
             phase: phase, cycle: labels.cycle(subscription.cycle), phaseLabel: labels.phase(phase),
             comparableAmount: calculator.rates.convert(price, to: calculator.currency)?.minorUnits

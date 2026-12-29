@@ -22,7 +22,8 @@ struct SubscriptionEditor: View {
         let draft = editor.draft
         let isNew = editor.editing == nil
         EditorChrome(
-            title: isNew ? "구독 추가" : "구독 편집", saveLabel: isNew ? "추가" : "저장",
+            title: isNew ? .subscriptionsAdd : .subscriptionsEdit,
+            saveLabel: isNew ? .commonAdd : .commonSave,
             tint: Color(hex: draft.icon.accentHex(for: draft.name) ?? draft.icon.tint),
             problem: editor.problem.map(text), canSave: editor.canSave, cancel: cancel,
             delete: isNew ? nil : { isConfirmingDelete = true },
@@ -38,11 +39,14 @@ struct SubscriptionEditor: View {
         .onAppear {
             focus = draft.name.isEmpty ? .name : (editor.amountText.isEmpty ? .amount : nil)
         }
-        .confirmationDialog("이미 있는 구독이에요", isPresented: $editor.isConfirmingDuplicate) {
-            Button("그래도 추가") { save(allowDuplicate: true) }
-            Button("취소", role: .cancel) {}
+        .confirmationDialog(.alertDuplicateTitle, isPresented: $editor.isConfirmingDuplicate) {
+            Button(.editorAddDuplicate) { save(allowDuplicate: true) }
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("이름과 \(startLabel)이 같은 \(editor.twin?.name ?? draft.name) 구독이 있어요.")
+            let name = editor.twin?.name ?? draft.name
+            Text(
+                hasTrial ? .editorDuplicateByTrialStart(name) : .editorDuplicateByFirstPayment(name)
+            )
         }
         .background {
             if let subscription = editor.original {
@@ -72,8 +76,8 @@ struct SubscriptionEditor: View {
             .padding(.bottom, 8)
         }
         .buttonStyle(.plain)
-        .help("아이콘 바꾸기")
-        .accessibilityLabel("아이콘 바꾸기")
+        .help(.iconChange)
+        .accessibilityLabel(.iconChange)
         .sheet(isPresented: $isChoosingIcon) {
             IconEditor(icon: $editor.draft.icon, name: draft.name).iconEditorSheet()
         }
@@ -81,13 +85,13 @@ struct SubscriptionEditor: View {
 
     private var basics: some View {
         GroupPanel {
-            PanelRow(label: "이름") {
-                TextField("서비스 이름", text: $editor.draft.name)
+            PanelRow(label: .fieldName) {
+                TextField(.editorServiceName, text: $editor.draft.name)
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.trailing)
                     .focused($focus, equals: .name)
             }
-            PanelRow(label: "결제 주기") { CyclePicker(cycle: $editor.draft.cycle) }
+            PanelRow(label: .fieldBillingCycle) { CyclePicker(cycle: $editor.draft.cycle) }
             PanelRow(label: startLabel) {
                 DatePicker(
                     startLabel, selection: day($editor.draft.startDay), displayedComponents: .date
@@ -95,18 +99,19 @@ struct SubscriptionEditor: View {
                 .labelsHidden()
             }
             OptionalDayRows(
-                toggle: editor.isTrialOver ? "무료 체험" : "무료 체험 중", label: "체험 종료일",
+                toggle: .editorTrial, label: .fieldTrialEnd,
                 day: $editor.draft.trialEndDay, initial: editor.suggestedTrialEnd,
                 earliest: editor.draft.startDay, explanation: editor.trial.map(text))
             OptionalDayRows(
-                toggle: "끝나는 날이 정해져 있음", label: "종료일", day: $editor.draft.endDay,
+                toggle: .editorHasEnd, label: .fieldEndDay, day: $editor.draft.endDay,
                 initial: editor.suggestedEnd, earliest: editor.draft.startDay,
                 explanation: editor.draft.endDay.map {
-                    "\(text($0))까지만 결제되고, 그 뒤로는 결제되지 않아요."
+                    String(localized: .editorEndNote($0.monthAndDay))
                 })
             if editor.canPlanCancel {
                 OptionalDayRows(
-                    toggle: "해지할 예정", label: "해지 예정일", day: $editor.draft.plannedCancelDay,
+                    toggle: .editorPlansCancel, label: .fieldPlannedCancel,
+                    day: $editor.draft.plannedCancelDay,
                     initial: editor.suggestedPlannedCancel, earliest: editor.draft.startDay,
                     explanation: plannedCancelNote)
             }
@@ -114,46 +119,51 @@ struct SubscriptionEditor: View {
     }
 
     // 체험이 없으면 시작일에 바로 첫 결제가 일어난다.
-    private var startLabel: String { editor.draft.trialEndDay == nil ? "첫 결제일" : "체험 시작일" }
+    private var hasTrial: Bool { editor.draft.trialEndDay != nil }
+
+    private var startLabel: LocalizedStringResource {
+        hasTrial ? .editorTrialStart : .editorFirstPayment
+    }
 
     private func text(_ trial: SubscriptionEditorModel.Trial) -> String {
-        let price = trial.price.map { " \(model.text($0))" } ?? ""
-        return "\(text(trial.lastFreeDay))까지 무료, \(text(trial.firstCharge))에 첫 결제\(price)"
+        let (last, first) = (trial.lastFreeDay.monthAndDay, trial.firstCharge.monthAndDay)
+        guard let price = trial.price else {
+            return String(localized: .editorTrialNote(last, first))
+        }
+        return String(localized: .editorTrialNoteWithPrice(last, first, model.text(price)))
     }
 
     private var plannedCancelNote: String {
         let settings = model.settings.reminders
         let days = editor.plannedCancelReminders(settings, now: .now, in: .current)
-            .map { Reminder.daysBefore($0.time.daysBefore).label }
-        let reminder =
+            .map { String(localized: Reminder.daysBefore($0.time.daysBefore).label) }
+        let reminder: LocalizedStringResource =
             if settings.plannedCancel.isEmpty {
-                "설정에서 해지 예정 알림을 꺼 두어 알리지 않아요."
+                .editorCancelNoteOff
             } else if days.isEmpty {
-                "알릴 때가 이미 지나서 알리지 않아요."
+                .editorCancelNotePassed
             } else {
-                "\(days.joined(separator: ", "))에 알려 줘요."
+                .editorCancelNoteReminders(days.joined(separator: ", "))
             }
-        let charge = editor.chargeBeforePlannedCancel.map { " \(text($0)) 결제가 먼저 있어요." } ?? ""
-        return reminder + charge
+        let payment = editor.chargeBeforePlannedCancel.map {
+            String(localized: .editorCancelNotePaymentFirst($0.monthAndDay))
+        }
+        return [String(localized: reminder), payment].compactMap(\.self).joined(separator: " ")
     }
 
-    // 연도는 바로 위 날짜 칸에 보인다.
-    private func text(_ day: CalendarDay) -> String {
-        "\(day.month)월 \(day.day)일"
-    }
-
-    private func text(_ problem: SubscriptionEditorModel.Problem) -> String {
+    private func text(_ problem: SubscriptionEditorModel.Problem) -> LocalizedStringResource {
         switch problem {
-        case .badAmount: "금액을 확인하세요"
-        case .trialEndsBeforeStart: "체험이 시작 전에 끝나요"
-        case .endsBeforeStart: "종료일이 \(startLabel)보다 빨라요"
-        case .badCancelPage: "해지 페이지 주소를 확인하세요"
+        case .badAmount: .editorProblemAmount
+        case .trialEndsBeforeStart: .editorProblemTrialOrder
+        case .endsBeforeStart:
+            hasTrial ? .editorProblemEndBeforeTrial : .editorProblemEndBeforePayment
+        case .badCancelPage: .editorProblemCancelPage
         }
     }
 
     private var amount: some View {
         GroupPanel {
-            PanelRow(label: "금액") {
+            PanelRow(label: .fieldAmount) {
                 TextField("0", text: $editor.amountText)
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.trailing)
@@ -163,46 +173,48 @@ struct SubscriptionEditor: View {
                     .focused($focus, equals: .amount)
                 CurrencyPicker(currency: $editor.currency)
             }
-            PanelRow(label: "나눠 내는 인원") {
+            PanelRow(label: .editorPeople) {
                 if let share = editor.share, !Metrics.splitsWideRows {
-                    Text("내 부담 \(model.text(share))").foregroundStyle(.secondary)
+                    Text(.editorMyShare(model.text(share))).foregroundStyle(.secondary)
                 }
                 Stepper(
-                    editor.draft.people == 1 ? "혼자" : "\(editor.draft.people)명",
+                    .editorPeopleCount(editor.draft.people),
                     value: $editor.draft.people,
                     in: SubscriptionDraft.allowedPeople
                 )
                 .fixedSize()
             }
             if let share = editor.share, Metrics.splitsWideRows {
-                PanelRow(label: "내 부담") { Text(model.text(share)).fontDesign(.rounded) }
+                PanelRow(label: .fieldMyShare) { Text(model.text(share)).fontDesign(.rounded) }
             }
         }
     }
 
     private var options: some View {
         GroupPanel {
-            PanelRow(label: "카테고리", icon: "tag") {
+            PanelRow(label: .fieldCategory, icon: "tag") {
                 if let category = model.library.category(editor.draft.categoryID) {
                     Circle().fill(Color(hex: category.colorHex)).frame(width: 8, height: 8)
                         .padding(.trailing, -Metrics.menuInset)
                 }
                 GroupPicker(
-                    label: "카테고리", selection: $editor.draft.categoryID,
-                    choices: model.library.categories.map { ($0.id, $0.name) })
+                    label: .fieldCategory, selection: $editor.draft.categoryID,
+                    choices: model.library.categories.map {
+                        ($0.id, DefaultNames.shown($0.name))
+                    })
             }
-            PanelRow(label: "결제 수단", icon: "creditcard") {
+            PanelRow(label: .fieldPaymentMethod, icon: "creditcard") {
                 GroupPicker(
-                    label: "결제 수단", selection: $editor.draft.paymentMethodID,
+                    label: .fieldPaymentMethod, selection: $editor.draft.paymentMethodID,
                     choices: model.library.paymentMethods.map { ($0.id, $0.label) })
             }
-            PanelRow(label: "목록", icon: "list.bullet") {
+            PanelRow(label: .fieldList, icon: "list.bullet") {
                 GroupPicker(
-                    label: "목록", selection: $editor.draft.listID,
-                    choices: model.library.lists.map { ($0.id, $0.name) })
+                    label: .fieldList, selection: $editor.draft.listID,
+                    choices: model.library.lists.map { ($0.id, DefaultNames.shown($0.name)) })
             }
-            PanelRow(label: "결제 알림", icon: "bell") {
-                Picker("결제 알림", selection: $editor.draft.reminder) {
+            PanelRow(label: .editorPaymentReminder, icon: "bell") {
+                Picker(.editorPaymentReminder, selection: $editor.draft.reminder) {
                     ForEach(editor.reminderChoices, id: \.self) {
                         Text($0 == .standard ? model.settings.reminders.defaultLabel : $0.label)
                             .tag($0)
@@ -210,17 +222,19 @@ struct SubscriptionEditor: View {
                 }
                 .panelMenu()
             }
-            PanelRow(label: "해지 페이지", icon: "link") {
-                TextField("해지 페이지", text: $editor.cancelText, prompt: Text("웹 주소"))
-                    .textFieldStyle(.plain)
-                    .addressKeyboard()
-                    .multilineTextAlignment(.trailing)
+            PanelRow(label: .fieldCancelPage, icon: "link") {
+                TextField(
+                    .fieldCancelPage, text: $editor.cancelText, prompt: Text(.editorWebAddress)
+                )
+                .textFieldStyle(.plain)
+                .addressKeyboard()
+                .multilineTextAlignment(.trailing)
             }
         }
     }
 
     private var notes: some View {
-        TextField("메모", text: $editor.draft.notes, axis: .vertical)
+        TextField(.editorNotes, text: $editor.draft.notes, axis: .vertical)
             .textFieldStyle(.plain)
             .lineLimit(2...5)
             .padding(.horizontal, Spacing.card)

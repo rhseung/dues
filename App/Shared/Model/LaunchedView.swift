@@ -8,7 +8,7 @@ struct LaunchedView<Content: View>: View {
             content.environment(model).environment(model.settings)
         } else {
             ContentUnavailableView(
-                "데이터를 열 수 없어요", systemImage: "externaldrive.badge.exclamationmark",
+                .alertLaunchTitle, systemImage: "externaldrive.badge.exclamationmark",
                 description: Text(Launch.shared.failure ?? "")
             )
             .frame(minWidth: 320, minHeight: 260)

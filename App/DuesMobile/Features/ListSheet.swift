@@ -36,7 +36,7 @@ struct ListSheet: View {
                 .scrollDismissesKeyboard(.immediately)
                 .fadingScroll()
             }
-            SearchField(prompt: "이름, 카테고리, 메모", text: $table.query)
+            SearchField(prompt: .tableSearchPrompt, text: $table.query)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
         }
@@ -45,15 +45,15 @@ struct ListSheet: View {
 
     private func bar(_ summary: SubscriptionTableModel.Summary) -> some View {
         SheetBar(
-            title: "구독 \(summary.count)개",
-            subtitle: "월 환산 \(model.text(summary.monthlyEquivalent.money))"
+            title: Text(.commonSubscriptionCount(summary.count)),
+            subtitle: Text(.tableMonthlyAmount(model.text(summary.monthlyEquivalent.money)))
         ) {
-            Menu("정렬", systemImage: "arrow.up.arrow.down") {
-                Picker("정렬", selection: $column) {
+            Menu(.tableSort, systemImage: "arrow.up.arrow.down") {
+                Picker(.tableSort, selection: $column) {
                     ForEach(SubscriptionColumn.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
-                Toggle("거꾸로", isOn: $isDescending)
+                Toggle(.tableDescending, isOn: $isDescending)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(CircleButtonStyle())
@@ -75,7 +75,8 @@ private struct ListRow: View {
                     Text(row.name).fontWeight(.semibold).lineLimit(1)
                     if row.phase != .active { PhaseBadge(phase: row.phase) }
                 }
-                Text(row.next?.shortText ?? "다음 결제 없음").modifier(Caption())
+                Text(row.next?.shortText ?? String(localized: .tableNoNextPayment)).modifier(
+                    Caption())
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {

@@ -10,7 +10,8 @@ struct DayPopover: View {
         VStack(spacing: 14) {
             VStack(spacing: 1) {
                 Text(day.title).font(.barTitle)
-                Text("구독 \(charges.count)개").font(.panelNote).foregroundStyle(.secondary)
+                Text(.commonSubscriptionCount(charges.count)).font(.panelNote).foregroundStyle(
+                    .secondary)
             }
             if charges.count > 5 {
                 ScrollView { rows }.fadingScroll().frame(height: 340)

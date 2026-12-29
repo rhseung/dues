@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PanelRow<Content: View>: View {
-    let label: String
+    let label: LocalizedStringResource
     var icon: String?
     @ViewBuilder let content: Content
 

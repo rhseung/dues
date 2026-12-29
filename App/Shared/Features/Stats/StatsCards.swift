@@ -12,12 +12,14 @@ struct StatsCards: View {
         let growth = model.stats.growthPercent(of: spending)
         HStack(spacing: spacing) {
             card(
-                model.stats.isForecast(spending) ? "연간 예측" : "연간 지출", spending.total.money, growth)
-            card("월평균 비용", spending.monthlyAverage, nil)
+                model.stats.isForecast(spending) ? .statsForecast : .statsSpent,
+                spending.total.money, growth)
+            card(.statsMonthlyAverage, spending.monthlyAverage, nil)
         }
     }
 
-    private func card(_ label: String, _ money: Money, _ growth: Int?) -> some View {
+    private func card(_ label: LocalizedStringResource, _ money: Money, _ growth: Int?) -> some View
+    {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(label).foregroundStyle(.secondary)
