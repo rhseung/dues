@@ -87,7 +87,9 @@ final class AppModel {
     func convertedText(_ money: Money) -> String? {
         let base = library.preferences.baseCurrency
         guard money.currency != base else { return nil }
-        return rates?.exchangeRates.convert(money, to: base).map { "약 \(text($0))" }
+        return rates?.exchangeRates.convert(money, to: base).map {
+            String(localized: .moneyApproximate(text($0)))
+        }
     }
 
     func compactText(_ money: Money) -> String {
@@ -106,7 +108,7 @@ final class AppModel {
         do {
             try await workspace.refreshRates(force: force)
         } catch {
-            if force { AppAlert(title: "환율을 받지 못했어요", message: "마지막으로 받은 환율을 계속 써요.").show() }
+            if force { AppAlert(title: .alertRatesTitle, message: .alertRatesMessage).show() }
         }
     }
 
@@ -143,7 +145,7 @@ final class AppModel {
             do {
                 try Backup.write(library, to: directory, device: Device.uniqueName)
             } catch {
-                AppAlert(title: "백업하지 못했어요", message: error.localizedDescription).show()
+                AppAlert(title: .alertBackupTitle, detail: error.localizedDescription).show()
             }
         }
     }

@@ -16,9 +16,9 @@ struct DataSettings: View {
         Form {
             Group {
                 sync
-                Section("백업") {
-                    Button("백업 파일 저장…") { save { try $0.backupExport() } }
-                    Button("백업에서 되돌리기…") { isChoosingBackup = true }
+                Section(.dataBackup) {
+                    Button(.dataSaveBackup) { save { try $0.backupExport() } }
+                    Button(.dataRestoreBackup) { isChoosingBackup = true }
                         .fileImporter(
                             isPresented: $isChoosingBackup, allowedContentTypes: [.json]
                         ) { result in
@@ -27,18 +27,18 @@ struct DataSettings: View {
                 }
                 Section {
                     ForEach(ImportSource.allCases) { item in
-                        Button("\(item.rawValue)에서 가져오기…") { source = item }
+                        Button(.importFromMenu(String(localized: item.name))) { source = item }
                     }
-                    Button("CSV로 내보내기…") { save { $0.csvExport } }
+                    Button(.dataExportCsvMenu) { save { $0.csvExport } }
                 } header: {
-                    Text("파일")
+                    Text(.dataFiles)
                 } footer: {
-                    Text("CSV에는 지금 가격만 담겨요. 가격 기록까지 옮기려면 백업 파일을 쓰세요.")
+                    Text(.dataCsvNote)
                 }
                 Section {
-                    Button("모든 데이터 지우기…", role: .destructive) { isErasing = true }
+                    Button(.dataEraseMenu, role: .destructive) { isErasing = true }
                 } footer: {
-                    Text("구독, 가격 기록, 카테고리, 결제 수단, 목록이 모두 지워져요.")
+                    Text(.dataEraseNote)
                 }
             }
             .settingsRows()
@@ -58,16 +58,14 @@ struct DataSettings: View {
         let isAvailable = Launch.cloudContainer != nil
         return Section {
             Toggle(isOn: $settings.syncsWithICloud) {
-                Text("iCloud 동기화")
+                Text(.dataSync)
                 Text(
-                    isAvailable
-                        ? "같은 Apple 계정을 쓰는 Mac, iPhone, iPad끼리 구독을 맞춰요."
-                        : "이 앱은 iCloud 없이 빌드됐어요. 아래 백업을 쓸 수 있어요.")
+                    isAvailable ? .dataSyncNote : .dataSyncUnavailable)
             }
             .disabled(!isAvailable)
             if isAvailable, settings.syncsWithICloud != Launch.shared.isSyncing {
                 // 열려 있는 저장소의 동기화는 바꿀 수 없고, iOS 앱은 스스로 다시 열 수 없다.
-                Text("앱을 완전히 닫았다가 다시 열면 바뀌어요.").foregroundStyle(.secondary)
+                Text(.dataQuitAndReopenNote).foregroundStyle(.secondary)
             } else {
                 SyncStatus()
             }

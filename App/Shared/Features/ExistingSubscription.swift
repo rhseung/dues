@@ -13,9 +13,9 @@ struct ExistingSubscription<Content: View>: View {
             content(subscription)
         } else {
             ContentUnavailableView {
-                Label("지워진 구독이에요", systemImage: "questionmark.circle")
+                Label(.subscriptionsDeleted, systemImage: "questionmark.circle")
             } actions: {
-                Button("닫기") { sheet = nil }.keyboardShortcut(.cancelAction)
+                Button(.commonClose) { sheet = nil }.keyboardShortcut(.cancelAction)
             }
             .frame(minWidth: 320, minHeight: 240)
         }

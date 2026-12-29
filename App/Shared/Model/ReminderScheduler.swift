@@ -40,8 +40,8 @@ final class ReminderScheduler {
 
     static func sendTest() async throws {
         let content = UNMutableNotificationContent()
-        content.title = "Dues 테스트 알림"
-        content.body = "결제 알림은 이렇게 보여요."
+        content.title = String(localized: .notificationTestTitle)
+        content.body = String(localized: .notificationTestBody)
         content.sound = .default
         try await UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: "test", content: content, trigger: nil))
@@ -51,23 +51,22 @@ final class ReminderScheduler {
         for reminder: PlannedReminder, format: MoneyFormat
     ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        let when =
-            switch reminder.time.daysBefore {
-            case 0: "오늘"
-            case 1: "내일"
-            case let days: "\(days)일 뒤"
-            }
+        let when = String(localized: .days(until: reminder.time.daysBefore))
         switch reminder.kind {
         case .charge(let price):
-            content.title = "\(reminder.name) 결제 예정"
-            content.body = "\(when) \(format.string(price))이 결제돼요."
+            content.title = String(localized: .notificationChargeTitle(reminder.name))
+            content.body = String(
+                localized: .notificationChargeBody(when, format.string(price)))
         case .trialEnd(let price):
-            content.title = "\(reminder.name) 무료 체험 종료"
-            content.body = "\(when) 체험이 끝나고 \(format.string(price))이 결제돼요."
+            content.title = String(localized: .notificationTrialEndTitle(reminder.name))
+            content.body = String(
+                localized: .notificationTrialEndBody(when, format.string(price)))
         case .plannedCancel(let page):
-            content.title = "\(reminder.name) 해지 예정"
-            content.body =
-                "\(when) 해지할 예정이에요." + (page == nil ? "" : " 누르면 해지 페이지가 열려요.")
+            content.title = String(localized: .notificationPlannedCancelTitle(reminder.name))
+            content.body = String(
+                localized: page == nil
+                    ? .notificationPlannedCancelBody(when)
+                    : .notificationPlannedCancelBodyWithPage(when))
             content.userInfo = [cancelKey: reminder.subscriptionID.uuidString]
         }
         content.sound = .default

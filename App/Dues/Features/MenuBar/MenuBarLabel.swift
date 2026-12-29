@@ -16,7 +16,9 @@ struct MenuBarLabel: View {
         if let model, let next = model.menuBar.upcoming(1).first {
             Text(next.charge.day.countdown(from: model.today))
                 .accessibilityLabel(
-                    "다음 결제 \(next.subscription.name), \(next.charge.day.relativeText(from: model.today))"
+                    .menuBarNextPayment(
+                        next.subscription.name,
+                        String(localized: next.charge.day.relativeText(from: model.today)))
                 )
         }
     }

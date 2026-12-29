@@ -10,7 +10,8 @@ struct PriceEntryRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(model.text(entry.price)).fontWeight(.semibold).fontDesign(.rounded)
-                Text("\(entry.day.longText)부터").font(.panelCaption).foregroundStyle(.secondary)
+                Text(.pricesSince(entry.day.longText)).font(.panelCaption).foregroundStyle(
+                    .secondary)
             }
             Spacer()
             Text(difference).font(.panelNote.weight(.semibold)).fontDesign(.rounded)
@@ -19,8 +20,10 @@ struct PriceEntryRow: View {
     }
 
     private var difference: String {
-        guard entry.previous != nil else { return "시작" }
-        guard let change = entry.difference else { return "통화 변경" }
+        guard entry.previous != nil else { return String(localized: .pricesInitial) }
+        guard let change = entry.difference else {
+            return String(localized: .pricesCurrencyChanged)
+        }
         return (change.minorUnits > 0 ? "+" : "") + model.text(change)
     }
 }

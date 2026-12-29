@@ -27,21 +27,22 @@ struct CyclePicker: View {
             )
             .fontDesign(.rounded)
             .fixedSize()
-            Picker("단위", selection: Binding(get: { unit }, set: { cycle = .every(count, $0) })) {
-                ForEach(BillingCycle.Unit.allCases, id: \.self) { Text($0.counter).tag($0) }
+            Picker(
+                .cycleUnit, selection: Binding(get: { unit }, set: { cycle = .every(count, $0) })
+            ) {
+                ForEach(BillingCycle.Unit.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .panelMenu()
-            Text("마다").foregroundStyle(.secondary).fixedSize()
         }
     }
 
     private var choices: some View {
-        Picker("결제 주기", selection: choice) {
-            Text("월간").tag(Choice.monthly)
-            Text("연간").tag(Choice.yearly)
-            Text("일회성").tag(Choice.once)
+        Picker(.fieldBillingCycle, selection: choice) {
+            Text(.cycleMonthly).tag(Choice.monthly)
+            Text(.cycleYearly).tag(Choice.yearly)
+            Text(.cycleOnce).tag(Choice.once)
             Divider()
-            Text("사용자 설정").tag(Choice.custom)
+            Text(.cycleCustom).tag(Choice.custom)
         }
         .panelMenu()
         .onAppear { isCustom = ![.monthly, .yearly, .once].contains(cycle) }

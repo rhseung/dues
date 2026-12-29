@@ -1,3 +1,4 @@
+import DuesCLIText
 import DuesCore
 import DuesData
 import Foundation
@@ -16,9 +17,9 @@ struct SubscriptionFields {
     }
 
     func makeDraft(in library: Library) throws -> SubscriptionDraft {
-        let name = try required(.name, "이")
-        let amount = try required(.amount, "가")
-        let start = try required(.start, "가")
+        let name = try required(.name, "error.required-name")
+        let amount = try required(.amount, "error.required-amount")
+        let start = try required(.start, "error.required-start")
         let currency = try self[.currency].map(Parse.currency) ?? library.preferences.baseCurrency
         var draft = SubscriptionDraft(
             name: name, price: try Parse.money(amount, currency), cycle: .monthly,
@@ -35,9 +36,9 @@ struct SubscriptionFields {
         }
     }
 
-    private func required(_ field: SubscriptionField, _ particle: String) throws -> String {
+    private func required(_ field: SubscriptionField, _ missing: String) throws -> String {
         guard let value = self[field] else {
-            throw ServiceError.invalid("\(field.jsonName)\(particle) 필요합니다.")
+            throw ServiceError.invalid(.copy(missing))
         }
         return value
     }

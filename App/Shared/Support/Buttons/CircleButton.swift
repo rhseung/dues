@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CircleButton: View {
-    let label: String
+    let label: LocalizedStringResource
     let symbol: String
     let action: () -> Void
 
@@ -12,7 +12,7 @@ struct CircleButton: View {
     }
 
     static func close(_ action: @escaping () -> Void) -> some View {
-        CircleButton(label: "닫기", symbol: "xmark", action: action)
+        CircleButton(label: .commonClose, symbol: "xmark", action: action)
             .keyboardShortcut(.cancelAction)
     }
 }

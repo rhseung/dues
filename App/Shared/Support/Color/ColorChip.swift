@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ColorChip: View {
-    let name: String
+    let name: LocalizedStringResource
     let hex: String
     let isSelected: Bool
     let action: () -> Void

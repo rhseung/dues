@@ -1,3 +1,4 @@
+import DuesCLIText
 import DuesCore
 import DuesData
 import Foundation
@@ -44,7 +45,7 @@ struct Service: Sendable {
     func upcoming(days: Int?) async throws -> UpcomingOutput {
         let days = days ?? 30
         guard (0...3660).contains(days) else {
-            throw ServiceError.invalid("days는 0부터 3660까지 쓸 수 있습니다: \(days)")
+            throw ServiceError.invalid(.copy("error.days", String(days)))
         }
         let library = try store.library()
         let calculator = await calculator(for: library)
@@ -79,7 +80,7 @@ struct Service: Sendable {
 
     func update(_ id: String, _ fields: SubscriptionFields, dryRun: Bool) throws -> ChangeOutput {
         guard !fields.isEmpty else {
-            throw ServiceError.invalid("바꿀 값이 없습니다.")
+            throw ServiceError.invalid(.copy("error.nothing-to-change"))
         }
         let library = try store.library()
         let subscription = try find(id, in: library)
@@ -104,8 +105,8 @@ struct Service: Sendable {
     func delete(_ id: String, confirmed: Bool, dryRun: Bool) throws -> ChangeOutput {
         guard confirmed || dryRun else {
             throw ServiceError.invalid(
-                "영구 삭제는 되돌릴 수 없습니다.",
-                hint: "지우려면 --yes를 붙이세요. 기록을 남기려면 dues status <id> archived를 쓰세요.")
+                .copy("error.delete-unconfirmed"),
+                hint: .copy("error.delete-unconfirmed-hint"))
         }
         let library = try store.library()
         let deleted = try store.delete(try find(id, in: library).id, dryRun: dryRun)
@@ -132,7 +133,8 @@ struct Service: Sendable {
         guard prefix.count >= 4 else { throw ServiceError.notFound(id) }
         let matches = library.subscriptions.filter { $0.id.uuidString.hasPrefix(prefix) }
         guard matches.count < 2 else {
-            throw ServiceError.invalid("여러 구독이 \(id)로 시작합니다.", hint: "id를 더 길게 적으세요.")
+            throw ServiceError.invalid(
+                .copy("error.ambiguous-id", id), hint: .copy("error.ambiguous-id-hint"))
         }
         guard let match = matches.first else { throw ServiceError.notFound(id) }
         return match
@@ -149,7 +151,7 @@ struct Service: Sendable {
             do {
                 snapshot = try await store.refreshRates(now: now())
             } catch {
-                Console.info("새 환율을 받지 못해 마지막으로 받은 환율을 씁니다.")
+                Console.info(.shown("rates.stale"))
             }
         }
         return SpendingCalculator(

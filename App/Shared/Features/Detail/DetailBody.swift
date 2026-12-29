@@ -15,7 +15,7 @@ struct DetailBody: View {
             if !subscription.notes.isEmpty { notes }
             // 위쪽 버튼 줄에 두면 Mac에서 줄이 길어져 가운데 로고를 가린다.
             if let url = subscription.cancelURL {
-                Button("해지 페이지", systemImage: "arrow.up.right") { openURL(url) }
+                Button(.fieldCancelPage, systemImage: "arrow.up.right") { openURL(url) }
                     .buttonStyle(PillButtonStyle())
                     .padding(.top, 6)
             }
@@ -47,7 +47,7 @@ struct DetailBody: View {
         let spent = model.calculator(for: [subscription])
             .spent(on: subscription, through: model.today)
         return GroupPanel(radius: Metrics.detailRadius) {
-            PanelRow(label: "금액") {
+            PanelRow(label: .fieldAmount) {
                 Button {
                     sheet = .priceHistory(subscription.id)
                 } label: {
@@ -62,18 +62,18 @@ struct DetailBody: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .help("가격 기록 보기")
-                .accessibilityHint("가격 기록 보기")
+                .help(.detailPriceHistory)
+                .accessibilityHint(.detailPriceHistory)
             }
             if subscription.people > 1 {
-                PanelRow(label: "내 부담 (\(subscription.people)명)") {
+                PanelRow(label: .detailMyShare(subscription.people)) {
                     Text(model.text(share)).fontWeight(.semibold).fontDesign(.rounded)
                 }
             }
             if let converted = model.convertedText(share) {
-                PanelRow(label: "환산 금액") {
+                PanelRow(label: .detailConverted) {
                     Text(converted).fontDesign(.rounded)
-                        .help("마지막으로 받은 환율로 계산했어요")
+                        .help(.detailConvertedHelp)
                 }
             }
             PanelRow(label: nextLabel) {
@@ -81,43 +81,45 @@ struct DetailBody: View {
                     Text(next.day.longText)
                     Text(next.day.relativeText(from: model.today)).foregroundStyle(.secondary)
                 } else {
-                    Text("없음")
+                    Text(.commonNone)
                 }
             }
             if let planned = subscription.plannedCancelDay, subscription.status == .active {
-                PanelRow(label: "해지 예정일") {
+                PanelRow(label: .fieldPlannedCancel) {
                     Text(planned.longText)
                     Text(planned.relativeText(from: model.today)).foregroundStyle(.secondary)
                 }
             }
-            PanelRow(label: "총 지출") {
+            PanelRow(label: .detailTotalSpent) {
                 Text(model.text(spent.money)).fontWeight(.semibold).fontDesign(.rounded)
             }
-            PanelRow(label: "알림") { Text(subscription.reminder.label) }
+            PanelRow(label: .detailReminder) { Text(subscription.reminder.label) }
         }
     }
 
-    private var nextLabel: String {
-        subscription.phase(on: model.today) == .trial ? "체험 종료와 첫 결제" : "다음 결제"
+    private var nextLabel: LocalizedStringResource {
+        subscription.phase(on: model.today) == .trial ? .detailTrialEnd : .fieldNextPayment
     }
 
     @ViewBuilder private var groups: some View {
         GroupPanel(radius: Metrics.detailRadius) {
-            PanelRow(label: "카테고리", icon: "tag") {
+            PanelRow(label: .fieldCategory, icon: "tag") {
                 if let category = model.library.category(subscription.categoryID) {
                     Circle().fill(Color(hex: category.colorHex)).frame(width: 8, height: 8)
-                    Text(category.name)
+                    Text(DefaultNames.shown(category.name))
                 } else {
-                    Text("없음")
+                    Text(.commonNone)
                 }
             }
         }
         GroupPanel(radius: Metrics.detailRadius) {
             if let method = model.library.paymentMethod(subscription.paymentMethodID) {
-                PanelRow(label: "결제 수단", icon: "creditcard") { Text(method.label) }
+                PanelRow(label: .fieldPaymentMethod, icon: "creditcard") { Text(method.label) }
             }
-            PanelRow(label: "목록", icon: "list.bullet") {
-                Text(model.library.list(subscription.listID)?.name ?? "없음")
+            PanelRow(label: .fieldList, icon: "list.bullet") {
+                Text(
+                    model.library.list(subscription.listID).map { DefaultNames.shown($0.name) }
+                        ?? String(localized: .commonNone))
             }
         }
     }

@@ -54,7 +54,7 @@ struct RootView: View {
             calendar
         }
         .background(Color.window)
-        .navigationTitle(Device.mainScreen)
+        .navigationTitle(.calendarTitle)
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
 }

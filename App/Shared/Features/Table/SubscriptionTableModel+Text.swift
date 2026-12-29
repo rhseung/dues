@@ -1,13 +1,16 @@
 import DuesCore
 import DuesFeatures
+import Foundation
 
 extension SubscriptionTableModel {
-    var emptyText: String {
-        guard query.isEmpty else { return "\"\(query)\" 검색 결과가 없어요" }
-        return kind.map { "\($0.label)에 해당하는 구독이 없어요" } ?? "구독이 없어요"
+    var emptyText: LocalizedStringResource {
+        guard query.isEmpty else { return .tableEmptySearch(query) }
+        return kind.map { .tableEmptyKind(String(localized: $0.label)) } ?? .tableEmpty
     }
 }
 
 extension SubscriptionTableModel.Labels {
-    static let shown = Self(cycle: \.label, phase: \.label, noCategory: "없음")
+    static let shown = Self(
+        cycle: { String(localized: $0.label) }, phase: { String(localized: $0.label) },
+        category: { $0.map { DefaultNames.shown($0.name) } ?? String(localized: .commonNone) })
 }

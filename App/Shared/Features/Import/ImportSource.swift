@@ -1,10 +1,22 @@
+import Foundation
 import UniformTypeIdentifiers
 
-enum ImportSource: String, CaseIterable, Identifiable {
-    case appStore = "App Store"
-    case file = "파일"
+enum ImportSource: CaseIterable, Identifiable {
+    case appStore, file
 
     var id: Self { self }
+
+    var name: LocalizedStringResource {
+        switch self {
+        case .appStore: .importSourceAppStore
+        case .file: .importSourceFile
+        }
+    }
+
+    /// 메뉴처럼 한 줄만 쓰는 곳의 이름.
+    var nameWithNeeds: LocalizedStringResource {
+        .importSourceWithNeeds(String(localized: name), String(localized: needs))
+    }
 
     var symbol: String {
         switch self {
@@ -14,19 +26,17 @@ enum ImportSource: String, CaseIterable, Identifiable {
     }
 
     /// 누르기 전에 준비할 것.
-    var needs: String {
+    var needs: LocalizedStringResource {
         switch self {
-        case .appStore: "구독 화면 캡처"
-        case .file: "구글 시트나 CSV"
+        case .appStore: .importSourceAppStoreNeeds
+        case .file: .importSourceFileNeeds
         }
     }
 
-    var guide: String {
+    var guide: LocalizedStringResource {
         switch self {
-        case .appStore:
-            "아이폰의 설정 > 내 이름 > 구독 화면을 캡처한 이미지를 고르세요. 이미지는 이 \(Device.name)에서만 읽어요."
-        case .file:
-            "이름과 금액 열이 있는 CSV 파일을 고르세요. 구글 시트는 파일 > 다운로드에서 CSV로 받을 수 있어요."
+        case .appStore: .importSourceAppStoreGuide(Device.name)
+        case .file: .importSourceFileGuide
         }
     }
 

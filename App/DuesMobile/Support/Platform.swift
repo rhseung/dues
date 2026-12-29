@@ -37,8 +37,8 @@ extension Color {
 enum Device {
     /// 화면 글에 나오는 기기 이름.
     static let name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
-    static let mainScreen = "캘린더"
-    static let settingsApp = "설정"
+    static let mainScreen = LocalizedStringResource.deviceCalendar
+    static let settingsApp = LocalizedStringResource.deviceSettings
     /// 백업 파일 이름에 넣어 기기를 구분하는 이름.
     static var uniqueName: String { UIDevice.current.name }
 
@@ -99,7 +99,7 @@ extension AppAlert {
         Self.window = window
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(
-            UIAlertAction(title: "확인", style: .default) { _ in
+            UIAlertAction(title: String(localized: .commonOk), style: .default) { _ in
                 if Self.window === window { Self.window = nil }
             })
         window.rootViewController?.present(alert, animated: true)

@@ -1,3 +1,4 @@
+import DuesCLIText
 import DuesCore
 import DuesData
 import Foundation
@@ -20,20 +21,20 @@ struct ServiceError: Error, Equatable, Encodable {
     }
 
     let code: Code
-    let message: String
-    var hint: String?
+    let message: CLIText
+    var hint: CLIText?
 
-    static func invalid(_ message: String, hint: String? = nil) -> ServiceError {
+    static func invalid(_ message: CLIText, hint: CLIText? = nil) -> ServiceError {
         ServiceError(code: .invalidInput, message: message, hint: hint)
     }
 
     static func notFound(_ id: String) -> ServiceError {
         ServiceError(
-            code: .notFound, message: "구독을 찾을 수 없습니다: \(id)",
-            hint: "dues list로 id를 확인하세요.")
+            code: .notFound, message: .copy("error.not-found", id),
+            hint: .copy("error.not-found-hint"))
     }
 
-    init(code: Code, message: String, hint: String? = nil) {
+    init(code: Code, message: CLIText, hint: CLIText? = nil) {
         self.code = code
         self.message = message
         self.hint = hint
@@ -45,34 +46,44 @@ struct ServiceError: Error, Equatable, Encodable {
         case StoreError.notFound(let id): self = .notFound(id.uuidString)
         case StoreError.duplicate(let name, let day, let existing):
             self.init(
-                code: .conflict, message: "\(name) 구독이 \(day.iso) 시작으로 이미 있습니다.",
-                hint: "기존 구독은 \(existing.uuidString)입니다. 따로 추가하려면 allow-duplicate를 켜세요.")
+                code: .conflict, message: .copy("error.duplicate", name, day.iso),
+                hint: .copy("error.duplicate-hint", existing.uuidString))
         case StoreError.invalid(let problems):
-            self = .invalid(problems.map(\.message).joined(separator: " "))
-        case StoreError.emptyName: self = .invalid("이름이 비어 있습니다.")
-        case ImportError.unreadable: self = .invalid("파일을 읽을 수 없습니다.")
+            self = .invalid(.sentences(problems.map(\.message)))
+        case StoreError.emptyName: self = .invalid(.copy("error.empty-name"))
+        case ImportError.unreadable: self = .invalid(.copy("error.unreadable"))
         case ImportError.recognitionFailed:
-            self.init(code: .failure, message: "이미지의 글자를 읽지 못했습니다.", hint: "잠시 뒤 다시 시도하세요.")
+            self.init(
+                code: .failure, message: .copy("error.recognition"),
+                hint: .copy("error.recognition-hint"))
         case ImportError.missingColumn(let column):
-            self = .invalid(
-                "\(column) 열이 없습니다.", hint: "첫 줄에 이름과 금액 열의 제목이 있어야 합니다.")
-        case ImportError.nothingFound: self = .invalid("파일에서 구독을 찾지 못했습니다.")
+            self = .invalid(column.missing, hint: .copy("error.missing-column-hint"))
+        case ImportError.nothingFound: self = .invalid(.copy("error.nothing-found"))
         case CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile:
-            self = .invalid("파일이 없습니다.")
-        default: self.init(code: .failure, message: error.localizedDescription)
+            self = .invalid(.copy("error.no-file"))
+        default: self.init(code: .failure, message: .verbatim(error.localizedDescription))
+        }
+    }
+}
+
+extension ImportError.Column {
+    fileprivate var missing: CLIText {
+        switch self {
+        case .name: .copy("error.missing-name-column")
+        case .amount: .copy("error.missing-amount-column")
         }
     }
 }
 
 extension SubscriptionDraft.Problem {
-    fileprivate var message: String {
+    fileprivate var message: CLIText {
         switch self {
-        case .emptyName: "이름이 비어 있습니다."
-        case .negativePrice: "금액은 0보다 작을 수 없습니다."
-        case .trialEndsBeforeStart: "체험 종료일이 시작일보다 빠릅니다."
-        case .endsBeforeStart: "종료일이 시작일보다 빠릅니다."
-        case .badReminder: "알림은 0일 전부터 30일 전까지 정할 수 있습니다."
-        case .badPeople: "인원은 1명부터 20명까지 정할 수 있습니다."
+        case .emptyName: .copy("error.empty-name")
+        case .negativePrice: .copy("error.negative-price")
+        case .trialEndsBeforeStart: .copy("error.trial-order")
+        case .endsBeforeStart: .copy("error.end-order")
+        case .badReminder: .copy("error.reminder-range")
+        case .badPeople: .copy("error.people-range")
         }
     }
 }

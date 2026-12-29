@@ -8,6 +8,7 @@
     "development": "ko",
     "supported": [
       "ko",
+      "en",
       "Base",
     ],
   },
@@ -69,6 +70,9 @@
       "dependencies": [ "DuesCLI" ],
       "package-product-members": [
         {
+          "product-name": "DuesCLIText",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "DuesCore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -97,6 +101,7 @@
       "build-phases": [ "compile-sources", "frameworks" ],
       "package-product-members": [ { "product-name": "DuesCore", "build-phase": { "build-phase": "frameworks" } },
 { "product-name": "DuesData", "build-phase": { "build-phase": "frameworks" } },
+{ "product-name": "DuesCLIText", "build-phase": { "build-phase": "frameworks" } },
 { "product-name": "ArgumentParser", "build-phase": { "build-phase": "frameworks" } },
 { "product-name": "MCP", "build-phase": { "build-phase": "frameworks" } } ],
       "build-settings": {
@@ -160,6 +165,7 @@
     "ENABLE_TESTABILITY[config=Debug]": "YES",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "SDKROOT": "macosx",
+    "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",

@@ -9,7 +9,9 @@ struct DaySheet: View {
     var body: some View {
         let charges = model.calendar.charges(on: day)
         VStack(spacing: 0) {
-            SheetBar(title: day.title, subtitle: "구독 \(charges.count)개") {
+            SheetBar(
+                title: Text(day.title), subtitle: Text(.commonSubscriptionCount(charges.count))
+            ) {
                 EmptyView()
             } trailing: {
                 EmptyView()

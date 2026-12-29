@@ -3,8 +3,8 @@ import SwiftUI
 
 /// 켜면 아래에 날짜 줄과, 그 날짜에 무슨 일이 생기는지 알려 주는 설명이 나온다.
 struct OptionalDayRows: View {
-    let toggle: String
-    let label: String
+    let toggle: LocalizedStringResource
+    let label: LocalizedStringResource
     @Binding var day: CalendarDay?
     let initial: CalendarDay
     let earliest: CalendarDay

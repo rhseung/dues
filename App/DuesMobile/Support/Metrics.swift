@@ -50,11 +50,11 @@ extension SubscriptionColumn {
     var width: CGFloat? {
         switch self {
         case .name: nil
-        case .amount: 104
-        case .cycle: 62
-        case .next: 146
-        case .category: 124
-        case .phase: 60
+        case .amount: 90
+        case .cycle: 94
+        case .next: 126
+        case .category: 116
+        case .phase: 74
         }
     }
 }

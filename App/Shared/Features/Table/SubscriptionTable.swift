@@ -24,15 +24,15 @@ struct SubscriptionTable: View {
         }
         .padding(.horizontal, Metrics.tablePadding)
         .confirmationDialog(
-            "\(deleting?.name ?? "") 구독을 지울까요?",
+            .subscriptionsDeleteTitle(deleting?.name ?? ""),
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
         ) {
-            Button("영구 삭제", role: .destructive) {
+            Button(.subscriptionsDeleteConfirm, role: .destructive) {
                 if let id = deleting?.id { model.perform { try $0.delete(id) } }
             }
-            Button("취소", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("지출 기록도 함께 사라지고 되돌릴 수 없어요.")
+            Text(.subscriptionsDeleteNote)
         }
     }
 
@@ -56,7 +56,7 @@ struct SubscriptionTable: View {
                 }
                 .buttonStyle(.plain)
                 .column(item)
-                .help("\(item.title) 순으로 정렬")
+                .help(.tableSortBy(String(localized: item.title)))
                 .accessibilityAddTraits(column == item ? .isSelected : [])
             }
         }
@@ -76,10 +76,10 @@ struct SubscriptionTable: View {
                             model.navigation.sheet = .detail(row.id)
                         }
                         .contextMenu {
-                            Button("자세히 보기") { model.navigation.sheet = .detail(row.id) }
-                            Button("편집…") { model.navigation.sheet = .edit(row.id) }
+                            Button(.tableViewDetails) { model.navigation.sheet = .detail(row.id) }
+                            Button(.tableEditMenu) { model.navigation.sheet = .edit(row.id) }
                             Divider()
-                            Button("삭제…", role: .destructive) { deleting = row }
+                            Button(.tableDeleteMenu, role: .destructive) { deleting = row }
                         }
                     }
                 }
@@ -120,7 +120,7 @@ struct SubscriptionTable: View {
             Text(model.table.emptyText)
                 .font(.panel.weight(.semibold))
             if !model.table.isFiltered {
-                Button("구독 추가", systemImage: "plus") {
+                Button(.subscriptionsAdd, systemImage: "plus") {
                     model.navigation.sheet = .presets(startDay: nil)
                 }
                 .buttonStyle(.glass)
@@ -135,13 +135,16 @@ struct SubscriptionTable: View {
         let monthly = summary.monthlyEquivalent
         return HStack {
             HStack(spacing: 10) {
-                Text("구독 \(summary.count)개")
-                Text("활성 \(summary.activeCount)개")
+                Text(.commonSubscriptionCount(summary.count))
+                Text(.tableActiveCount(summary.activeCount))
             }
             Spacer()
             if !monthly.missingRates.isEmpty { MissingRatesLabel(total: monthly) }
-            let total = Text(model.text(monthly.money)).bold().fontDesign(.rounded)
-            Text("월 환산 \(total.foregroundStyle(.primary))")
+            HStack(spacing: 5) {
+                Text(.tableMonthly)
+                Text(model.text(monthly.money)).bold().fontDesign(.rounded)
+                    .foregroundStyle(.primary)
+            }
         }
         .font(.panelNote)
         .foregroundStyle(.secondary)

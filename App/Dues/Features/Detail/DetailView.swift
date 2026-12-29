@@ -26,7 +26,7 @@ struct DetailView: View {
         HStack(spacing: 8) {
             StatusMenu(subscription: subscription)
             Spacer()
-            Button("편집") { sheet = .edit(subscription.id) }.buttonStyle(PillButtonStyle())
+            Button(.commonEdit) { sheet = .edit(subscription.id) }.buttonStyle(PillButtonStyle())
             CircleButton.close { sheet = nil }
         }
         .padding(Spacing.edge)

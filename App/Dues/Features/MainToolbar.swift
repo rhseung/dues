@@ -8,12 +8,14 @@ struct MainToolbar: ToolbarContent {
     var body: some ToolbarContent {
         @Bindable var model = model
         ToolbarItem(placement: .navigation) {
-            Picker("목록", selection: $model.listFilter) {
-                Text("전체").tag(UUID?.none)
-                ForEach(model.library.lists) { Text($0.name).tag(Optional($0.id)) }
+            Picker(.fieldList, selection: $model.listFilter) {
+                Text(.commonAll).tag(UUID?.none)
+                ForEach(model.library.lists) {
+                    Text(DefaultNames.shown($0.name)).tag(Optional($0.id))
+                }
             }
             .pickerStyle(.menu)
-            .help("목록 바꾸기")
+            .help(.listsSwitch)
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarSpacer(.flexible)
@@ -21,10 +23,10 @@ struct MainToolbar: ToolbarContent {
             ToolbarItem(placement: .primaryAction) {
                 HStack(spacing: 4) {
                     SearchField(navigation: model.navigation, table: model.table)
-                    Button("구독 추가", systemImage: "plus") {
+                    Button(.subscriptionsAdd, systemImage: "plus") {
                         model.navigation.sheet = .presets(startDay: nil)
                     }
-                    .help("구독 추가")
+                    .help(.subscriptionsAdd)
                 }
                 .buttonStyle(ToolbarIconStyle())
             }
@@ -32,17 +34,20 @@ struct MainToolbar: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 2) {
-                mode(.calendar, "캘린더", "calendar")
-                mode(.table, "표", "list.bullet")
-                mode(.stats, "통계", "chart.bar")
-                SettingsLink { Label("설정", systemImage: "gearshape") }.help("설정")
+                mode(.calendar, .calendarTitle, "calendar")
+                mode(.table, .tableTitle, "list.bullet")
+                mode(.stats, .statsTitle, "chart.bar")
+                SettingsLink { Label(.settingsTitle, systemImage: "gearshape") }.help(
+                    .settingsTitle)
             }
             .buttonStyle(ToolbarIconStyle())
             .padding(.horizontal, 4)
         }
     }
 
-    private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
+    private func mode(_ mode: Navigation.Mode, _ label: LocalizedStringResource, _ symbol: String)
+        -> some View
+    {
         let isSelected = model.navigation.mode == mode
         return Button(label, systemImage: symbol) { model.navigation.mode = mode }
             .background(isSelected ? Color.selectedMode : .clear, in: .capsule)
@@ -60,17 +65,17 @@ private struct SearchField: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("이름, 카테고리, 메모", text: $table.query)
+            TextField(.tableSearchPrompt, text: $table.query)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
-                .accessibilityLabel("구독 검색")
+                .accessibilityLabel(.tableSearch)
                 .onKeyPress(.escape) {
                     table.query = ""
                     isFocused = false
                     return .handled
                 }
             if !table.query.isEmpty {
-                Button("지우기", systemImage: "xmark.circle.fill") { table.query = "" }
+                Button(.tableClearSearch, systemImage: "xmark.circle.fill") { table.query = "" }
                     .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
             }
         }

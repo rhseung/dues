@@ -96,13 +96,13 @@ struct YearRadar: View {
                     .frame(width: isActive ? 15 : isCurrent ? 8 : 5)
                     .position(point(index, radius * ratio(index)))
             }
-            Text("\(index + 1)월")
+            Text(YearMonth.name(ofMonth: index))
                 .font(.chartLabel.weight(isCurrent || isActive ? .bold : .medium))
                 .foregroundStyle(isActive || isCurrent ? .primary : .secondary)
                 .position(point(index, radius + 18))
         }
         .accessibilityElement()
-        .accessibilityLabel("\(index + 1)월")
+        .accessibilityLabel(YearMonth.name(ofMonth: index))
         .accessibilityValue(model.text(spending.months[index].total.money))
     }
 
@@ -111,7 +111,7 @@ struct YearRadar: View {
             let month = spending.months[index]
             let anchor = point(index, radius * ratio(index))
             return VStack(alignment: .leading, spacing: 2) {
-                Text("\(index + 1)월").font(.system(size: 12, weight: .bold))
+                Text(YearMonth.name(ofMonth: index)).font(.system(size: 12, weight: .bold))
                 Text(model.compactText(month.total.money))
                     .font(.system(size: 15, design: .rounded)).foregroundStyle(.secondary)
                 if let largest = month.largest,

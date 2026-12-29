@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ImportReviewChrome<Content: View>: View {
-    let title: String
-    let summary: String
+    let title: LocalizedStringResource
+    let found: Int
     let chosen: Int
     let cancel: () -> Void
     let add: () -> Void
@@ -30,7 +30,7 @@ struct ImportReviewChrome<Content: View>: View {
                 .background(Color.control, in: .rect(cornerRadius: 10))
                 .accessibilityHidden(true)
             Text(title).font(.system(size: 16, weight: .bold)).padding(.top, 5)
-            Text("\(summary). 추가할 항목을 고르세요.")
+            Text(.importFoundAndChoose(found))
                 .font(.system(size: 13)).foregroundStyle(.secondary)
         }
         .padding(.vertical, Spacing.edge)
@@ -38,12 +38,12 @@ struct ImportReviewChrome<Content: View>: View {
 
     private var footer: some View {
         VStack(spacing: 10) {
-            Text("가져온 뒤에 결제일과 카테고리를 고칠 수 있어요.")
+            Text(.importEditLater)
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
             HStack {
-                Button("취소", action: cancel).keyboardShortcut(.cancelAction)
+                Button(.commonCancel, action: cancel).keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("\(chosen)개 추가", action: add)
+                Button(.importAddCount(chosen), action: add)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(chosen == 0)

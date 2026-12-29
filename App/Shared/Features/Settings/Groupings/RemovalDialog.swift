@@ -6,14 +6,16 @@ extension View {
         _ item: Binding<Item?>, count: (UUID) -> Int, remove: @escaping (UUID) -> Void
     ) -> some View {
         confirmationDialog(
-            "\(item.wrappedValue?.name ?? "")을(를) 지울까요?",
+            .groupingDeleteTitle(DefaultNames.shown(item.wrappedValue?.name ?? "")),
             isPresented: Binding(
                 get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
         ) {
-            Button("지우기", role: .destructive) { if let id = item.wrappedValue?.id { remove(id) } }
-            Button("취소", role: .cancel) {}
+            Button(.commonDelete, role: .destructive) {
+                if let id = item.wrappedValue?.id { remove(id) }
+            }
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("구독 \(item.wrappedValue.map { count($0.id) } ?? 0)개는 지워지지 않고 \"없음\"으로 바뀌어요.")
+            Text(.groupingDeleteMessage(item.wrappedValue.map { count($0.id) } ?? 0))
         }
     }
 }

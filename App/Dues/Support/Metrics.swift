@@ -51,10 +51,10 @@ extension SubscriptionColumn {
         switch self {
         case .name: nil
         case .amount: 90
-        case .cycle: 60
+        case .cycle: 92
         case .next: 122
         case .category: 104
-        case .phase: 52
+        case .phase: 70
         }
     }
 }

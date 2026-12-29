@@ -74,3 +74,23 @@ custom_rules:
     regex: '@_exported\s+import\b'
     message: 쓰는 파일이 필요한 모듈을 직접 import한다.
     severity: error
+  no_hardcoded_korean:
+    name: 화면과 CLI의 문구는 카탈로그에
+    included: (App|Sources/DuesFeatures|Sources/DuesCLI)/.*\.swift
+    # MCP의 설명은 공개 약속이라 옮기지 않는다. DefaultNames는 저장된 이름을 찾는 표다.
+    excluded:
+      - Sources/DuesCLI/MCP/.*\.swift
+      - Sources/DuesCLI/Service/SubscriptionField\.swift
+      - App/Shared/Support/DefaultNames\.swift
+      - .*/DebugScreen\.swift
+    regex: '[가-힣]+'
+    match_kinds: [string]
+    message: 문구는 Localizable.xcstrings에 두고 키로 쓴다. docs/ui-writing.md를 본다.
+    severity: error
+  no_hardcoded_copy:
+    name: SwiftUI에 문구를 바로 적지 않기
+    included: App/.*\.swift
+    excluded: .*/DebugScreen\.swift
+    regex: '(\b(Text|Button|Label|Toggle|Picker|Section|Menu|Link|TextField|LabeledContent|ProgressView|DatePicker)|\.(help|navigationTitle|accessibilityLabel|accessibilityHint|accessibilityValue|alert|confirmationDialog))\(\s*"[^"\\]*[A-Za-z]'
+    message: 문구는 Localizable.xcstrings에 두고 키로 쓴다. docs/ui-writing.md를 본다.
+    severity: error

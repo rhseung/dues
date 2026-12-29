@@ -27,13 +27,9 @@ struct SubscriptionRow: View {
                 HStack(spacing: 10) {
                     ServiceIconView(
                         icon: row.subscription.icon, name: row.name, size: Metrics.tableIcon)
-                    Text(row.name).fontWeight(.semibold).lineLimit(1)
-                    if row.subscription.people > 1 {
-                        Label("\(row.subscription.people)명", systemImage: "person.2.fill")
-                            .font(.panelCaption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .fixedSize()
-                            .help("\(row.subscription.people)명이 나눠 내고, 금액은 내 부담이에요")
+                    ViewThatFits(in: .horizontal) {
+                        nameAndPeople(Text(.editorPeopleCount(row.subscription.people)))
+                        nameAndPeople(Text(row.subscription.people, format: .number))
                     }
                 }
                 .column(.name)
@@ -41,8 +37,11 @@ struct SubscriptionRow: View {
                     .fontWeight(.medium).fontDesign(.rounded).monospacedDigit()
                     .lineLimit(1)
                     .column(.amount)
-                Text(row.cycle).foregroundStyle(.secondary).column(.cycle)
-                Text(row.next?.longText ?? "없음")
+                Text(row.cycle)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .column(.cycle)
+                Text(row.next?.longText ?? String(localized: .commonNone))
                     .foregroundStyle(row.next == nil ? .secondary : .primary)
                     .column(.next)
                 HStack(spacing: 6) {
@@ -66,5 +65,23 @@ struct SubscriptionRow: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
+    }
+
+    private func nameAndPeople(_ people: Text) -> some View {
+        HStack(spacing: 10) {
+            Text(row.name).fontWeight(.semibold).lineLimit(1)
+            if row.subscription.people > 1 {
+                Label {
+                    people
+                } icon: {
+                    Image(systemName: "person.2.fill")
+                }
+                .font(.panelCaption.weight(.medium))
+                .foregroundStyle(.secondary)
+                .fixedSize()
+                .accessibilityLabel(Text(.editorPeopleCount(row.subscription.people)))
+                .help(.tableSharedHelp(row.subscription.people))
+            }
+        }
     }
 }

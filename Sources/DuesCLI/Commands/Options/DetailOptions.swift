@@ -1,14 +1,15 @@
 import ArgumentParser
+import DuesCLIText
 import Foundation
 
 extension Option {
     /// 이름과 도움말을 `SubscriptionField`의 선언에서 가져온다.
     init(_ field: SubscriptionField) where Value: ExpressibleByArgument {
-        self.init(name: .customLong(field.optionName), help: ArgumentHelp(field.help))
+        self.init(name: .customLong(field.optionName), help: .copy(field.helpKey))
     }
 
     init<Wrapped: ExpressibleByArgument>(_ field: SubscriptionField) where Value == Wrapped? {
-        self.init(name: .customLong(field.optionName), help: ArgumentHelp(field.help))
+        self.init(name: .customLong(field.optionName), help: .copy(field.helpKey))
     }
 }
 

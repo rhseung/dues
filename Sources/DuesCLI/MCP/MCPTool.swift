@@ -1,3 +1,4 @@
+import DuesCLIText
 import Foundation
 import MCP
 
@@ -44,9 +45,11 @@ extension MCPTool {
         } catch {
             let failure =
                 error is DecodingError
-                ? ServiceError.invalid("인자의 형식이 맞지 않습니다.", hint: "도구의 inputSchema를 확인하세요.")
+                ? ServiceError.invalid(
+                    .copy("error.arguments"), hint: .copy("error.arguments-hint"))
                 : ServiceError(error)
-            return .error((try? Output.text(["error": failure])) ?? failure.message)
+            return .error(
+                (try? Output.text(["error": failure])) ?? failure.message.string(in: .contract))
         }
     }
 
@@ -56,8 +59,9 @@ extension MCPTool {
         let unknown = arguments.keys.filter { known[$0] == nil }.sorted()
         guard unknown.isEmpty else {
             throw ServiceError.invalid(
-                "모르는 인자입니다: \(unknown.joined(separator: ", "))",
-                hint: "쓸 수 있는 인자: \(known.keys.sorted().joined(separator: ", "))")
+                .copy("error.unknown-arguments", unknown.joined(separator: ", ")),
+                hint: .copy(
+                    "error.unknown-arguments-hint", known.keys.sorted().joined(separator: ", ")))
         }
     }
 }

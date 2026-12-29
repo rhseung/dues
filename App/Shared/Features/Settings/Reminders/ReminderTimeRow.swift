@@ -3,23 +3,25 @@ import SwiftUI
 import UserNotifications
 
 struct ReminderTimeRow: View {
-    let label: String
+    let label: LocalizedStringResource
     @Binding var time: ReminderTime?
     var allowsNone = true
 
     var body: some View {
         LabeledContent(label) {
             HStack(spacing: 8) {
-                Picker("날짜", selection: days) {
-                    if allowsNone { Text("없음").tag(Int?.none) }
+                Picker(.remindersDay, selection: days) {
+                    if allowsNone { Text(.commonNone).tag(Int?.none) }
                     ForEach([0, 1, 2, 3, 5, 7, 14], id: \.self) { days in
-                        Text(days == 0 ? "당일" : "\(days)일 전").tag(Optional(days))
+                        Text(Reminder.daysBefore(days).label).tag(Optional(days))
                     }
                 }
                 .compactMenu()
                 if time != nil {
-                    DatePicker("시각", selection: clock, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
+                    DatePicker(
+                        .remindersTime, selection: clock, displayedComponents: .hourAndMinute
+                    )
+                    .labelsHidden()
                 }
             }
         }

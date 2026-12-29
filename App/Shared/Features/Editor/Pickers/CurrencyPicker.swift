@@ -11,7 +11,7 @@ struct CurrencyPicker: View {
         let top = Set(favorites + [currency]).sorted()
         // Picker는 가장 긴 항목만큼 넓어져서 코드만 보이는 Menu를 쓴다.
         Menu {
-            Picker("통화", selection: $currency) {
+            Picker(.currencyTitle, selection: $currency) {
                 ForEach(top, id: \.self) { Text($0.menuLabel).tag($0) }
                 Divider()
                 ForEach(CurrencyCode.common.filter { !top.contains($0) }, id: \.self) {
@@ -31,7 +31,7 @@ struct CurrencyPicker: View {
         }
         .tint(.primary)
         .fixedSize()
-        .accessibilityLabel("통화 \(currency.rawValue)")
+        .accessibilityLabel(.currencyLabel(currency.rawValue))
     }
 }
 

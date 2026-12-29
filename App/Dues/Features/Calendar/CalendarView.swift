@@ -32,7 +32,7 @@ struct CalendarView: View {
                 }
             )
             .padding(.bottom, 14)
-            Button("구독 추가", systemImage: "plus") { sheet = .presets(startDay: nil) }
+            Button(.subscriptionsAdd, systemImage: "plus") { sheet = .presets(startDay: nil) }
                 .buttonStyle(.glass)
                 .controlSize(.large)
                 .padding(.bottom, 14)

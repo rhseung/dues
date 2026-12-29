@@ -3,7 +3,10 @@ import DuesFeatures
 import SwiftUI
 
 extension StatsModel {
-    func name(of share: CategorySpending) -> String { category(of: share)?.name ?? "카테고리 없음" }
+    func name(of share: CategorySpending) -> String {
+        category(of: share).map { DefaultNames.shown($0.name) }
+            ?? String(localized: .statsNoCategory)
+    }
 
     func color(of share: CategorySpending) -> Color {
         Color(hex: category(of: share)?.colorHex ?? DuesCore.Category.defaultColorHex)

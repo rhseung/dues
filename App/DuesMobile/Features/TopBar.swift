@@ -16,14 +16,14 @@ struct TopBar: View {
             if isWide, navigation.mode == .table { tableTools(navigation) }
             HStack(spacing: 0) {
                 if isWide {
-                    mode(.calendar, "캘린더", "calendar")
-                    mode(.table, "표", "list.bullet")
-                    mode(.stats, "통계", "chart.bar")
+                    mode(.calendar, .calendarTitle, "calendar")
+                    mode(.table, .tableTitle, "list.bullet")
+                    mode(.stats, .statsTitle, "chart.bar")
                 } else {
-                    icon("목록과 검색", "list.bullet") { navigation.sheet = .list }
-                    icon("통계", "chart.bar") { navigation.showsStats = true }
+                    icon(.tableListAndSearch, "list.bullet") { navigation.sheet = .list }
+                    icon(.statsTitle, "chart.bar") { navigation.showsStats = true }
                 }
-                icon("설정", "gearshape") { navigation.sheet = .settings }
+                icon(.settingsTitle, "gearshape") { navigation.sheet = .settings }
             }
             .padding(.horizontal, 6)
             .glassEffect(.regular.interactive(), in: .capsule)
@@ -34,12 +34,14 @@ struct TopBar: View {
 
     @ViewBuilder private func tableTools(_ navigation: Navigation) -> some View {
         @Bindable var table = model.table
-        SearchField(prompt: "이름, 카테고리, 메모", text: $table.query, height: 38)
+        SearchField(prompt: .tableSearchPrompt, text: $table.query, height: 38)
             .frame(maxWidth: 260)
-        icon("구독 추가", "plus") { navigation.sheet = .presets(startDay: nil) }
+        icon(.subscriptionsAdd, "plus") { navigation.sheet = .presets(startDay: nil) }
     }
 
-    private func mode(_ mode: Navigation.Mode, _ label: String, _ symbol: String) -> some View {
+    private func mode(_ mode: Navigation.Mode, _ label: LocalizedStringResource, _ symbol: String)
+        -> some View
+    {
         let isSelected = model.navigation.mode == mode
         return icon(label, symbol) { model.navigation.mode = mode }
             .background {
@@ -49,7 +51,7 @@ struct TopBar: View {
     }
 
     private func icon(
-        _ label: String, _ symbol: String, _ action: @escaping () -> Void
+        _ label: LocalizedStringResource, _ symbol: String, _ action: @escaping () -> Void
     ) -> some View {
         Button(label, systemImage: symbol, action: action)
             .labelStyle(.iconOnly)
@@ -65,11 +67,15 @@ private struct ListMenu: View {
 
     var body: some View {
         @Bindable var model = model
-        let current = model.listFilter.flatMap(model.library.list)?.name ?? "전체"
+        let current =
+            model.listFilter.flatMap(model.library.list).map { DefaultNames.shown($0.name) }
+            ?? String(localized: .commonAll)
         Menu {
-            Picker("목록", selection: $model.listFilter) {
-                Text("전체").tag(UUID?.none)
-                ForEach(model.library.lists) { Text($0.name).tag(Optional($0.id)) }
+            Picker(.fieldList, selection: $model.listFilter) {
+                Text(.commonAll).tag(UUID?.none)
+                ForEach(model.library.lists) {
+                    Text(DefaultNames.shown($0.name)).tag(Optional($0.id))
+                }
             }
             .pickerStyle(.inline)
         } label: {
@@ -81,7 +87,7 @@ private struct ListMenu: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("목록")
+        .accessibilityLabel(.fieldList)
         .accessibilityValue(current)
     }
 }

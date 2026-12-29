@@ -1,23 +1,23 @@
 import SwiftUI
 
 struct CapsuleMenu<Value: Hashable>: View {
-    let label: String
+    let label: LocalizedStringResource
     @Binding var selection: Value
-    let options: [(value: Value, name: String)]
+    let options: [(value: Value, name: Text)]
     /// 막대 안에서는 유리 없이 글자만 둔다.
     var isPlain = false
 
     var body: some View {
-        let current = options.first { $0.value == selection }?.name ?? ""
+        let current = options.first { $0.value == selection }?.name ?? Text(verbatim: "")
         Menu {
             Picker(label, selection: $selection) {
-                ForEach(options, id: \.value) { Text($0.name).tag($0.value) }
+                ForEach(options, id: \.value) { $0.name.tag($0.value) }
             }
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
             HStack(spacing: 7) {
-                Text(current)
+                current
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
             }
             .font(isPlain ? .barTitle : .capsule)

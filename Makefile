@@ -61,14 +61,16 @@ install:
 	ditto build/DerivedData/Build/Products/Release/Dues.app "$(INSTALLED_APP)"
 	install -d "$(PREFIX)/bin"
 	ln -sfn "$(INSTALLED_APP)/Contents/Helpers/dues" "$(PREFIX)/bin/dues"
-	rm -rf "$(PREFIX)/bin/Dues_DuesData.bundle"
+	rm -rf "$(PREFIX)/bin/Dues_DuesData.bundle" "$(PREFIX)/bin/Dues_DuesCLIText.bundle"
 	@echo "Dues.app: $(APPLICATIONS)  dues: $(PREFIX)/bin"
 
 # 앱 없이 CLI만 쓰는 사람을 위한 것이다.
-# dues는 서비스 목록이 든 번들을 실행 파일 옆에서 찾는다. 없으면 실행하다 멈춘다.
+# dues는 서비스 목록과 문구가 든 번들을 실행 파일 옆에서 찾는다. 없으면 실행하다 멈춘다.
 install-cli:
 	swift build -c release --product dues
 	install -d "$(PREFIX)/bin"
 	rm -f "$(PREFIX)/bin/dues"
 	install -m 755 "$$(swift build -c release --show-bin-path)/dues" "$(PREFIX)/bin/dues"
-	ditto "$$(swift build -c release --show-bin-path)/Dues_DuesData.bundle" "$(PREFIX)/bin/Dues_DuesData.bundle"
+	for bundle in Dues_DuesData Dues_DuesCLIText; do \
+		ditto "$$(swift build -c release --show-bin-path)/$$bundle.bundle" "$(PREFIX)/bin/$$bundle.bundle"; \
+	done

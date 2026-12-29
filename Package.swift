@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "DuesCore", targets: ["DuesCore"]),
         .library(name: "DuesData", targets: ["DuesData"]),
         .library(name: "DuesFeatures", targets: ["DuesFeatures"]),
+        .library(name: "DuesCLIText", targets: ["DuesCLIText"]),
         .executable(name: "dues", targets: ["DuesCLI"]),
     ],
     dependencies: [
@@ -27,15 +28,19 @@ let package = Package(
             swiftSettings: strict),
         .target(
             name: "DuesFeatures", dependencies: ["DuesCore", "DuesData"], swiftSettings: strict),
+        .target(
+            name: "DuesCLIText", resources: [.process("Localizable.xcstrings")],
+            swiftSettings: strict),
         .executableTarget(
             name: "DuesCLI",
             dependencies: [
-                "DuesCore", "DuesData",
+                "DuesCLIText", "DuesCore", "DuesData",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "MCP", package: "swift-sdk"),
             ],
             swiftSettings: strict
         ),
+        .testTarget(name: "CatalogTests", swiftSettings: strict),
         .testTarget(name: "DuesCoreTests", dependencies: ["DuesCore"], swiftSettings: strict),
         .testTarget(
             name: "DuesDataTests", dependencies: ["DuesCore", "DuesData"], swiftSettings: strict),

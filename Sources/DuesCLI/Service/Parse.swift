@@ -1,3 +1,4 @@
+import DuesCLIText
 import DuesCore
 import Foundation
 
@@ -5,7 +6,7 @@ enum Parse {
     static func day(_ text: String, _ field: String) throws -> CalendarDay {
         guard let day = CalendarDay(iso: text) else {
             throw ServiceError.invalid(
-                "\(field)가 올바른 날짜가 아닙니다: \(text)", hint: "2026-12-25처럼 적으세요.")
+                .copy("error.day", field, text), hint: .copy("error.day-hint"))
         }
         return day
     }
@@ -16,33 +17,37 @@ enum Parse {
 
     static func month(_ text: String) throws -> YearMonth {
         guard let month = YearMonth(iso: text) else {
-            throw ServiceError.invalid("month가 올바른 달이 아닙니다: \(text)", hint: "2026-12처럼 적으세요.")
+            throw ServiceError.invalid(.copy("error.month", text), hint: .copy("error.month-hint"))
         }
         return month
     }
 
     static func currency(_ text: String) throws -> CurrencyCode {
         guard let code = CurrencyCode(text) else {
-            throw ServiceError.invalid("통화 코드가 아닙니다: \(text)", hint: "KRW, USD처럼 세 글자로 적으세요.")
+            throw ServiceError.invalid(
+                .copy("error.currency", text), hint: .copy("error.currency-hint"))
         }
         return code
     }
 
     static func money(_ text: String, _ currency: CurrencyCode) throws -> Money {
         guard let amount = Decimal(strict: text) else {
-            throw ServiceError.invalid("금액이 숫자가 아닙니다: \(text)", hint: "쉼표와 통화 기호 없이 적으세요.")
+            throw ServiceError.invalid(
+                .copy("error.amount", text), hint: .copy("error.amount-hint"))
         }
         guard let money = Money(amount, currency) else {
             throw ServiceError.invalid(
-                "\(currency.rawValue) 금액으로 쓸 수 없습니다: \(text)",
-                hint: "\(currency.rawValue)는 소수점 아래 \(currency.minorUnitDigits)자리까지 쓸 수 있습니다.")
+                .copy("error.amount-digits", currency.rawValue, text),
+                hint: .copy(
+                    "error.amount-digits-hint", currency.rawValue,
+                    String(currency.minorUnitDigits)))
         }
         return money
     }
 
     static func count(_ text: String, _ field: String) throws -> Int {
         guard let count = Int(text) else {
-            throw ServiceError.invalid("\(field)이 숫자가 아닙니다: \(text)")
+            throw ServiceError.invalid(.copy("error.count", field, text))
         }
         return count
     }
@@ -50,7 +55,7 @@ enum Parse {
     static func cycle(_ text: String) throws -> BillingCycle {
         guard let cycle = BillingCycle(text: text) else {
             throw ServiceError.invalid(
-                "결제 주기가 아닙니다: \(text)", hint: "once, 1month, 1year, 2week, 30day처럼 적으세요.")
+                .copy("error.cycle", text), hint: .copy("error.cycle-hint"))
         }
         return cycle
     }
@@ -62,7 +67,7 @@ enum Parse {
         default:
             guard let days = Int(text) else {
                 throw ServiceError.invalid(
-                    "알림 값이 아닙니다: \(text)", hint: "default, off, 또는 며칠 전인지 숫자로 적으세요.")
+                    .copy("error.reminder", text), hint: .copy("error.reminder-hint"))
             }
             return .daysBefore(days)
         }
@@ -71,19 +76,22 @@ enum Parse {
     static func url(_ text: String) throws -> URL? {
         if text == SubscriptionField.none { return nil }
         guard let url = URL(string: text), ["http", "https"].contains(url.scheme), url.host() != nil
-        else { throw ServiceError.invalid("웹 주소가 아닙니다: \(text)") }
+        else { throw ServiceError.invalid(.copy("error.url", text)) }
         return url
     }
 
-    static func group(_ text: String, _ kind: String, _ choices: [(UUID, String)]) throws -> UUID? {
+    static func group(
+        _ text: String, _ missing: String, _ choices: [(UUID, String)]
+    ) throws -> UUID? {
         if text == SubscriptionField.none { return nil }
         if let match = choices.first(where: { $0.1 == text || $0.0.uuidString == text }) {
             return match.0
         }
         let names = choices.map(\.1).joined(separator: ", ")
         throw ServiceError.invalid(
-            "\(kind)이 없습니다: \(text)",
-            hint: names.isEmpty ? "앱의 설정에서 먼저 추가하세요." : "쓸 수 있는 값: \(names)")
+            .copy(missing, text),
+            hint: names.isEmpty
+                ? .copy("error.no-choices-hint") : .copy("error.choices-hint", names))
     }
 
     static func status(_ text: String, on day: CalendarDay) throws -> Subscription.Status {
@@ -93,14 +101,15 @@ enum Parse {
         case "archived": return .archived(on: day)
         default:
             throw ServiceError.invalid(
-                "상태가 아닙니다: \(text)", hint: "active, canceled, archived 중 하나를 쓰세요.")
+                .copy("error.status", text), hint: .copy("error.status-hint"))
         }
     }
 
     static func phase(_ text: String) throws -> Subscription.Phase {
         guard let phase = Subscription.Phase(rawValue: text) else {
             let all = Subscription.Phase.allCases.map(\.rawValue).joined(separator: ", ")
-            throw ServiceError.invalid("상태가 아닙니다: \(text)", hint: "쓸 수 있는 값: \(all)")
+            throw ServiceError.invalid(
+                .copy("error.status", text), hint: .copy("error.choices-hint", all))
         }
         return phase
     }

@@ -1,3 +1,4 @@
+import DuesCore
 import DuesData
 import DuesFeatures
 import SwiftUI
@@ -12,11 +13,11 @@ struct MenuBarView: View {
         let whole = model.menuBar.monthTotal
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(model.menuBar.month.month)월에 남은 결제")
+                Text(.menuBarRemaining(YearMonth.name(ofMonth: model.menuBar.month.month - 1)))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 Text(model.text(model.menuBar.remaining.money))
                     .font(.system(size: 26, weight: .bold, design: .rounded))
-                Text("이번 달 \(model.text(whole.money))")
+                Text(.menuBarMonthTotal(model.text(whole.money)))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 if !whole.missingRates.isEmpty { MissingRatesLabel(total: whole) }
             }
@@ -26,18 +27,18 @@ struct MenuBarView: View {
                 Button {
                     show(nil)
                 } label: {
-                    Text("Dues 열기").frame(maxWidth: .infinity)
+                    Text(.menuBarOpen).frame(maxWidth: .infinity)
                 }
-                Button("구독 추가", systemImage: "plus") { show(.presets(startDay: nil)) }
-                    .help("구독 추가")
-                Button("설정", systemImage: "gearshape") {
+                Button(.subscriptionsAdd, systemImage: "plus") { show(.presets(startDay: nil)) }
+                    .help(.subscriptionsAdd)
+                Button(.settingsTitle, systemImage: "gearshape") {
                     dismiss()
                     NSApp.activate()
                     openSettings()
                 }
-                .help("설정")
-                Button("종료", systemImage: "power") { NSApp.terminate(nil) }
-                    .help("Dues 종료")
+                .help(.settingsTitle)
+                Button(.menuBarQuit, systemImage: "power") { NSApp.terminate(nil) }
+                    .help(.menuBarQuitHelp)
             }
             .labelStyle(FixedIconLabelStyle())
             .controlSize(.large)
@@ -50,7 +51,7 @@ struct MenuBarView: View {
     @ViewBuilder private var list: some View {
         let items = model.menuBar.upcoming(5)
         if items.isEmpty {
-            Text("다가오는 결제가 없어요")
+            Text(.menuBarEmpty)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 80)
         } else {
@@ -74,7 +75,7 @@ struct MenuBarView: View {
                 HStack(spacing: 6) {
                     Text(item.subscription.name).fontWeight(.semibold).lineLimit(1)
                     if item.endsTrial {
-                        Text("체험 종료").font(.system(size: 10, weight: .bold))
+                        Text(.menuBarTrialEnds).font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Color(light: "5B4BD6", dark: "B3A8FF"))
                     }
                 }

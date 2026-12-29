@@ -9,7 +9,7 @@ import Testing
         let methods = PaymentMethodsModel(in: workspace)
         for name in names {
             let id = UUID()
-            methods.add(id)
+            methods.add(id, name: "새 결제 수단")
             #expect(methods.startNaming(id))
             methods.form?.name = name
         }

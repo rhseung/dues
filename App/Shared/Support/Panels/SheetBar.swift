@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 시트 맨 위의 제목과 양쪽 버튼.
 struct SheetBar<Leading: View, Trailing: View>: View {
-    let title: String
-    var subtitle: String?
+    let title: Text
+    var subtitle: Text?
     var isWarning = false
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
@@ -11,9 +11,9 @@ struct SheetBar<Leading: View, Trailing: View>: View {
     var body: some View {
         ZStack {
             VStack(spacing: 1) {
-                Text(title).font(.barTitle).accessibilityAddTraits(.isHeader)
+                title.font(.barTitle).accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(subtitle).font(.panelNote)
+                    subtitle.font(.panelNote)
                         .foregroundStyle(isWarning ? Color.increase : .secondary)
                 }
             }

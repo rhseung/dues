@@ -1,4 +1,5 @@
 import ArgumentParser
+import DuesCLIText
 import DuesCore
 import Foundation
 
@@ -6,7 +7,7 @@ import Foundation
 struct DuesCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "dues",
-        abstract: "구독 결제를 조회하고 고칩니다.",
+        abstract: .shown("app.abstract"),
         version: Dues.version,
         subcommands: [
             ListCommand.self, ShowCommand.self, UpcomingCommand.self, SummaryCommand.self,
@@ -36,7 +37,8 @@ struct DuesCommand: AsyncParsableCommand {
         if code == .success || error is ExitCode { exit(withError: error) }
         if code == .validationFailure {
             guard json else { exit(withError: error) }
-            let failure = ServiceError.invalid(message(for: error), hint: "dues --help를 보세요.")
+            let failure = ServiceError.invalid(
+                .verbatim(message(for: error)), hint: .copy("error.usage-hint"))
             Console.error(failure, json: true)
             Foundation.exit(failure.code.exitCode)
         }

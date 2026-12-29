@@ -27,7 +27,10 @@ private struct NarrowSettings: View {
             Form {
                 Group {
                     Section {
-                        link(.data, value: Launch.shared.isSyncing ? "켬" : "끔")
+                        link(
+                            .data,
+                            value: String(
+                                localized: Launch.shared.isSyncing ? .settingsOn : .settingsOff))
                     }
                     CurrencySection()
                     Section {
@@ -46,7 +49,7 @@ private struct NarrowSettings: View {
             .contentMargins(.top, 12, for: .scrollContent)
             .scrollIndicators(.never)
             .scrollEdgeEffectStyle(.soft, for: .top)
-            .navigationTitle("설정")
+            .navigationTitle(.settingsTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -92,7 +95,7 @@ private struct WideSettings: View {
         HStack(alignment: .top, spacing: 0) {
             sidebar
             VStack(spacing: 0) {
-                SheetBar(title: tab.title) {
+                SheetBar(title: Text(tab.title)) {
                     EmptyView()
                 } trailing: {
                     CircleButton.close { sheet = nil }
@@ -112,7 +115,7 @@ private struct WideSettings: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("설정").font(.title3.weight(.bold))
+            Text(.settingsTitle).font(.title3.weight(.bold))
                 .padding(.horizontal, 12)
                 .padding(.top, 26)
                 .padding(.bottom, 14)

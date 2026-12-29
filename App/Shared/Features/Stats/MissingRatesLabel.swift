@@ -6,7 +6,7 @@ struct MissingRatesLabel: View {
 
     var body: some View {
         let codes = total.missingRates.map(\.rawValue).sorted().joined(separator: ", ")
-        Label("\(codes) 환율이 없어 합계에서 빠졌어요", systemImage: "exclamationmark.triangle")
+        Label(.statsMissingRates(codes), systemImage: "exclamationmark.triangle")
             .font(.panelNote.weight(.medium))
             .foregroundStyle(Color.increase)
             .frame(height: Metrics.monthPillHeight)

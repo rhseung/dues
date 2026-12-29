@@ -40,12 +40,12 @@ private struct PatternShape {
 }
 
 extension PaymentMethod.Pattern {
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
-        case .waves: "물결"
-        case .arcs: "원호"
-        case .stripes: "사선"
-        case .moon: "달"
+        case .waves: .patternWaves
+        case .arcs: .patternArcs
+        case .stripes: .patternStripes
+        case .moon: .patternMoon
         }
     }
 

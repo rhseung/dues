@@ -10,8 +10,8 @@ struct PresetPicker: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetBar(title: "구독 추가") {
-                Button("취소") { sheet = nil }.buttonStyle(PillButtonStyle())
+            SheetBar(title: Text(.subscriptionsAdd)) {
+                Button(.commonCancel) { sheet = nil }.buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
             } trailing: {
                 EmptyView()
@@ -26,7 +26,7 @@ struct PresetPicker: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .fadingScroll()
-            SearchField(prompt: "서비스 검색", text: $query)
+            SearchField(prompt: .presetsSearch, text: $query)
                 .onSubmit { sheet = PresetList.submit(query, startDay: startDay) }
                 .frame(maxWidth: 400)
                 .padding(.horizontal, 16)

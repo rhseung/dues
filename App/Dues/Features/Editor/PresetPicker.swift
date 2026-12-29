@@ -22,7 +22,7 @@ struct PresetPicker: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                    TextField("서비스 검색", text: $query)
+                    TextField(.presetsSearch, text: $query)
                         .textFieldStyle(.plain)
                         .focused($isSearching)
                         .onSubmit { sheet = PresetList.submit(query, startDay: startDay) }
@@ -30,7 +30,7 @@ struct PresetPicker: View {
                 .padding(.horizontal, 12)
                 .frame(height: 32)
                 .background(Color.group, in: .capsule)
-                Button("취소") { sheet = nil }
+                Button(.commonCancel) { sheet = nil }
                     .keyboardShortcut(.cancelAction)
                     .controlSize(.large)
             }

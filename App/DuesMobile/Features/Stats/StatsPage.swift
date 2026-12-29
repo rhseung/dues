@@ -26,7 +26,7 @@ struct StatsPage: View {
             ColorBleed(
                 colors: model.stats.bleedColors(spending, category: isCategory ? category : nil))
         }
-        .navigationTitle("통계")
+        .navigationTitle(.statsTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -51,7 +51,7 @@ struct StatsPage: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 8) {
                 YearMenu()
-                Text("구독 \(spending.subscriptionCount)개")
+                Text(.commonSubscriptionCount(spending.subscriptionCount))
                     .font(.footnote).foregroundStyle(.secondary)
                     .padding(.leading, 4)
             }

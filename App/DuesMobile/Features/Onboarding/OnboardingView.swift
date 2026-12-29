@@ -23,7 +23,7 @@ struct OnboardingView: View {
             dots.padding(.bottom, 24)
             Button(action: act) { Text(action).frame(maxWidth: .infinity) }
                 .buttonStyle(PillButtonStyle(isProminent: true, height: 52))
-            Button("나중에", action: advance)
+            Button(.onboardingLater, action: advance)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(height: 52)
@@ -49,30 +49,28 @@ struct OnboardingView: View {
         }
     }
 
-    private var title: String {
+    private var title: LocalizedStringResource {
         switch step {
         case .welcome: "Dues"
-        case .reminders: "결제 알림"
-        case .sync: hasCloud ? "iCloud 동기화" : "이 \(Device.name)에만 저장"
+        case .reminders: .onboardingRemindersTitle
+        case .sync: hasCloud ? .onboardingSyncTitle : .onboardingLocalTitle(Device.name)
         }
     }
 
-    private var text: String {
+    private var text: LocalizedStringResource {
         switch step {
-        case .welcome: "구독 결제일과 금액을 달력에서 확인하세요."
-        case .reminders: "결제일 하루 전 오전 9시에 알려 줘요.\n시각은 설정에서 바꿀 수 있어요."
+        case .welcome: .onboardingWelcomeText
+        case .reminders: .onboardingRemindersText
         case .sync:
-            hasCloud
-                ? "iPhone, iPad, Mac에 같은 구독 목록이 보여요."
-                : "다른 기기로 옮기려면 설정에서 백업 파일을 저장하세요."
+            hasCloud ? .onboardingSyncText : .onboardingLocalBackupText
         }
     }
 
-    private var action: String {
+    private var action: LocalizedStringResource {
         switch step {
-        case .welcome: "계속"
-        case .reminders: "알림 켜기"
-        case .sync: hasCloud ? "동기화 켜기" : "시작하기"
+        case .welcome: .commonContinue
+        case .reminders: .onboardingRemindersAction
+        case .sync: hasCloud ? .onboardingSyncAction : .onboardingStart
         }
     }
 
@@ -85,7 +83,7 @@ struct OnboardingView: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(Step.allCases.count)쪽 중 \(step.rawValue + 1)쪽")
+        .accessibilityLabel(.onboardingPage(Step.allCases.count, step.rawValue + 1))
     }
 
     private func act() {

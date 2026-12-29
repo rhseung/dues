@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ColorSwatch: View {
-    let label: String
+    let label: LocalizedStringResource
     @Binding var hex: String
     @State private var isOpen = false
 
