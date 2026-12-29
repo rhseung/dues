@@ -1,3 +1,4 @@
+import DuesCLIText
 import Foundation
 
 /// 결과는 stdout, 나머지는 모두 stderr. `dues mcp`에서는 stdout이 프로토콜 통로다.
