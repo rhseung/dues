@@ -30,19 +30,22 @@ struct Sandbox {
         }
     }
 
-    func process(_ arguments: [String]) -> Process {
+    func process(_ arguments: [String], language: String = "ko") -> Process {
         let process = Process()
         process.executableURL = Self.executable
         process.arguments = arguments
         process.environment = [
             "DUES_DATA_DIR": directory.path(percentEncoded: false),
             "DUES_NOW": Self.now.ISO8601Format(), "TZ": "Asia/Seoul",
+            "DUES_LANGUAGE": language,
         ]
         return process
     }
 
-    func run(_ arguments: String..., input: String = "") throws -> Output {
-        let process = process(arguments)
+    func run(
+        _ arguments: String..., input: String = "", language: String = "ko"
+    ) throws -> Output {
+        let process = process(arguments, language: language)
         let stdin = directory.appending(path: UUID().uuidString)
         let stdout = directory.appending(path: UUID().uuidString)
         let stderr = directory.appending(path: UUID().uuidString)

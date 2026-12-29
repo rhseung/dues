@@ -9,8 +9,8 @@ enum Console {
         if json, let text = try? Output.text(["error": error]) {
             info(text)
         } else {
-            info("오류: \(error.message)")
-            if let hint = error.hint { info(hint) }
+            info(.shown("error.label", error.message.string()))
+            if let hint = error.hint { info(hint.string()) }
         }
     }
 

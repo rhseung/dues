@@ -1,11 +1,12 @@
 import ArgumentParser
+import DuesCLIText
 import Foundation
 
 struct ListCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "list", abstract: "구독을 찾습니다.")
+        commandName: "list", abstract: .shown("list.abstract"))
 
-    @Option(help: "trial, active, ended, canceled, archived 중 하나.") var status: String?
+    @Option(help: .copy("list.status")) var status: String?
     @OptionGroup var output: OutputOptions
 
     func run() throws {

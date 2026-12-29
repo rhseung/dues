@@ -14,8 +14,8 @@ struct TotalOutput: Encodable {
     }
 
     var text: String {
-        missingRates.isEmpty
-            ? "\(amount) \(currency)"
-            : "\(amount) \(currency) (환율이 없어 빠진 통화: \(missingRates.joined(separator: ", ")))"
+        let total = "\(amount) \(currency)"
+        if missingRates.isEmpty { return total }
+        return .shown("total.missing-rates", total, missingRates.joined(separator: ", "))
     }
 }

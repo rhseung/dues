@@ -25,4 +25,7 @@ Claude Code에는 이렇게 연결합니다.
 claude mcp add dues -- ~/.local/bin/dues mcp
 ```
 
+도움말과 표 형식의 출력은 시스템 언어(한국어, 영어)를 따릅니다. 다른 언어로 보려면 `DUES_LANGUAGE=en dues list`처럼
+적습니다. `--json` 출력과 MCP의 문구는 언어와 상관없이 같습니다.
+
 데이터를 어디에 저장하고 무엇을 밖으로 보내는지는 [개인정보 처리방침](privacy.md)에 있습니다.

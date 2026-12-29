@@ -4,8 +4,8 @@ import MCP
 
 struct MCPCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "mcp", abstract: "stdio로 MCP 서버를 실행합니다.",
-        discussion: "AI 도구의 MCP 설정에 명령 dues와 인자 mcp를 등록해 씁니다.")
+        commandName: "mcp", abstract: .shown("mcp.abstract"),
+        discussion: .shown("mcp.discussion"))
 
     func run() async throws {
         let service = try Service.open()

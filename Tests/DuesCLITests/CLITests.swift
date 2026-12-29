@@ -68,7 +68,7 @@ import Testing
         #expect(try !sandbox.run("list").stdout.contains("Spotify"))
         #expect(try sandbox.run("import", path).status == 0)
         #expect(try sandbox.run("list").stdout.contains("Spotify"))
-        #expect(try sandbox.run("import", path).stdout.contains("추가함") == false)
+        #expect(try sandbox.run("import", path).stdout.contains("추가\t") == false)
         #expect(try sandbox.run("import", "/nope.csv").status == 64)
     }
 
@@ -122,5 +122,23 @@ import Testing
         #expect(processes.map(\.terminationStatus) == Array(repeating: 0, count: 16))
         let lines = try sandbox.run("list").stdout.split(separator: "\n")
         #expect(lines.count == 16)
+    }
+
+    @Test func peopleReadTheirLanguageAndProgramsReadOne() throws {
+        let (sandbox, netflix) = try sample()
+        let summary = try sandbox.run("summary", language: "en").stdout
+        #expect(summary.contains("2026-12 total\t17686 KRW") && summary.contains("Monthly\t"))
+        let help = try sandbox.run("add", "--help", language: "en").stdout
+        #expect(help.contains("Service name.") && help.contains("Add a subscription."))
+        #expect(!help.contains("field."))
+        #expect(
+            try sandbox.run("show", "ABCDEF", language: "en").stderr
+                == "Error: Subscription not found: ABCDEF\nCheck the id with dues list.\n")
+
+        let failure = try sandbox.run("show", "ABCDEF", "--json", language: "en")
+        try expectMatches(failure.stderr, "error-not-found.json")
+        #expect(
+            try sandbox.run("show", netflix, "--json", language: "en").stdout
+                == sandbox.run("show", netflix, "--json").stdout)
     }
 }

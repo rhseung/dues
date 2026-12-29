@@ -53,9 +53,10 @@
                 try? FileManager.default.removeItem(at: fresh)
                 throw POSIXError(code)
             }
-            // 남겨 두면 dues가 앱에 든 서비스 목록보다 이 예전 목록을 먼저 읽는다.
-            if FileManager.default.fileExists(atPath: path(leftoverResources)) {
-                try FileManager.default.removeItem(at: leftoverResources)
+            // 남겨 두면 dues가 앱에 든 서비스 목록과 문구보다 이 예전 것을 먼저 읽는다.
+            for resources in leftoverResources
+            where FileManager.default.fileExists(atPath: path(resources)) {
+                try FileManager.default.removeItem(at: resources)
             }
         }
 
@@ -68,7 +69,8 @@
         /// 앱이 실패했을 때 터미널에서 대신 실행할 명령.
         public var installCommand: String {
             [
-                "mkdir -p \(quoted(directory))", "rm -rf \(quoted(leftoverResources))",
+                "mkdir -p \(quoted(directory))",
+                "rm -rf \(leftoverResources.map(quoted).joined(separator: " "))",
                 "ln -sfn \(quoted(tool)) \(quoted(link))",
             ].joined(separator: " && ")
         }
@@ -78,7 +80,11 @@
         private var directory: URL { link.deletingLastPathComponent() }
 
         /// 예전 `make install`이 `dues` 옆에 복사한 리소스.
-        private var leftoverResources: URL { directory.appending(path: "Dues_DuesData.bundle") }
+        private var leftoverResources: [URL] {
+            ["Dues_DuesData.bundle", "Dues_DuesCLIText.bundle"].map {
+                directory.appending(path: $0)
+            }
+        }
 
         private func createDirectory() throws {
             try FileManager.default.createDirectory(
