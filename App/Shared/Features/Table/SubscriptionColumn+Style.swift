@@ -2,7 +2,7 @@ import DuesFeatures
 import SwiftUI
 
 extension SubscriptionColumn {
-    static let spacing: CGFloat = 16
+    static let spacing: CGFloat = 14
 
     var title: LocalizedStringResource {
         switch self {
